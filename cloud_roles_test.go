@@ -4,10 +4,11 @@ package api
 
 import (
 	json "encoding/json"
-	assert "github.com/stretchr/testify/assert"
-	require "github.com/stretchr/testify/require"
 	testing "testing"
 	time "time"
+
+	assert "github.com/stretchr/testify/assert"
+	require "github.com/stretchr/testify/require"
 )
 
 func TestSettersCloudRoleCreate(t *testing.T) {

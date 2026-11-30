@@ -3,10 +3,11 @@
 package option
 
 import (
-	gosdk "github.com/islo-labs/go-sdk"
-	core "github.com/islo-labs/go-sdk/core"
 	http "net/http"
 	url "net/url"
+
+	gosdk "github.com/islo-labs/go-sdk"
+	core "github.com/islo-labs/go-sdk/core"
 )
 
 // RequestOption adapts the behavior of an individual request.

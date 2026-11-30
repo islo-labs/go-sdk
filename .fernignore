@@ -6,3 +6,5 @@ README.md
 .fern/replay.lock
 .fern/replay.yml
 .gitattributes
+
+platform_events_test.go
