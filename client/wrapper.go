@@ -124,6 +124,9 @@ func (t *environmentRewriteTransport) RoundTrip(req *http.Request) (*http.Respon
 
 	cloned := req.Clone(req.Context())
 	cloned.URL = rewriteURL(req.URL, target)
+	// Go preserves Request.Host independently of URL.Host. Keep the HTTP
+	// authority aligned with the destination used for dialing and TLS SNI.
+	cloned.Host = cloned.URL.Host
 	return t.base.RoundTrip(cloned)
 }
 
