@@ -63,19 +63,26 @@ func main() {
 |---|---|---|
 | `option.WithAPIKey(key)` | Islo API key (`ak_...`). | `$ISLO_API_KEY` |
 | `option.WithBaseURL(url)` | Control-plane API base URL. | `$ISLO_BASE_URL` or `https://api.islo.dev` |
-| `option.WithComputeURL(url)` | Compute-plane API base URL. | `$ISLO_COMPUTE_URL` or `https://ca.compute.islo.dev` |
-| `option.WithEnvironment(controlURL, computeURL)` | Set both control and compute URLs together. | Production URLs |
-| `option.WithHTTPClient(c)` | Bring your own `*http.Client`. Its `Transport` is wrapped for auth; `Timeout` is preserved. | `&http.Client{}` |
+| `option.WithEnvironment(api.Environment{Control: controlURL, Compute: computeURL})` | Set both control and compute URLs together. | Production URLs |
+| `option.WithHTTPClient(c)` | Bring your own `*http.Client`. Used for both token exchange and API calls, preserving its transport, timeout and redirect policy. | `&http.Client{}` |
 
 For custom deployments, configure the control and compute planes independently:
 
 ```go
 c := client.NewIslo(
     option.WithAPIKey("ak_..."),
-    option.WithBaseURL("https://api.customer.example.com"),
-    option.WithComputeURL("https://compute.customer.example.com"),
+    option.WithEnvironment(api.Environment{
+        Control: "https://api.customer.example.com",
+        Compute: "https://compute.customer.example.com",
+    }),
 )
 ```
+
+Explicit `WithBaseURL` overrides only the control URL from `WithEnvironment`.
+Environment fields override `ISLO_BASE_URL` and `ISLO_COMPUTE_URL`; missing fields
+fall back to those variables, then production defaults. Generated API-version,
+retry, stream, header, query and body options pass through unchanged.
+`WithAPIKeyFunc` supplies a session bearer token directly, without key exchange.
 
 The token cache is keyed on `(controlURL, apiKey)`, so multiple `NewIslo` calls with the same key share one cached token.
 

@@ -5,14 +5,14 @@
 package client
 
 import (
+	"context"
 	"net/http"
-	"net/url"
 	"os"
-	"strings"
-	"time"
 
+	api "github.com/islo-labs/go-sdk"
 	"github.com/islo-labs/go-sdk/core"
 	"github.com/islo-labs/go-sdk/customauth"
+	"github.com/islo-labs/go-sdk/internal"
 	"github.com/islo-labs/go-sdk/option"
 )
 
@@ -25,133 +25,67 @@ const (
 	defaultComputeURL = "https://ca.compute.islo.dev"
 )
 
-// NewIslo behaves like NewClient, but treats the value passed to
-// option.WithAPIKey as an Islo API key (e.g. "ak_..."). It exchanges the
-// key for a short-lived session JWT against /auth/token and refreshes
-// the token before expiry. If WithAPIKey is not provided, the
-// ISLO_API_KEY environment variable is used. WithBaseURL configures the
-// control-plane URL and falls back to ISLO_BASE_URL, then
-// https://api.islo.dev. The compute-plane URL is read from
-// ISLO_COMPUTE_URL and falls back to https://ca.compute.islo.dev.
-//
-// Most callers should use this rather than NewClient.
+// NewIslo exchanges WithAPIKey (or ISLO_API_KEY) for a cached session token.
+// WithAPIKeyFunc retains the generated client's direct bearer-token semantics.
+// Explicit BaseURL overrides the environment's control URL. Explicit environment
+// URLs override ISLO_BASE_URL/ISLO_COMPUTE_URL, then production defaults apply.
+// All generated options are forwarded, including retry and streaming settings.
 func NewIslo(opts ...option.RequestOption) *Client {
 	options := core.NewRequestOptions(opts...)
-
-	apiKey := options.APIKey
-	if apiKey == "" {
-		apiKey = os.Getenv(envIsloAPIKey)
+	controlURL := firstURL(options.BaseURL,
+		internal.ResolveEnvironmentBaseURL(options.Environment, "Control"),
+		os.Getenv(envIsloBaseURL), defaultControlURL)
+	computeURL := firstURL(internal.ResolveEnvironmentBaseURL(options.Environment, "Compute"),
+		os.Getenv(envIsloComputeURL), defaultComputeURL)
+	base := options.HTTPClient
+	authBase := base
+	if hc, ok := base.(*http.Client); base == nil || (ok && hc == nil) {
+		base = http.DefaultClient
+		authBase = nil
 	}
-
-	baseURL := options.BaseURL
-	if baseURL == "" {
-		baseURL = os.Getenv(envIsloBaseURL)
+	token := options.APIKeyFunc
+	var sessionToken func(context.Context) (string, error)
+	if options.APIKey == "" && token != nil {
+		sessionToken = func(_ context.Context) (string, error) { return token() }
+	} else {
+		apiKey := options.APIKey
+		if apiKey == "" {
+			apiKey = os.Getenv(envIsloAPIKey)
+		}
+		provider := customauth.NewProvider(controlURL, apiKey, 0, authBase)
+		sessionToken = provider.Token
 	}
-	if baseURL == "" {
-		baseURL = defaultControlURL
-	}
-
-	computeURL := os.Getenv(envIsloComputeURL)
-	if computeURL == "" {
-		computeURL = defaultComputeURL
-	}
-
-	// If the caller supplied an *http.Client, preserve its Transport so
-	// it sits below our auth-injecting RoundTripper.
-	var baseTransport http.RoundTripper
-	var baseTimeout time.Duration
-	if hc, ok := options.HTTPClient.(*http.Client); ok && hc != nil {
-		baseTransport = hc.Transport
-		baseTimeout = hc.Timeout
-	}
-
-	rewriter := newEnvironmentRewriteTransport(baseTransport, baseURL, computeURL)
-	provider := customauth.NewProvider(baseURL, apiKey, 0, nil)
-	authedClient := &http.Client{
-		Transport: customauth.NewTransport(rewriter, provider),
-		Timeout:   baseTimeout,
-	}
-
-	clientOpts := []option.RequestOption{
-		option.WithHTTPClient(authedClient),
-	}
-	if len(options.HTTPHeader) > 0 {
-		clientOpts = append(clientOpts, option.WithHTTPHeader(options.HTTPHeader))
-	}
-	if options.MaxAttempts > 0 {
-		clientOpts = append(clientOpts, option.WithMaxAttempts(options.MaxAttempts))
-	}
-	if len(options.BodyProperties) > 0 {
-		clientOpts = append(clientOpts, option.WithBodyProperties(options.BodyProperties))
-	}
-	if len(options.QueryParameters) > 0 {
-		clientOpts = append(clientOpts, option.WithQueryParameters(options.QueryParameters))
-	}
-
-	return NewClient(clientOpts...)
+	forwarded := append([]option.RequestOption{}, opts...)
+	// A global BaseURL would route compute calls to control. Resolve it into
+	// the control environment field and let each generated endpoint pick its plane.
+	forwarded = append(forwarded,
+		option.WithBaseURL(""),
+		option.WithEnvironment(api.Environment{Control: controlURL, Compute: computeURL}),
+		option.WithHTTPClient(&sessionHTTPClient{base: base, token: sessionToken}),
+	)
+	return NewClient(forwarded...)
 }
 
-type environmentRewriteTransport struct {
-	base       http.RoundTripper
-	controlURL *url.URL
-	computeURL *url.URL
+func firstURL(candidates ...string) string {
+	for _, candidate := range candidates {
+		if candidate != "" {
+			return candidate
+		}
+	}
+	return ""
 }
 
-func newEnvironmentRewriteTransport(base http.RoundTripper, controlURL string, computeURL string) http.RoundTripper {
-	if base == nil {
-		base = http.DefaultTransport
-	}
-	control, err := url.Parse(controlURL)
+type sessionHTTPClient struct {
+	base  core.HTTPClient
+	token func(context.Context) (string, error)
+}
+
+func (c *sessionHTTPClient) Do(req *http.Request) (*http.Response, error) {
+	token, err := c.token(req.Context())
 	if err != nil {
-		control = mustParseURL(defaultControlURL)
+		return nil, err
 	}
-	compute, err := url.Parse(computeURL)
-	if err != nil {
-		compute = mustParseURL(defaultComputeURL)
-	}
-	return &environmentRewriteTransport{
-		base:       base,
-		controlURL: control,
-		computeURL: compute,
-	}
-}
-
-func (t *environmentRewriteTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	target := t.targetURL(req.URL)
-	if target == nil {
-		return t.base.RoundTrip(req)
-	}
-
 	cloned := req.Clone(req.Context())
-	cloned.URL = rewriteURL(req.URL, target)
-	return t.base.RoundTrip(cloned)
-}
-
-func (t *environmentRewriteTransport) targetURL(requestURL *url.URL) *url.URL {
-	switch requestURL.Host {
-	case mustParseURL(defaultControlURL).Host:
-		return t.controlURL
-	case mustParseURL(defaultComputeURL).Host:
-		return t.computeURL
-	default:
-		return nil
-	}
-}
-
-func rewriteURL(original *url.URL, target *url.URL) *url.URL {
-	rewritten := *original
-	rewritten.Scheme = target.Scheme
-	rewritten.Host = target.Host
-	if target.Path != "" && target.Path != "/" {
-		rewritten.Path = strings.TrimRight(target.Path, "/") + original.Path
-	}
-	return &rewritten
-}
-
-func mustParseURL(rawURL string) *url.URL {
-	parsed, err := url.Parse(rawURL)
-	if err != nil {
-		panic(err)
-	}
-	return parsed
+	cloned.Header.Set("Authorization", "Bearer "+token)
+	return c.base.Do(cloned)
 }

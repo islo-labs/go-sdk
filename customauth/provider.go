@@ -15,6 +15,8 @@ import (
 	"net/http"
 	"sync"
 	"time"
+
+	"github.com/islo-labs/go-sdk/core"
 )
 
 // DefaultRefreshMargin is how far before expiry a token is proactively
@@ -55,7 +57,7 @@ type Provider struct {
 	baseURL       string
 	accessKey     string
 	refreshMargin time.Duration
-	httpClient    *http.Client
+	httpClient    core.HTTPClient
 	state         *tokenState
 }
 
@@ -64,7 +66,7 @@ type Provider struct {
 //
 // httpClient is used for the /auth/token exchange call. Pass nil to use
 // http.DefaultClient with a 10s timeout.
-func NewProvider(baseURL, accessKey string, refreshMargin time.Duration, httpClient *http.Client) *Provider {
+func NewProvider(baseURL, accessKey string, refreshMargin time.Duration, httpClient core.HTTPClient) *Provider {
 	if refreshMargin <= 0 {
 		refreshMargin = DefaultRefreshMargin
 	}
