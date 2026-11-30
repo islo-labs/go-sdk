@@ -6,13 +6,175 @@ import (
 	json "encoding/json"
 	fmt "fmt"
 	internal "github.com/islo-labs/go-sdk/internal"
+	big "math/big"
+	time "time"
+)
+
+var (
+	billingBlockedFieldReason   = big.NewInt(1 << 0)
+	billingBlockedFieldResetsAt = big.NewInt(1 << 1)
+	billingBlockedFieldWindow   = big.NewInt(1 << 2)
+)
+
+type BillingBlocked struct {
+	Reason   BillingBlockedReason `json:"reason" url:"reason"`
+	ResetsAt *time.Time           `json:"resets_at,omitempty" url:"resets_at,omitempty"`
+	Window   *UsageWindowName     `json:"window,omitempty" url:"window,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (b *BillingBlocked) GetReason() BillingBlockedReason {
+	if b == nil {
+		return ""
+	}
+	return b.Reason
+}
+
+func (b *BillingBlocked) GetResetsAt() *time.Time {
+	if b == nil {
+		return nil
+	}
+	return b.ResetsAt
+}
+
+func (b *BillingBlocked) GetWindow() *UsageWindowName {
+	if b == nil {
+		return nil
+	}
+	return b.Window
+}
+
+func (b *BillingBlocked) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.extraProperties
+}
+
+func (b *BillingBlocked) require(field *big.Int) {
+	next := new(big.Int)
+	if b.explicitFields != nil {
+		next.Set(b.explicitFields)
+	}
+	next.Or(next, field)
+	b.explicitFields = next
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingBlocked) SetReason(reason BillingBlockedReason) {
+	b.Reason = reason
+	b.require(billingBlockedFieldReason)
+}
+
+// SetResetsAt sets the ResetsAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingBlocked) SetResetsAt(resetsAt *time.Time) {
+	b.ResetsAt = resetsAt
+	b.require(billingBlockedFieldResetsAt)
+}
+
+// SetWindow sets the Window field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BillingBlocked) SetWindow(window *UsageWindowName) {
+	b.Window = window
+	b.require(billingBlockedFieldWindow)
+}
+
+func (b *BillingBlocked) UnmarshalJSON(data []byte) error {
+	type embed BillingBlocked
+	var unmarshaler = struct {
+		embed
+		ResetsAt *internal.DateTime `json:"resets_at,omitempty"`
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BillingBlocked(unmarshaler.embed)
+	b.ResetsAt = unmarshaler.ResetsAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.extraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BillingBlocked) MarshalJSON() ([]byte, error) {
+	type embed BillingBlocked
+	var marshaler = struct {
+		embed
+		ResetsAt *internal.DateTime `json:"resets_at,omitempty"`
+	}{
+		embed:    embed(*b),
+		ResetsAt: internal.NewOptionalDateTime(b.ResetsAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (b *BillingBlocked) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+type BillingBlockedReason string
+
+const (
+	BillingBlockedReasonNoCredits BillingBlockedReason = "no_credits"
+	BillingBlockedReasonPlanLimit BillingBlockedReason = "plan_limit"
+)
+
+func NewBillingBlockedReasonFromString(s string) (BillingBlockedReason, error) {
+	switch s {
+	case "no_credits":
+		return BillingBlockedReasonNoCredits, nil
+	case "plan_limit":
+		return BillingBlockedReasonPlanLimit, nil
+	}
+	var t BillingBlockedReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (b BillingBlockedReason) Ptr() *BillingBlockedReason {
+	return &b
+}
+
+var (
+	creditBalanceFieldBalanceCents = big.NewInt(1 << 0)
+	creditBalanceFieldBlocked      = big.NewInt(1 << 1)
+	creditBalanceFieldCurrency     = big.NewInt(1 << 2)
+	creditBalanceFieldLimitResets  = big.NewInt(1 << 3)
 )
 
 type CreditBalance struct {
 	// Available credit balance in cents of the returned currency.
-	BalanceCents int `json:"balance_cents" url:"balance_cents"`
+	BalanceCents int             `json:"balance_cents" url:"balance_cents"`
+	Blocked      *BillingBlocked `json:"blocked,omitempty" url:"blocked,omitempty"`
 	// ISO 4217 currency code.
-	Currency *string `json:"currency,omitempty" url:"currency,omitempty"`
+	Currency    *string             `json:"currency,omitempty" url:"currency,omitempty"`
+	LimitResets []*WindowLimitReset `json:"limit_resets,omitempty" url:"limit_resets,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
@@ -25,6 +187,13 @@ func (c *CreditBalance) GetBalanceCents() int {
 	return c.BalanceCents
 }
 
+func (c *CreditBalance) GetBlocked() *BillingBlocked {
+	if c == nil {
+		return nil
+	}
+	return c.Blocked
+}
+
 func (c *CreditBalance) GetCurrency() *string {
 	if c == nil {
 		return nil
@@ -32,8 +201,55 @@ func (c *CreditBalance) GetCurrency() *string {
 	return c.Currency
 }
 
+func (c *CreditBalance) GetLimitResets() []*WindowLimitReset {
+	if c == nil {
+		return nil
+	}
+	return c.LimitResets
+}
+
 func (c *CreditBalance) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
 	return c.extraProperties
+}
+
+func (c *CreditBalance) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetBalanceCents sets the BalanceCents field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreditBalance) SetBalanceCents(balanceCents int) {
+	c.BalanceCents = balanceCents
+	c.require(creditBalanceFieldBalanceCents)
+}
+
+// SetBlocked sets the Blocked field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreditBalance) SetBlocked(blocked *BillingBlocked) {
+	c.Blocked = blocked
+	c.require(creditBalanceFieldBlocked)
+}
+
+// SetCurrency sets the Currency field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreditBalance) SetCurrency(currency *string) {
+	c.Currency = currency
+	c.require(creditBalanceFieldCurrency)
+}
+
+// SetLimitResets sets the LimitResets field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreditBalance) SetLimitResets(limitResets []*WindowLimitReset) {
+	c.LimitResets = limitResets
+	c.require(creditBalanceFieldLimitResets)
 }
 
 func (c *CreditBalance) UnmarshalJSON(data []byte) error {
@@ -52,7 +268,21 @@ func (c *CreditBalance) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+func (c *CreditBalance) MarshalJSON() ([]byte, error) {
+	type embed CreditBalance
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
 func (c *CreditBalance) String() string {
+	if c == nil {
+		return "<nil>"
+	}
 	if len(c.rawJSON) > 0 {
 		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
 			return value
@@ -62,4 +292,144 @@ func (c *CreditBalance) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", c)
+}
+
+type UsageWindowName string
+
+const (
+	UsageWindowNameWeekly  UsageWindowName = "weekly"
+	UsageWindowNameMonthly UsageWindowName = "monthly"
+)
+
+func NewUsageWindowNameFromString(s string) (UsageWindowName, error) {
+	switch s {
+	case "weekly":
+		return UsageWindowNameWeekly, nil
+	case "monthly":
+		return UsageWindowNameMonthly, nil
+	}
+	var t UsageWindowName
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (u UsageWindowName) Ptr() *UsageWindowName {
+	return &u
+}
+
+var (
+	windowLimitResetFieldAvailable = big.NewInt(1 << 0)
+	windowLimitResetFieldToken     = big.NewInt(1 << 1)
+	windowLimitResetFieldWindow    = big.NewInt(1 << 2)
+)
+
+type WindowLimitReset struct {
+	Available *int            `json:"available,omitempty" url:"available,omitempty"`
+	Token     *string         `json:"token,omitempty" url:"token,omitempty"`
+	Window    UsageWindowName `json:"window" url:"window"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (w *WindowLimitReset) GetAvailable() *int {
+	if w == nil {
+		return nil
+	}
+	return w.Available
+}
+
+func (w *WindowLimitReset) GetToken() *string {
+	if w == nil {
+		return nil
+	}
+	return w.Token
+}
+
+func (w *WindowLimitReset) GetWindow() UsageWindowName {
+	if w == nil {
+		return ""
+	}
+	return w.Window
+}
+
+func (w *WindowLimitReset) GetExtraProperties() map[string]interface{} {
+	if w == nil {
+		return nil
+	}
+	return w.extraProperties
+}
+
+func (w *WindowLimitReset) require(field *big.Int) {
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
+	}
+	next.Or(next, field)
+	w.explicitFields = next
+}
+
+// SetAvailable sets the Available field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WindowLimitReset) SetAvailable(available *int) {
+	w.Available = available
+	w.require(windowLimitResetFieldAvailable)
+}
+
+// SetToken sets the Token field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WindowLimitReset) SetToken(token *string) {
+	w.Token = token
+	w.require(windowLimitResetFieldToken)
+}
+
+// SetWindow sets the Window field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WindowLimitReset) SetWindow(window UsageWindowName) {
+	w.Window = window
+	w.require(windowLimitResetFieldWindow)
+}
+
+func (w *WindowLimitReset) UnmarshalJSON(data []byte) error {
+	type unmarshaler WindowLimitReset
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*w = WindowLimitReset(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *w)
+	if err != nil {
+		return err
+	}
+	w.extraProperties = extraProperties
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w *WindowLimitReset) MarshalJSON() ([]byte, error) {
+	type embed WindowLimitReset
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*w),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (w *WindowLimitReset) String() string {
+	if w == nil {
+		return "<nil>"
+	}
+	if len(w.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(w.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(w); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", w)
 }

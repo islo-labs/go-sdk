@@ -4,82 +4,256 @@ package tenants
 
 import (
 	context "context"
+	os "os"
+
 	gosdk "github.com/islo-labs/go-sdk"
 	core "github.com/islo-labs/go-sdk/core"
 	internal "github.com/islo-labs/go-sdk/internal"
 	option "github.com/islo-labs/go-sdk/option"
-	http "net/http"
-	os "os"
 )
 
 type Client struct {
+	WithRawResponse *RawClient
+
+	options *core.RequestOptions
 	baseURL string
 	caller  *internal.Caller
-	header  http.Header
 }
 
-func NewClient(opts ...option.RequestOption) *Client {
-	options := core.NewRequestOptions(opts...)
+func NewClient(options *core.RequestOptions) *Client {
 	if options.APIKey == "" {
 		options.APIKey = os.Getenv("ISLO_API_KEY")
 	}
+	if options.APIVersion == "" {
+		options.APIVersion = "2026-09-15"
+	}
 	return &Client{
-		baseURL: options.BaseURL,
+		WithRawResponse: NewRawClient(options),
+		options:         options,
+		baseURL:         options.BaseURL,
 		caller: internal.NewCaller(
 			&internal.CallerParams{
-				Client:      options.HTTPClient,
-				MaxAttempts: options.MaxAttempts,
+				Client:         options.HTTPClient,
+				MaxAttempts:    options.MaxAttempts,
+				DisableRetries: options.DisableRetries,
 			},
 		),
-		header: options.ToHeader(),
 	}
 }
 
+// Example:
+//
+//	request := &gosdk.ListClaimableIdentitiesTenantsIdentitiesClaimableGetRequest{}
+//	client.Tenants.ListClaimableIdentities(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListClaimableIdentities(
+	ctx context.Context,
+	request *gosdk.ListClaimableIdentitiesTenantsIdentitiesClaimableGetRequest,
+	opts ...option.RequestOption,
+) (*gosdk.ListPageClaimableIdentity, error) {
+	response, err := c.WithRawResponse.ListClaimableIdentities(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.UnlinkIdentityTenantsIdentitiesIdentityIDDeleteRequest{
+//	    IdentityID: "identity_id",
+//	}
+//	client.Tenants.UnlinkIdentity(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) UnlinkIdentity(
+	ctx context.Context,
+	request *gosdk.UnlinkIdentityTenantsIdentitiesIdentityIDDeleteRequest,
+	opts ...option.RequestOption,
+) error {
+	_, err := c.WithRawResponse.UnlinkIdentity(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// Example:
+//
+//	request := &gosdk.ClaimIdentityTenantsIdentitiesIdentityIDClaimPostRequest{
+//	    IdentityID: "identity_id",
+//	}
+//	client.Tenants.ClaimIdentity(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ClaimIdentity(
+	ctx context.Context,
+	request *gosdk.ClaimIdentityTenantsIdentitiesIdentityIDClaimPostRequest,
+	opts ...option.RequestOption,
+) (*gosdk.IdentityPreview, error) {
+	response, err := c.WithRawResponse.ClaimIdentity(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.PreviewIdentityTenantsIdentitiesIdentityIDPreviewGetRequest{
+//	    IdentityID: "identity_id",
+//	}
+//	client.Tenants.PreviewIdentity(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) PreviewIdentity(
+	ctx context.Context,
+	request *gosdk.PreviewIdentityTenantsIdentitiesIdentityIDPreviewGetRequest,
+	opts ...option.RequestOption,
+) (*gosdk.IdentityPreview, error) {
+	response, err := c.WithRawResponse.PreviewIdentity(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.ListMyIdentitySuggestionsRequest{}
+//	client.Tenants.ListMyIdentitySuggestions(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListMyIdentitySuggestions(
+	ctx context.Context,
+	request *gosdk.ListMyIdentitySuggestionsRequest,
+	opts ...option.RequestOption,
+) (*gosdk.ListPageIdentitySuggestionResponse, error) {
+	response, err := c.WithRawResponse.ListMyIdentitySuggestions(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.ConfirmMyIdentitySuggestionRequest{
+//	    SuggestionID: "suggestion_id",
+//	}
+//	client.Tenants.ConfirmMyIdentitySuggestion(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ConfirmMyIdentitySuggestion(
+	ctx context.Context,
+	request *gosdk.ConfirmMyIdentitySuggestionRequest,
+	opts ...option.RequestOption,
+) (*gosdk.IdentitySuggestionResponse, error) {
+	response, err := c.WithRawResponse.ConfirmMyIdentitySuggestion(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.DismissMyIdentitySuggestionRequest{
+//	    SuggestionID: "suggestion_id",
+//	}
+//	client.Tenants.DismissMyIdentitySuggestion(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) DismissMyIdentitySuggestion(
+	ctx context.Context,
+	request *gosdk.DismissMyIdentitySuggestionRequest,
+	opts ...option.RequestOption,
+) (*gosdk.IdentitySuggestionResponse, error) {
+	response, err := c.WithRawResponse.DismissMyIdentitySuggestion(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
 // Return the compute regions the authenticated tenant may use, including the API and WebSocket base URLs for each region.
+//
+// Example:
+//
+//	client.Tenants.ListTenantComputeRegions(
+//	    context.TODO(),
+//	)
 func (c *Client) ListTenantComputeRegions(
 	ctx context.Context,
 	opts ...option.RequestOption,
-) (*gosdk.TenantRegionsResponse, error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := baseURL + "/tenants/regions"
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	errorCodes := internal.ErrorCodes{
-		401: func(apiError *core.APIError) error {
-			return &gosdk.UnauthorizedError{
-				APIError: apiError,
-			}
-		},
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	var response *gosdk.TenantRegionsResponse
-	if err := c.caller.Call(
+) (*gosdk.ListPageComputeRegionResponse, error) {
+	response, err := c.WithRawResponse.ListTenantComputeRegions(
 		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodGet,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
+		opts...,
+	)
+	if err != nil {
 		return nil, err
 	}
-	return response, nil
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.ListTenantUserIdentifiersRequest{
+//	    UserID: "user_id",
+//	}
+//	client.Tenants.ListTenantUserIdentifiers(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListTenantUserIdentifiers(
+	ctx context.Context,
+	request *gosdk.ListTenantUserIdentifiersRequest,
+	opts ...option.RequestOption,
+) (*gosdk.ListPageUserIdentifierResponse, error) {
+	response, err := c.WithRawResponse.ListTenantUserIdentifiers(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
 }

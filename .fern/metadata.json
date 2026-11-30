@@ -1,0 +1,17 @@
+{
+  "cliVersion": "5.46.1",
+  "generatorName": "fernapi/fern-go-sdk",
+  "generatorVersion": "1.58.1",
+  "generatorConfig": {
+    "module": {
+      "path": "github.com/islo-labs/go-sdk"
+    },
+    "clientConstructorName": "NewClient",
+    "exportedClientName": "Islo"
+  },
+  "originGitCommit": "1b4653e6c8668ce0c3e88f55d935d30482ed1404",
+  "originGitCommitIsDirty": false,
+  "invokedBy": "ci",
+  "ciProvider": "github",
+  "sdkVersion": "v0.0.0"
+}

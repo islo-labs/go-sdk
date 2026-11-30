@@ -4,745 +4,881 @@ package factory
 
 import (
 	context "context"
+	os "os"
+
 	gosdk "github.com/islo-labs/go-sdk"
 	core "github.com/islo-labs/go-sdk/core"
 	internal "github.com/islo-labs/go-sdk/internal"
 	option "github.com/islo-labs/go-sdk/option"
-	http "net/http"
-	os "os"
 )
 
 type Client struct {
+	WithRawResponse *RawClient
+
+	options *core.RequestOptions
 	baseURL string
 	caller  *internal.Caller
-	header  http.Header
 }
 
-func NewClient(opts ...option.RequestOption) *Client {
-	options := core.NewRequestOptions(opts...)
+func NewClient(options *core.RequestOptions) *Client {
 	if options.APIKey == "" {
 		options.APIKey = os.Getenv("ISLO_API_KEY")
 	}
+	if options.APIVersion == "" {
+		options.APIVersion = "2026-09-15"
+	}
 	return &Client{
-		baseURL: options.BaseURL,
+		WithRawResponse: NewRawClient(options),
+		options:         options,
+		baseURL:         options.BaseURL,
 		caller: internal.NewCaller(
 			&internal.CallerParams{
-				Client:      options.HTTPClient,
-				MaxAttempts: options.MaxAttempts,
+				Client:         options.HTTPClient,
+				MaxAttempts:    options.MaxAttempts,
+				DisableRetries: options.DisableRetries,
 			},
 		),
-		header: options.ToHeader(),
 	}
 }
 
-func (c *Client) ValidateFactoryLineManifest(
-	ctx context.Context,
-	request *gosdk.ValidateFactoryLineManifestRequest,
-	opts ...option.RequestOption,
-) error {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/factory/lines/%v/validate",
-		request.Name,
-	)
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	headers.Set("Content-Type", "application/json")
-	errorCodes := internal.ErrorCodes{
-		401: func(apiError *core.APIError) error {
-			return &gosdk.UnauthorizedError{
-				APIError: apiError,
-			}
-		},
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	if err := c.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodPost,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Request:         request,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
-		return err
-	}
-	return nil
-}
-
-func (c *Client) DeployFactoryLine(
-	ctx context.Context,
-	request *gosdk.DeployFactoryLineRequest,
-	opts ...option.RequestOption,
-) (*gosdk.LineVersionResponse, error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/factory/lines/%v/deploy",
-		request.Name,
-	)
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	headers.Set("Content-Type", "application/json")
-	errorCodes := internal.ErrorCodes{
-		401: func(apiError *core.APIError) error {
-			return &gosdk.UnauthorizedError{
-				APIError: apiError,
-			}
-		},
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	var response *gosdk.LineVersionResponse
-	if err := c.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodPost,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Request:         request,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
-		return nil, err
-	}
-	return response, nil
-}
-
-func (c *Client) ListFactoryLines(
-	ctx context.Context,
-	request *gosdk.ListFactoryLinesRequest,
-	opts ...option.RequestOption,
-) ([]*gosdk.LineResponse, error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := baseURL + "/factory/lines"
-	queryParams, err := internal.QueryValues(request)
-	if err != nil {
-		return nil, err
-	}
-	if len(queryParams) > 0 {
-		endpointURL += "?" + queryParams.Encode()
-	}
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	errorCodes := internal.ErrorCodes{
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	var response []*gosdk.LineResponse
-	if err := c.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodGet,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
-		return nil, err
-	}
-	return response, nil
-}
-
-func (c *Client) GetFactoryLine(
-	ctx context.Context,
-	request *gosdk.GetFactoryLineRequest,
-	opts ...option.RequestOption,
-) (*gosdk.LineResponse, error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/factory/lines/%v",
-		request.Name,
-	)
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	errorCodes := internal.ErrorCodes{
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	var response *gosdk.LineResponse
-	if err := c.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodGet,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
-		return nil, err
-	}
-	return response, nil
-}
-
-func (c *Client) UpdateFactoryLine(
-	ctx context.Context,
-	request *gosdk.LineUpdate,
-	opts ...option.RequestOption,
-) (*gosdk.LineResponse, error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/factory/lines/%v",
-		request.Name,
-	)
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	headers.Set("Content-Type", "application/json")
-	errorCodes := internal.ErrorCodes{
-		401: func(apiError *core.APIError) error {
-			return &gosdk.UnauthorizedError{
-				APIError: apiError,
-			}
-		},
-		404: func(apiError *core.APIError) error {
-			return &gosdk.NotFoundError{
-				APIError: apiError,
-			}
-		},
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	var response *gosdk.LineResponse
-	if err := c.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodPatch,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Request:         request,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
-		return nil, err
-	}
-	return response, nil
-}
-
-func (c *Client) ListFactoryLineVersions(
-	ctx context.Context,
-	request *gosdk.ListFactoryLineVersionsRequest,
-	opts ...option.RequestOption,
-) ([]*gosdk.LineVersionResponse, error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/factory/lines/%v/versions",
-		request.Name,
-	)
-	queryParams, err := internal.QueryValues(request)
-	if err != nil {
-		return nil, err
-	}
-	if len(queryParams) > 0 {
-		endpointURL += "?" + queryParams.Encode()
-	}
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	errorCodes := internal.ErrorCodes{
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	var response []*gosdk.LineVersionResponse
-	if err := c.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodGet,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
-		return nil, err
-	}
-	return response, nil
-}
-
-func (c *Client) ListFactoryLineRunsForLine(
-	ctx context.Context,
-	request *gosdk.ListFactoryLineRunsForLineRequest,
-	opts ...option.RequestOption,
-) ([]*gosdk.LineRunSummary, error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/factory/lines/%v/runs",
-		request.Name,
-	)
-	queryParams, err := internal.QueryValues(request)
-	if err != nil {
-		return nil, err
-	}
-	if len(queryParams) > 0 {
-		endpointURL += "?" + queryParams.Encode()
-	}
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	errorCodes := internal.ErrorCodes{
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	var response []*gosdk.LineRunSummary
-	if err := c.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodGet,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
-		return nil, err
-	}
-	return response, nil
-}
-
-func (c *Client) TriggerFactoryLineRun(
-	ctx context.Context,
-	request *gosdk.LineRunCreate,
-	opts ...option.RequestOption,
-) (*gosdk.LineRunDetail, error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/factory/lines/%v/runs",
-		request.Name,
-	)
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	headers.Set("Content-Type", "application/json")
-	errorCodes := internal.ErrorCodes{
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	var response *gosdk.LineRunDetail
-	if err := c.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodPost,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Request:         request,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
-		return nil, err
-	}
-	return response, nil
-}
-
+// Example:
+//
+//	request := &gosdk.ListFactoryLineRunsRequest{}
+//	client.Factory.ListFactoryLineRuns(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) ListFactoryLineRuns(
 	ctx context.Context,
 	request *gosdk.ListFactoryLineRunsRequest,
 	opts ...option.RequestOption,
-) ([]*gosdk.LineRunSummary, error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
+) (*gosdk.ListPageLineRunSummary, error) {
+	response, err := c.WithRawResponse.ListFactoryLineRuns(
+		ctx,
+		request,
+		opts...,
 	)
-	endpointURL := baseURL + "/factory/line-runs"
-	queryParams, err := internal.QueryValues(request)
 	if err != nil {
 		return nil, err
 	}
-	if len(queryParams) > 0 {
-		endpointURL += "?" + queryParams.Encode()
-	}
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	errorCodes := internal.ErrorCodes{
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	var response []*gosdk.LineRunSummary
-	if err := c.caller.Call(
-		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodGet,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
-		return nil, err
-	}
-	return response, nil
+	return response.Body, nil
 }
 
+// Example:
+//
+//	request := &gosdk.ListFactoryLineRunFacetsRequest{
+//	    Fields: []*string{
+//	        gosdk.String(
+//	            "fields",
+//	        ),
+//	    },
+//	}
+//	client.Factory.ListFactoryLineRunFacets(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListFactoryLineRunFacets(
+	ctx context.Context,
+	request *gosdk.ListFactoryLineRunFacetsRequest,
+	opts ...option.RequestOption,
+) (*gosdk.FacetsResponse, error) {
+	response, err := c.WithRawResponse.ListFactoryLineRunFacets(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.ListFactoryLatestLineRunsRequest{}
+//	client.Factory.ListFactoryLatestLineRuns(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListFactoryLatestLineRuns(
+	ctx context.Context,
+	request *gosdk.ListFactoryLatestLineRunsRequest,
+	opts ...option.RequestOption,
+) (*gosdk.ListPageLatestLineRunSummary, error) {
+	response, err := c.WithRawResponse.ListFactoryLatestLineRuns(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.GetFactoryLineRunRequest{
+//	    RunID: "run_id",
+//	}
+//	client.Factory.GetFactoryLineRun(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) GetFactoryLineRun(
 	ctx context.Context,
 	request *gosdk.GetFactoryLineRunRequest,
 	opts ...option.RequestOption,
 ) (*gosdk.LineRunDetail, error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/factory/line-runs/%v",
-		request.RunID,
-	)
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	errorCodes := internal.ErrorCodes{
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	var response *gosdk.LineRunDetail
-	if err := c.caller.Call(
+	response, err := c.WithRawResponse.GetFactoryLineRun(
 		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodGet,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
+		request,
+		opts...,
+	)
+	if err != nil {
 		return nil, err
 	}
-	return response, nil
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.RenameFactoryLineRunRequest{
+//	    RunID: "run_id",
+//	    Body: &gosdk.LineRunNameUpdate{
+//	        Name: "name",
+//	    },
+//	}
+//	client.Factory.RenameFactoryLineRun(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) RenameFactoryLineRun(
+	ctx context.Context,
+	request *gosdk.RenameFactoryLineRunRequest,
+	opts ...option.RequestOption,
+) (*gosdk.LineRunDetail, error) {
+	response, err := c.WithRawResponse.RenameFactoryLineRun(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.AskFactoryLineRunRequest{
+//	    RunID: "run_id",
+//	    Body: &gosdk.LineRunAskRequest{
+//	        Message: "message",
+//	    },
+//	}
+//	client.Factory.AskFactoryLineRun(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) AskFactoryLineRun(
+	ctx context.Context,
+	request *gosdk.AskFactoryLineRunRequest,
+	opts ...option.RequestOption,
+) (*gosdk.LineRunDetail, error) {
+	response, err := c.WithRawResponse.AskFactoryLineRun(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.GetFactoryLineRunConversationRequest{
+//	    RunID: "run_id",
+//	}
+//	client.Factory.GetFactoryLineRunConversation(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) GetFactoryLineRunConversation(
+	ctx context.Context,
+	request *gosdk.GetFactoryLineRunConversationRequest,
+	opts ...option.RequestOption,
+) (*gosdk.LineRunConversation, error) {
+	response, err := c.WithRawResponse.GetFactoryLineRunConversation(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
 }
 
 // Per-stage and per-step diagnostics for one line run, including the last failed stage attempt's first failing step, each step's exit code and output tails, and the sandbox environment each stage ran in.
+//
+// Example:
+//
+//	request := &gosdk.GetFactoryLineRunDebugRequest{
+//	    RunID: "run_id",
+//	}
+//	client.Factory.GetFactoryLineRunDebug(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) GetFactoryLineRunDebug(
 	ctx context.Context,
 	request *gosdk.GetFactoryLineRunDebugRequest,
 	opts ...option.RequestOption,
 ) (*gosdk.LineRunDebugResponse, error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/factory/line-runs/%v/debug",
-		request.RunID,
-	)
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	errorCodes := internal.ErrorCodes{
-		404: func(apiError *core.APIError) error {
-			return &gosdk.NotFoundError{
-				APIError: apiError,
-			}
-		},
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	var response *gosdk.LineRunDebugResponse
-	if err := c.caller.Call(
+	response, err := c.WithRawResponse.GetFactoryLineRunDebug(
 		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodGet,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
+		request,
+		opts...,
+	)
+	if err != nil {
 		return nil, err
 	}
-	return response, nil
+	return response.Body, nil
 }
 
+// Example:
+//
+//	request := &gosdk.ListFactoryLineRunEventsRequest{
+//	    RunID: "run_id",
+//	}
+//	client.Factory.ListFactoryLineRunEvents(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListFactoryLineRunEvents(
+	ctx context.Context,
+	request *gosdk.ListFactoryLineRunEventsRequest,
+	opts ...option.RequestOption,
+) (*gosdk.ListPageLineEventResponse, error) {
+	response, err := c.WithRawResponse.ListFactoryLineRunEvents(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.GetMyTenantLineRunMembershipRequest{
+//	    RunID: "run_id",
+//	}
+//	client.Factory.GetMyTenantLineRunMembership(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) GetMyTenantLineRunMembership(
+	ctx context.Context,
+	request *gosdk.GetMyTenantLineRunMembershipRequest,
+	opts ...option.RequestOption,
+) (*gosdk.CollaboratorMembership, error) {
+	response, err := c.WithRawResponse.GetMyTenantLineRunMembership(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.JoinTenantLineRunRequest{
+//	    RunID: "run_id",
+//	}
+//	client.Factory.JoinTenantLineRun(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) JoinTenantLineRun(
+	ctx context.Context,
+	request *gosdk.JoinTenantLineRunRequest,
+	opts ...option.RequestOption,
+) (*gosdk.CollaboratorMembership, error) {
+	response, err := c.WithRawResponse.JoinTenantLineRun(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.LeaveTenantLineRunRequest{
+//	    RunID: "run_id",
+//	}
+//	client.Factory.LeaveTenantLineRun(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) LeaveTenantLineRun(
+	ctx context.Context,
+	request *gosdk.LeaveTenantLineRunRequest,
+	opts ...option.RequestOption,
+) (*gosdk.CollaboratorMembership, error) {
+	response, err := c.WithRawResponse.LeaveTenantLineRun(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.PostFactoryLineRunMessageRequest{
+//	    RunID: "run_id",
+//	    Body: &gosdk.LineRunMessageCreate{},
+//	}
+//	client.Factory.PostFactoryLineRunMessage(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) PostFactoryLineRunMessage(
+	ctx context.Context,
+	request *gosdk.PostFactoryLineRunMessageRequest,
+	opts ...option.RequestOption,
+) (*gosdk.LineRunMessageAccepted, error) {
+	response, err := c.WithRawResponse.PostFactoryLineRunMessage(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.AskFactoryLineRunQuestionRequest{
+//	    RunID: "run_id",
+//	    Body: &gosdk.LineRunQuestionCreate{
+//	        Questions: []*gosdk.LineChoiceQuestion{
+//	            &gosdk.LineChoiceQuestion{
+//	                ID: "id",
+//	                Kind: gosdk.LineChoiceQuestionKindSingleChoice,
+//	                Options: []*gosdk.QuestionOption{
+//	                    &gosdk.QuestionOption{
+//	                        ID: "id",
+//	                        Label: "label",
+//	                    },
+//	                },
+//	                Prompt: "prompt",
+//	            },
+//	        },
+//	    },
+//	}
+//	client.Factory.AskFactoryLineRunQuestion(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) AskFactoryLineRunQuestion(
+	ctx context.Context,
+	request *gosdk.AskFactoryLineRunQuestionRequest,
+	opts ...option.RequestOption,
+) (*gosdk.QuestionItem, error) {
+	response, err := c.WithRawResponse.AskFactoryLineRunQuestion(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.DismissFactoryLineRunQuestionRequest{
+//	    RunID: "run_id",
+//	    QuestionID: "question_id",
+//	}
+//	client.Factory.DismissFactoryLineRunQuestion(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) DismissFactoryLineRunQuestion(
+	ctx context.Context,
+	request *gosdk.DismissFactoryLineRunQuestionRequest,
+	opts ...option.RequestOption,
+) (*gosdk.QuestionItem, error) {
+	response, err := c.WithRawResponse.DismissFactoryLineRunQuestion(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.RetryFactoryLineRunRequest{
+//	    RunID: "run_id",
+//	    Body: &gosdk.LineRunRetryRequest{},
+//	}
+//	client.Factory.RetryFactoryLineRun(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) RetryFactoryLineRun(
+	ctx context.Context,
+	request *gosdk.RetryFactoryLineRunRequest,
+	opts ...option.RequestOption,
+) (*gosdk.LineRunDetail, error) {
+	response, err := c.WithRawResponse.RetryFactoryLineRun(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.SteerFactoryLineRunRequest{
+//	    RunID: "run_id",
+//	    Body: &gosdk.LineRunSteerRequest{},
+//	}
+//	client.Factory.SteerFactoryLineRun(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) SteerFactoryLineRun(
+	ctx context.Context,
+	request *gosdk.SteerFactoryLineRunRequest,
+	opts ...option.RequestOption,
+) (*gosdk.LineRunDetail, error) {
+	response, err := c.WithRawResponse.SteerFactoryLineRun(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.StopFactoryLineRunRequest{
+//	    RunID: "run_id",
+//	    Body: &gosdk.LineRunControlRequest{},
+//	}
+//	client.Factory.StopFactoryLineRun(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) StopFactoryLineRun(
+	ctx context.Context,
+	request *gosdk.StopFactoryLineRunRequest,
+	opts ...option.RequestOption,
+) (*gosdk.LineRunDetail, error) {
+	response, err := c.WithRawResponse.StopFactoryLineRun(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.PostFactoryLineRunSurfaceRequest{
+//	    RunID: "run_id",
+//	    Body: &gosdk.SurfaceOpenRequest{
+//	        Label: "label",
+//	        Sandbox: &gosdk.CanvasSandboxRef{
+//	            Name: "name",
+//	            Region: "region",
+//	        },
+//	        Target: &gosdk.SurfaceOpenRequestTarget{
+//	            Knowledge: &gosdk.KnowledgeSurfaceTarget{
+//	                Slug: "slug",
+//	            },
+//	        },
+//	    },
+//	}
+//	client.Factory.PostFactoryLineRunSurface(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) PostFactoryLineRunSurface(
+	ctx context.Context,
+	request *gosdk.PostFactoryLineRunSurfaceRequest,
+	opts ...option.RequestOption,
+) (*gosdk.SurfaceEventResponse, error) {
+	response, err := c.WithRawResponse.PostFactoryLineRunSurface(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.ListFactoryLinesRequest{}
+//	client.Factory.ListFactoryLines(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListFactoryLines(
+	ctx context.Context,
+	request *gosdk.ListFactoryLinesRequest,
+	opts ...option.RequestOption,
+) (*gosdk.ListPageLineResponse, error) {
+	response, err := c.WithRawResponse.ListFactoryLines(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.GetFactoryLineRequest{
+//	    Name: "name",
+//	}
+//	client.Factory.GetFactoryLine(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) GetFactoryLine(
+	ctx context.Context,
+	request *gosdk.GetFactoryLineRequest,
+	opts ...option.RequestOption,
+) (*gosdk.LineResponse, error) {
+	response, err := c.WithRawResponse.GetFactoryLine(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.DeleteFactoryLineRequest{
+//	    Name: "name",
+//	}
+//	client.Factory.DeleteFactoryLine(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) DeleteFactoryLine(
+	ctx context.Context,
+	request *gosdk.DeleteFactoryLineRequest,
+	opts ...option.RequestOption,
+) error {
+	_, err := c.WithRawResponse.DeleteFactoryLine(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// Example:
+//
+//	request := &gosdk.UpdateFactoryLineRequest{
+//	    Name: "name",
+//	    Body: &gosdk.LineUpdate{},
+//	}
+//	client.Factory.UpdateFactoryLine(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) UpdateFactoryLine(
+	ctx context.Context,
+	request *gosdk.UpdateFactoryLineRequest,
+	opts ...option.RequestOption,
+) (*gosdk.LineResponse, error) {
+	response, err := c.WithRawResponse.UpdateFactoryLine(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.DeployFactoryLineRequest{
+//	    Name: "name",
+//	    Body: &gosdk.LineDeployRequest{
+//	        Manifest: &gosdk.LineManifestInput{
+//	            Line: &gosdk.LineSection{
+//	                Name: "name",
+//	            },
+//	            Stages: []*gosdk.LineStage{
+//	                &gosdk.LineStage{
+//	                    ID: "id",
+//	                },
+//	            },
+//	        },
+//	    },
+//	}
+//	client.Factory.DeployFactoryLine(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) DeployFactoryLine(
+	ctx context.Context,
+	request *gosdk.DeployFactoryLineRequest,
+	opts ...option.RequestOption,
+) (*gosdk.LineVersionResponse, error) {
+	response, err := c.WithRawResponse.DeployFactoryLine(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.ListFactoryLineRunsForLineRequest{
+//	    Name: "name",
+//	}
+//	client.Factory.ListFactoryLineRunsForLine(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListFactoryLineRunsForLine(
+	ctx context.Context,
+	request *gosdk.ListFactoryLineRunsForLineRequest,
+	opts ...option.RequestOption,
+) (*gosdk.ListPageLineRunSummary, error) {
+	response, err := c.WithRawResponse.ListFactoryLineRunsForLine(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.TriggerFactoryLineRunRequest{
+//	    Name: "name",
+//	    Body: &gosdk.LineRunCreate{},
+//	}
+//	client.Factory.TriggerFactoryLineRun(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) TriggerFactoryLineRun(
+	ctx context.Context,
+	request *gosdk.TriggerFactoryLineRunRequest,
+	opts ...option.RequestOption,
+) (*gosdk.LineRunDetail, error) {
+	response, err := c.WithRawResponse.TriggerFactoryLineRun(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.GetFactoryLineScheduleRequest{
+//	    Name: "name",
+//	}
+//	client.Factory.GetFactoryLineSchedule(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) GetFactoryLineSchedule(
 	ctx context.Context,
 	request *gosdk.GetFactoryLineScheduleRequest,
 	opts ...option.RequestOption,
 ) (*gosdk.LineScheduleResponse, error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/factory/lines/%v/schedule",
-		request.Name,
-	)
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	errorCodes := internal.ErrorCodes{
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	var response *gosdk.LineScheduleResponse
-	if err := c.caller.Call(
+	response, err := c.WithRawResponse.GetFactoryLineSchedule(
 		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodGet,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
+		request,
+		opts...,
+	)
+	if err != nil {
 		return nil, err
 	}
-	return response, nil
+	return response.Body, nil
 }
 
+// Example:
+//
+//	request := &gosdk.UpsertFactoryLineScheduleRequest{
+//	    Name: "name",
+//	    Body: &gosdk.LineScheduleUpdate{
+//	        Cron: "cron",
+//	    },
+//	}
+//	client.Factory.UpsertFactoryLineSchedule(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) UpsertFactoryLineSchedule(
 	ctx context.Context,
-	request *gosdk.LineScheduleUpdate,
+	request *gosdk.UpsertFactoryLineScheduleRequest,
 	opts ...option.RequestOption,
 ) (*gosdk.LineScheduleResponse, error) {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/factory/lines/%v/schedule",
-		request.Name,
-	)
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	headers.Set("Content-Type", "application/json")
-	errorCodes := internal.ErrorCodes{
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	var response *gosdk.LineScheduleResponse
-	if err := c.caller.Call(
+	response, err := c.WithRawResponse.UpsertFactoryLineSchedule(
 		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodPut,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			Request:         request,
-			Response:        &response,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
+		request,
+		opts...,
+	)
+	if err != nil {
 		return nil, err
 	}
-	return response, nil
+	return response.Body, nil
 }
 
+// Example:
+//
+//	request := &gosdk.DeleteFactoryLineScheduleRequest{
+//	    Name: "name",
+//	}
+//	client.Factory.DeleteFactoryLineSchedule(
+//	    context.TODO(),
+//	    request,
+//	)
 func (c *Client) DeleteFactoryLineSchedule(
 	ctx context.Context,
 	request *gosdk.DeleteFactoryLineScheduleRequest,
 	opts ...option.RequestOption,
 ) error {
-	options := core.NewRequestOptions(opts...)
-	baseURL := internal.ResolveBaseURL(
-		options.BaseURL,
-		c.baseURL,
-		"https://api.islo.dev",
-	)
-	endpointURL := internal.EncodeURL(
-		baseURL+"/factory/lines/%v/schedule",
-		request.Name,
-	)
-	headers := internal.MergeHeaders(
-		c.header.Clone(),
-		options.ToHeader(),
-	)
-	errorCodes := internal.ErrorCodes{
-		422: func(apiError *core.APIError) error {
-			return &gosdk.UnprocessableEntityError{
-				APIError: apiError,
-			}
-		},
-	}
-
-	if err := c.caller.Call(
+	_, err := c.WithRawResponse.DeleteFactoryLineSchedule(
 		ctx,
-		&internal.CallParams{
-			URL:             endpointURL,
-			Method:          http.MethodDelete,
-			Headers:         headers,
-			MaxAttempts:     options.MaxAttempts,
-			BodyProperties:  options.BodyProperties,
-			QueryParameters: options.QueryParameters,
-			Client:          options.HTTPClient,
-			ErrorDecoder:    internal.NewErrorDecoder(errorCodes),
-		},
-	); err != nil {
+		request,
+		opts...,
+	)
+	if err != nil {
 		return err
 	}
 	return nil
+}
+
+// Example:
+//
+//	request := &gosdk.ValidateFactoryLineManifestRequest{
+//	    Name: "name",
+//	    Body: &gosdk.LineDeployRequest{
+//	        Manifest: &gosdk.LineManifestInput{
+//	            Line: &gosdk.LineSection{
+//	                Name: "name",
+//	            },
+//	            Stages: []*gosdk.LineStage{
+//	                &gosdk.LineStage{
+//	                    ID: "id",
+//	                },
+//	            },
+//	        },
+//	    },
+//	}
+//	client.Factory.ValidateFactoryLineManifest(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ValidateFactoryLineManifest(
+	ctx context.Context,
+	request *gosdk.ValidateFactoryLineManifestRequest,
+	opts ...option.RequestOption,
+) error {
+	_, err := c.WithRawResponse.ValidateFactoryLineManifest(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// Example:
+//
+//	request := &gosdk.ListFactoryLineVersionsRequest{
+//	    Name: "name",
+//	}
+//	client.Factory.ListFactoryLineVersions(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ListFactoryLineVersions(
+	ctx context.Context,
+	request *gosdk.ListFactoryLineVersionsRequest,
+	opts ...option.RequestOption,
+) (*gosdk.ListPageLineVersionResponse, error) {
+	response, err := c.WithRawResponse.ListFactoryLineVersions(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
 }
