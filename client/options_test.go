@@ -97,19 +97,23 @@ func TestNewIslo_BaseURLOverridesOnlyEnvironmentControl(t *testing.T) {
 }
 
 func TestNewIslo_ForwardsBearerFunctionWithoutKeyExchange(t *testing.T) {
-	t.Setenv("ISLO_API_KEY", "ak_should_not_exchange")
-	var requests int
-	transport := offlineHTTPClient(func(req *http.Request) (*http.Response, error) {
-		requests++
-		if req.URL.Host != "private-control.example" || req.URL.Path != "/credits/balance" || req.Header.Get("Authorization") != "Bearer explicit-jwt" {
-			t.Fatalf("unexpected request: %s %s", req.Method, req.URL)
-		}
-		return offlineResponse(req, 404, `{}`), nil
-	})
-	c := NewIslo(option.WithAPIKeyFunc(func() (string, error) { return "explicit-jwt", nil }),
-		option.WithEnvironment(api.Environment{Control: "https://private-control.example"}), option.WithHTTPClient(transport))
-	_, _ = c.Credits.GetCreditBalance(context.Background())
-	if requests != 1 {
-		t.Fatalf("got %d requests; expected no key exchange", requests)
+	for _, envKey := range []string{"", "ak_should_not_exchange"} {
+		t.Run(fmt.Sprintf("env-key=%v", envKey != ""), func(t *testing.T) {
+			t.Setenv("ISLO_API_KEY", envKey)
+			requests, tokens := 0, 0
+			transport := offlineHTTPClient(func(req *http.Request) (*http.Response, error) {
+				requests++
+				if req.URL.Host != "private-control.example" || req.URL.Path != "/credits/balance" || req.Header.Get("Authorization") != "Bearer explicit-jwt" {
+					t.Fatalf("unexpected request: %s %s", req.Method, req.URL)
+				}
+				return offlineResponse(req, 404, `{}`), nil
+			})
+			c := NewIslo(option.WithAPIKeyFunc(func() (string, error) { tokens++; return "explicit-jwt", nil }),
+				option.WithEnvironment(api.Environment{Control: "https://private-control.example"}), option.WithHTTPClient(transport))
+			_, _ = c.Credits.GetCreditBalance(context.Background())
+			if requests != 1 || tokens != 1 {
+				t.Fatalf("got %d requests and %d token evaluations; expected one of each and no key exchange", requests, tokens)
+			}
+		})
 	}
 }

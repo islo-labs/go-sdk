@@ -59,6 +59,8 @@ func NewIslo(opts ...option.RequestOption) *Client {
 	// A global BaseURL would route compute calls to control. Resolve it into
 	// the control environment field and let each generated endpoint pick its plane.
 	forwarded = append(forwarded,
+		// Token evaluation belongs to sessionHTTPClient, once per attempt.
+		option.WithAPIKeyFunc(nil),
 		option.WithBaseURL(""),
 		option.WithEnvironment(api.Environment{Control: controlURL, Compute: computeURL}),
 		option.WithHTTPClient(&sessionHTTPClient{base: base, token: sessionToken}),
