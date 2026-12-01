@@ -4,7 +4,6 @@ package api
 
 import (
 	json "encoding/json"
-
 	core "github.com/islo-labs/go-sdk/core"
 )
 

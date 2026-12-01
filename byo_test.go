@@ -4,10 +4,9 @@ package api
 
 import (
 	json "encoding/json"
-	testing "testing"
-
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
+	testing "testing"
 )
 
 func TestSettersByoSetupRequest(t *testing.T) {

@@ -5,10 +5,9 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
+	internal "github.com/islo-labs/go-sdk/internal"
 	big "math/big"
 	time "time"
-
-	internal "github.com/islo-labs/go-sdk/internal"
 )
 
 var (
@@ -27,18 +26,18 @@ var (
 )
 
 type TemplateCreate struct {
-	DiskGb             *int                                                 `json:"disk_gb,omitempty" url:"-"`
-	EnvironmentName    *string                                              `json:"environment_name,omitempty" url:"-"`
-	GatewayProfileName *string                                              `json:"gateway_profile_name,omitempty" url:"-"`
-	Init               *TemplateCreateInit                                  `json:"init,omitempty" url:"-"`
-	Lifecycle          *LifecyclePolicy                                     `json:"lifecycle,omitempty" url:"-"`
-	ManifestSources    []map[string]*TemplateCreateManifestSourcesItemValue `json:"manifest_sources,omitempty" url:"-"`
-	MemoryMb           *int                                                 `json:"memory_mb,omitempty" url:"-"`
-	Name               string                                               `json:"name" url:"-"`
-	Platform           *TemplateCreatePlatform                              `json:"platform,omitempty" url:"-"`
-	SnapshotName       *string                                              `json:"snapshot_name,omitempty" url:"-"`
-	Sources            []*ControlPlaneGitSource                             `json:"sources,omitempty" url:"-"`
-	Vcpus              *int                                                 `json:"vcpus,omitempty" url:"-"`
+	DiskGb             *int                              `json:"disk_gb,omitempty" url:"-"`
+	EnvironmentName    *string                           `json:"environment_name,omitempty" url:"-"`
+	GatewayProfileName *string                           `json:"gateway_profile_name,omitempty" url:"-"`
+	Init               *TemplateCreateInit               `json:"init,omitempty" url:"-"`
+	Lifecycle          *LifecyclePolicy                  `json:"lifecycle,omitempty" url:"-"`
+	ManifestSources    []map[string]*ManifestSourceValue `json:"manifest_sources,omitempty" url:"-"`
+	MemoryMb           *int                              `json:"memory_mb,omitempty" url:"-"`
+	Name               string                            `json:"name" url:"-"`
+	Platform           *TemplateCreatePlatform           `json:"platform,omitempty" url:"-"`
+	SnapshotName       *string                           `json:"snapshot_name,omitempty" url:"-"`
+	Sources            []*ControlPlaneGitSource          `json:"sources,omitempty" url:"-"`
+	Vcpus              *int                              `json:"vcpus,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -90,7 +89,7 @@ func (t *TemplateCreate) SetLifecycle(lifecycle *LifecyclePolicy) {
 
 // SetManifestSources sets the ManifestSources field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TemplateCreate) SetManifestSources(manifestSources []map[string]*TemplateCreateManifestSourcesItemValue) {
+func (t *TemplateCreate) SetManifestSources(manifestSources []map[string]*ManifestSourceValue) {
 	t.ManifestSources = manifestSources
 	t.require(templateCreateFieldManifestSources)
 }
@@ -579,21 +578,21 @@ var (
 )
 
 type TemplateResponse struct {
-	ContentHash        string                                                 `json:"content_hash" url:"content_hash"`
-	CreatedAt          time.Time                                              `json:"created_at" url:"created_at"`
-	DiskGb             *int                                                   `json:"disk_gb,omitempty" url:"disk_gb,omitempty"`
-	EnvironmentName    *string                                                `json:"environment_name,omitempty" url:"environment_name,omitempty"`
-	GatewayProfileName *string                                                `json:"gateway_profile_name,omitempty" url:"gateway_profile_name,omitempty"`
-	Init               *TemplateResponseInit                                  `json:"init,omitempty" url:"init,omitempty"`
-	Lifecycle          *LifecyclePolicy                                       `json:"lifecycle,omitempty" url:"lifecycle,omitempty"`
-	ManifestSources    []map[string]*TemplateResponseManifestSourcesItemValue `json:"manifest_sources,omitempty" url:"manifest_sources,omitempty"`
-	MemoryMb           *int                                                   `json:"memory_mb,omitempty" url:"memory_mb,omitempty"`
-	Name               string                                                 `json:"name" url:"name"`
-	Platform           *TemplateResponsePlatform                              `json:"platform,omitempty" url:"platform,omitempty"`
-	SnapshotName       *string                                                `json:"snapshot_name,omitempty" url:"snapshot_name,omitempty"`
-	Sources            []*ControlPlaneGitSource                               `json:"sources,omitempty" url:"sources,omitempty"`
-	Vcpus              *int                                                   `json:"vcpus,omitempty" url:"vcpus,omitempty"`
-	VersionNumber      int                                                    `json:"version_number" url:"version_number"`
+	ContentHash        string                            `json:"content_hash" url:"content_hash"`
+	CreatedAt          time.Time                         `json:"created_at" url:"created_at"`
+	DiskGb             *int                              `json:"disk_gb,omitempty" url:"disk_gb,omitempty"`
+	EnvironmentName    *string                           `json:"environment_name,omitempty" url:"environment_name,omitempty"`
+	GatewayProfileName *string                           `json:"gateway_profile_name,omitempty" url:"gateway_profile_name,omitempty"`
+	Init               *TemplateResponseInit             `json:"init,omitempty" url:"init,omitempty"`
+	Lifecycle          *LifecyclePolicy                  `json:"lifecycle,omitempty" url:"lifecycle,omitempty"`
+	ManifestSources    []map[string]*ManifestSourceValue `json:"manifest_sources,omitempty" url:"manifest_sources,omitempty"`
+	MemoryMb           *int                              `json:"memory_mb,omitempty" url:"memory_mb,omitempty"`
+	Name               string                            `json:"name" url:"name"`
+	Platform           *TemplateResponsePlatform         `json:"platform,omitempty" url:"platform,omitempty"`
+	SnapshotName       *string                           `json:"snapshot_name,omitempty" url:"snapshot_name,omitempty"`
+	Sources            []*ControlPlaneGitSource          `json:"sources,omitempty" url:"sources,omitempty"`
+	Vcpus              *int                              `json:"vcpus,omitempty" url:"vcpus,omitempty"`
+	VersionNumber      int                               `json:"version_number" url:"version_number"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -651,7 +650,7 @@ func (t *TemplateResponse) GetLifecycle() *LifecyclePolicy {
 	return t.Lifecycle
 }
 
-func (t *TemplateResponse) GetManifestSources() []map[string]*TemplateResponseManifestSourcesItemValue {
+func (t *TemplateResponse) GetManifestSources() []map[string]*ManifestSourceValue {
 	if t == nil {
 		return nil
 	}
@@ -774,7 +773,7 @@ func (t *TemplateResponse) SetLifecycle(lifecycle *LifecyclePolicy) {
 
 // SetManifestSources sets the ManifestSources field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TemplateResponse) SetManifestSources(manifestSources []map[string]*TemplateResponseManifestSourcesItemValue) {
+func (t *TemplateResponse) SetManifestSources(manifestSources []map[string]*ManifestSourceValue) {
 	t.ManifestSources = manifestSources
 	t.require(templateResponseFieldManifestSources)
 }
@@ -1028,89 +1027,6 @@ func (t *TemplateResponseInit) validate() error {
 	return nil
 }
 
-type TemplateResponseManifestSourcesItemValue struct {
-	String  string
-	Integer int
-	Boolean bool
-
-	typ string
-}
-
-func (t *TemplateResponseManifestSourcesItemValue) GetString() string {
-	if t == nil {
-		return ""
-	}
-	return t.String
-}
-
-func (t *TemplateResponseManifestSourcesItemValue) GetInteger() int {
-	if t == nil {
-		return 0
-	}
-	return t.Integer
-}
-
-func (t *TemplateResponseManifestSourcesItemValue) GetBoolean() bool {
-	if t == nil {
-		return false
-	}
-	return t.Boolean
-}
-
-func (t *TemplateResponseManifestSourcesItemValue) UnmarshalJSON(data []byte) error {
-	var valueString string
-	if err := json.Unmarshal(data, &valueString); err == nil {
-		t.typ = "String"
-		t.String = valueString
-		return nil
-	}
-	var valueInteger int
-	if err := json.Unmarshal(data, &valueInteger); err == nil {
-		t.typ = "Integer"
-		t.Integer = valueInteger
-		return nil
-	}
-	var valueBoolean bool
-	if err := json.Unmarshal(data, &valueBoolean); err == nil {
-		t.typ = "Boolean"
-		t.Boolean = valueBoolean
-		return nil
-	}
-	return fmt.Errorf("%s cannot be deserialized as a %T", data, t)
-}
-
-func (t TemplateResponseManifestSourcesItemValue) MarshalJSON() ([]byte, error) {
-	if t.typ == "String" || t.String != "" {
-		return json.Marshal(t.String)
-	}
-	if t.typ == "Integer" || t.Integer != 0 {
-		return json.Marshal(t.Integer)
-	}
-	if t.typ == "Boolean" || t.Boolean != false {
-		return json.Marshal(t.Boolean)
-	}
-	return nil, fmt.Errorf("type %T does not include a non-empty union type", t)
-}
-
-type TemplateResponseManifestSourcesItemValueVisitor interface {
-	VisitString(string) error
-	VisitInteger(int) error
-	VisitBoolean(bool) error
-}
-
-func (t *TemplateResponseManifestSourcesItemValue) Accept(visitor TemplateResponseManifestSourcesItemValueVisitor) error {
-	if t.typ == "String" || t.String != "" {
-		return visitor.VisitString(t.String)
-	}
-	if t.typ == "Integer" || t.Integer != 0 {
-		return visitor.VisitInteger(t.Integer)
-	}
-	if t.typ == "Boolean" || t.Boolean != false {
-		return visitor.VisitBoolean(t.Boolean)
-	}
-	return fmt.Errorf("type %T does not include a non-empty union type", t)
-}
-
 type TemplateResponsePlatform string
 
 const (
@@ -1281,89 +1197,6 @@ func (t *TemplateCreateInit) validate() error {
 		}
 	}
 	return nil
-}
-
-type TemplateCreateManifestSourcesItemValue struct {
-	String  string
-	Integer int
-	Boolean bool
-
-	typ string
-}
-
-func (t *TemplateCreateManifestSourcesItemValue) GetString() string {
-	if t == nil {
-		return ""
-	}
-	return t.String
-}
-
-func (t *TemplateCreateManifestSourcesItemValue) GetInteger() int {
-	if t == nil {
-		return 0
-	}
-	return t.Integer
-}
-
-func (t *TemplateCreateManifestSourcesItemValue) GetBoolean() bool {
-	if t == nil {
-		return false
-	}
-	return t.Boolean
-}
-
-func (t *TemplateCreateManifestSourcesItemValue) UnmarshalJSON(data []byte) error {
-	var valueString string
-	if err := json.Unmarshal(data, &valueString); err == nil {
-		t.typ = "String"
-		t.String = valueString
-		return nil
-	}
-	var valueInteger int
-	if err := json.Unmarshal(data, &valueInteger); err == nil {
-		t.typ = "Integer"
-		t.Integer = valueInteger
-		return nil
-	}
-	var valueBoolean bool
-	if err := json.Unmarshal(data, &valueBoolean); err == nil {
-		t.typ = "Boolean"
-		t.Boolean = valueBoolean
-		return nil
-	}
-	return fmt.Errorf("%s cannot be deserialized as a %T", data, t)
-}
-
-func (t TemplateCreateManifestSourcesItemValue) MarshalJSON() ([]byte, error) {
-	if t.typ == "String" || t.String != "" {
-		return json.Marshal(t.String)
-	}
-	if t.typ == "Integer" || t.Integer != 0 {
-		return json.Marshal(t.Integer)
-	}
-	if t.typ == "Boolean" || t.Boolean != false {
-		return json.Marshal(t.Boolean)
-	}
-	return nil, fmt.Errorf("type %T does not include a non-empty union type", t)
-}
-
-type TemplateCreateManifestSourcesItemValueVisitor interface {
-	VisitString(string) error
-	VisitInteger(int) error
-	VisitBoolean(bool) error
-}
-
-func (t *TemplateCreateManifestSourcesItemValue) Accept(visitor TemplateCreateManifestSourcesItemValueVisitor) error {
-	if t.typ == "String" || t.String != "" {
-		return visitor.VisitString(t.String)
-	}
-	if t.typ == "Integer" || t.Integer != 0 {
-		return visitor.VisitInteger(t.Integer)
-	}
-	if t.typ == "Boolean" || t.Boolean != false {
-		return visitor.VisitBoolean(t.Boolean)
-	}
-	return fmt.Errorf("type %T does not include a non-empty union type", t)
 }
 
 type TemplateCreatePlatform string
@@ -1538,89 +1371,6 @@ func (t *TemplateUpdateInit) validate() error {
 	return nil
 }
 
-type TemplateUpdateManifestSourcesItemValue struct {
-	String  string
-	Integer int
-	Boolean bool
-
-	typ string
-}
-
-func (t *TemplateUpdateManifestSourcesItemValue) GetString() string {
-	if t == nil {
-		return ""
-	}
-	return t.String
-}
-
-func (t *TemplateUpdateManifestSourcesItemValue) GetInteger() int {
-	if t == nil {
-		return 0
-	}
-	return t.Integer
-}
-
-func (t *TemplateUpdateManifestSourcesItemValue) GetBoolean() bool {
-	if t == nil {
-		return false
-	}
-	return t.Boolean
-}
-
-func (t *TemplateUpdateManifestSourcesItemValue) UnmarshalJSON(data []byte) error {
-	var valueString string
-	if err := json.Unmarshal(data, &valueString); err == nil {
-		t.typ = "String"
-		t.String = valueString
-		return nil
-	}
-	var valueInteger int
-	if err := json.Unmarshal(data, &valueInteger); err == nil {
-		t.typ = "Integer"
-		t.Integer = valueInteger
-		return nil
-	}
-	var valueBoolean bool
-	if err := json.Unmarshal(data, &valueBoolean); err == nil {
-		t.typ = "Boolean"
-		t.Boolean = valueBoolean
-		return nil
-	}
-	return fmt.Errorf("%s cannot be deserialized as a %T", data, t)
-}
-
-func (t TemplateUpdateManifestSourcesItemValue) MarshalJSON() ([]byte, error) {
-	if t.typ == "String" || t.String != "" {
-		return json.Marshal(t.String)
-	}
-	if t.typ == "Integer" || t.Integer != 0 {
-		return json.Marshal(t.Integer)
-	}
-	if t.typ == "Boolean" || t.Boolean != false {
-		return json.Marshal(t.Boolean)
-	}
-	return nil, fmt.Errorf("type %T does not include a non-empty union type", t)
-}
-
-type TemplateUpdateManifestSourcesItemValueVisitor interface {
-	VisitString(string) error
-	VisitInteger(int) error
-	VisitBoolean(bool) error
-}
-
-func (t *TemplateUpdateManifestSourcesItemValue) Accept(visitor TemplateUpdateManifestSourcesItemValueVisitor) error {
-	if t.typ == "String" || t.String != "" {
-		return visitor.VisitString(t.String)
-	}
-	if t.typ == "Integer" || t.Integer != 0 {
-		return visitor.VisitInteger(t.Integer)
-	}
-	if t.typ == "Boolean" || t.Boolean != false {
-		return visitor.VisitBoolean(t.Boolean)
-	}
-	return fmt.Errorf("type %T does not include a non-empty union type", t)
-}
-
 type TemplateUpdatePlatform string
 
 const (
@@ -1659,18 +1409,18 @@ var (
 )
 
 type TemplateUpdate struct {
-	Name               string                                               `json:"-" url:"-"`
-	DiskGb             *int                                                 `json:"disk_gb,omitempty" url:"-"`
-	EnvironmentName    *string                                              `json:"environment_name,omitempty" url:"-"`
-	GatewayProfileName *string                                              `json:"gateway_profile_name,omitempty" url:"-"`
-	Init               *TemplateUpdateInit                                  `json:"init,omitempty" url:"-"`
-	Lifecycle          *LifecyclePolicy                                     `json:"lifecycle,omitempty" url:"-"`
-	ManifestSources    []map[string]*TemplateUpdateManifestSourcesItemValue `json:"manifest_sources,omitempty" url:"-"`
-	MemoryMb           *int                                                 `json:"memory_mb,omitempty" url:"-"`
-	Platform           *TemplateUpdatePlatform                              `json:"platform,omitempty" url:"-"`
-	SnapshotName       *string                                              `json:"snapshot_name,omitempty" url:"-"`
-	Sources            []*ControlPlaneGitSource                             `json:"sources,omitempty" url:"-"`
-	Vcpus              *int                                                 `json:"vcpus,omitempty" url:"-"`
+	Name               string                            `json:"-" url:"-"`
+	DiskGb             *int                              `json:"disk_gb,omitempty" url:"-"`
+	EnvironmentName    *string                           `json:"environment_name,omitempty" url:"-"`
+	GatewayProfileName *string                           `json:"gateway_profile_name,omitempty" url:"-"`
+	Init               *TemplateUpdateInit               `json:"init,omitempty" url:"-"`
+	Lifecycle          *LifecyclePolicy                  `json:"lifecycle,omitempty" url:"-"`
+	ManifestSources    []map[string]*ManifestSourceValue `json:"manifest_sources,omitempty" url:"-"`
+	MemoryMb           *int                              `json:"memory_mb,omitempty" url:"-"`
+	Platform           *TemplateUpdatePlatform           `json:"platform,omitempty" url:"-"`
+	SnapshotName       *string                           `json:"snapshot_name,omitempty" url:"-"`
+	Sources            []*ControlPlaneGitSource          `json:"sources,omitempty" url:"-"`
+	Vcpus              *int                              `json:"vcpus,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1729,7 +1479,7 @@ func (t *TemplateUpdate) SetLifecycle(lifecycle *LifecyclePolicy) {
 
 // SetManifestSources sets the ManifestSources field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TemplateUpdate) SetManifestSources(manifestSources []map[string]*TemplateUpdateManifestSourcesItemValue) {
+func (t *TemplateUpdate) SetManifestSources(manifestSources []map[string]*ManifestSourceValue) {
 	t.ManifestSources = manifestSources
 	t.require(templateUpdateFieldManifestSources)
 }

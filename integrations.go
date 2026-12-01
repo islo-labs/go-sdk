@@ -5,10 +5,9 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
+	internal "github.com/islo-labs/go-sdk/internal"
 	big "math/big"
 	time "time"
-
-	internal "github.com/islo-labs/go-sdk/internal"
 )
 
 var (
@@ -5002,7 +5001,7 @@ type ListIntegrationTriggerEventsRequestSort string
 
 const (
 	ListIntegrationTriggerEventsRequestSortDescendingReceivedAt ListIntegrationTriggerEventsRequestSort = "-received_at"
-	ListIntegrationTriggerEventsRequestSortreceived_at          ListIntegrationTriggerEventsRequestSort = "received_at"
+	ListIntegrationTriggerEventsRequestSortReceivedAt           ListIntegrationTriggerEventsRequestSort = "received_at"
 )
 
 func NewListIntegrationTriggerEventsRequestSortFromString(s string) (ListIntegrationTriggerEventsRequestSort, error) {
@@ -5010,7 +5009,7 @@ func NewListIntegrationTriggerEventsRequestSortFromString(s string) (ListIntegra
 	case "-received_at":
 		return ListIntegrationTriggerEventsRequestSortDescendingReceivedAt, nil
 	case "received_at":
-		return ListIntegrationTriggerEventsRequestSortreceived_at, nil
+		return ListIntegrationTriggerEventsRequestSortReceivedAt, nil
 	}
 	var t ListIntegrationTriggerEventsRequestSort
 	return "", fmt.Errorf("%s is not a valid %T", s, t)

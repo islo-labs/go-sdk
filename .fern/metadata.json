@@ -9,7 +9,7 @@
     "clientConstructorName": "NewClient",
     "exportedClientName": "Islo"
   },
-  "originGitCommit": "1b4653e6c8668ce0c3e88f55d935d30482ed1404",
+  "originGitCommit": "476630f0ee0fb44868ee9ff3fe7d6ec8f366fd34",
   "originGitCommitIsDirty": false,
   "invokedBy": "ci",
   "ciProvider": "github",

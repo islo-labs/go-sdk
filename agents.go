@@ -5,10 +5,9 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
+	internal "github.com/islo-labs/go-sdk/internal"
 	big "math/big"
 	time "time"
-
-	internal "github.com/islo-labs/go-sdk/internal"
 )
 
 var (
@@ -479,72 +478,6 @@ func (l *ListTenantConversationSummariesRequest) SetPinned(pinned *bool) {
 }
 
 var (
-	agentSessionCreateFieldFactory = big.NewInt(1 << 0)
-	agentSessionCreateFieldName    = big.NewInt(1 << 1)
-	agentSessionCreateFieldMessage = big.NewInt(1 << 2)
-)
-
-type AgentSessionCreate struct {
-	Factory string `json:"-" url:"-"`
-	Name    string `json:"-" url:"-"`
-	Message string `json:"message" url:"-"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-}
-
-func (a *AgentSessionCreate) require(field *big.Int) {
-	next := new(big.Int)
-	if a.explicitFields != nil {
-		next.Set(a.explicitFields)
-	}
-	next.Or(next, field)
-	a.explicitFields = next
-}
-
-// SetFactory sets the Factory field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (a *AgentSessionCreate) SetFactory(factory string) {
-	a.Factory = factory
-	a.require(agentSessionCreateFieldFactory)
-}
-
-// SetName sets the Name field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (a *AgentSessionCreate) SetName(name string) {
-	a.Name = name
-	a.require(agentSessionCreateFieldName)
-}
-
-// SetMessage sets the Message field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (a *AgentSessionCreate) SetMessage(message string) {
-	a.Message = message
-	a.require(agentSessionCreateFieldMessage)
-}
-
-func (a *AgentSessionCreate) UnmarshalJSON(data []byte) error {
-	type unmarshaler AgentSessionCreate
-	var body unmarshaler
-	if err := json.Unmarshal(data, &body); err != nil {
-		return err
-	}
-	*a = AgentSessionCreate(body)
-	return nil
-}
-
-func (a *AgentSessionCreate) MarshalJSON() ([]byte, error) {
-	type embed AgentSessionCreate
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*a),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-var (
 	tenantAgentConversationCreateFieldFactory        = big.NewInt(1 << 0)
 	tenantAgentConversationCreateFieldAttachments    = big.NewInt(1 << 1)
 	tenantAgentConversationCreateFieldDraft          = big.NewInt(1 << 2)
@@ -680,51 +613,6 @@ func (t *TenantAgentConversationCreate) MarshalJSON() ([]byte, error) {
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
 	return json.Marshal(explicitMarshaler)
-}
-
-var (
-	stopFactoryAgentSessionRequestFieldFactory  = big.NewInt(1 << 0)
-	stopFactoryAgentSessionRequestFieldName     = big.NewInt(1 << 1)
-	stopFactoryAgentSessionRequestFieldJobRunID = big.NewInt(1 << 2)
-)
-
-type StopFactoryAgentSessionRequest struct {
-	Factory  string `json:"-" url:"-"`
-	Name     string `json:"-" url:"-"`
-	JobRunID string `json:"-" url:"-"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-}
-
-func (s *StopFactoryAgentSessionRequest) require(field *big.Int) {
-	next := new(big.Int)
-	if s.explicitFields != nil {
-		next.Set(s.explicitFields)
-	}
-	next.Or(next, field)
-	s.explicitFields = next
-}
-
-// SetFactory sets the Factory field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *StopFactoryAgentSessionRequest) SetFactory(factory string) {
-	s.Factory = factory
-	s.require(stopFactoryAgentSessionRequestFieldFactory)
-}
-
-// SetName sets the Name field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *StopFactoryAgentSessionRequest) SetName(name string) {
-	s.Name = name
-	s.require(stopFactoryAgentSessionRequestFieldName)
-}
-
-// SetJobRunID sets the JobRunID field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *StopFactoryAgentSessionRequest) SetJobRunID(jobRunID string) {
-	s.JobRunID = jobRunID
-	s.require(stopFactoryAgentSessionRequestFieldJobRunID)
 }
 
 var (
@@ -5228,140 +5116,6 @@ func (s *ScriptAgentResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (s *ScriptAgentResponse) String() string {
-	if s == nil {
-		return "<nil>"
-	}
-	if len(s.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(s); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", s)
-}
-
-var (
-	srcAgentsSchemasAgentSessionResponseFieldJobRunID    = big.NewInt(1 << 0)
-	srcAgentsSchemasAgentSessionResponseFieldRegion      = big.NewInt(1 << 1)
-	srcAgentsSchemasAgentSessionResponseFieldSandboxName = big.NewInt(1 << 2)
-	srcAgentsSchemasAgentSessionResponseFieldSessionName = big.NewInt(1 << 3)
-)
-
-type SrcAgentsSchemasAgentSessionResponse struct {
-	JobRunID    string `json:"job_run_id" url:"job_run_id"`
-	Region      string `json:"region" url:"region"`
-	SandboxName string `json:"sandbox_name" url:"sandbox_name"`
-	SessionName string `json:"session_name" url:"session_name"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (s *SrcAgentsSchemasAgentSessionResponse) GetJobRunID() string {
-	if s == nil {
-		return ""
-	}
-	return s.JobRunID
-}
-
-func (s *SrcAgentsSchemasAgentSessionResponse) GetRegion() string {
-	if s == nil {
-		return ""
-	}
-	return s.Region
-}
-
-func (s *SrcAgentsSchemasAgentSessionResponse) GetSandboxName() string {
-	if s == nil {
-		return ""
-	}
-	return s.SandboxName
-}
-
-func (s *SrcAgentsSchemasAgentSessionResponse) GetSessionName() string {
-	if s == nil {
-		return ""
-	}
-	return s.SessionName
-}
-
-func (s *SrcAgentsSchemasAgentSessionResponse) GetExtraProperties() map[string]interface{} {
-	if s == nil {
-		return nil
-	}
-	return s.extraProperties
-}
-
-func (s *SrcAgentsSchemasAgentSessionResponse) require(field *big.Int) {
-	next := new(big.Int)
-	if s.explicitFields != nil {
-		next.Set(s.explicitFields)
-	}
-	next.Or(next, field)
-	s.explicitFields = next
-}
-
-// SetJobRunID sets the JobRunID field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SrcAgentsSchemasAgentSessionResponse) SetJobRunID(jobRunID string) {
-	s.JobRunID = jobRunID
-	s.require(srcAgentsSchemasAgentSessionResponseFieldJobRunID)
-}
-
-// SetRegion sets the Region field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SrcAgentsSchemasAgentSessionResponse) SetRegion(region string) {
-	s.Region = region
-	s.require(srcAgentsSchemasAgentSessionResponseFieldRegion)
-}
-
-// SetSandboxName sets the SandboxName field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SrcAgentsSchemasAgentSessionResponse) SetSandboxName(sandboxName string) {
-	s.SandboxName = sandboxName
-	s.require(srcAgentsSchemasAgentSessionResponseFieldSandboxName)
-}
-
-// SetSessionName sets the SessionName field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SrcAgentsSchemasAgentSessionResponse) SetSessionName(sessionName string) {
-	s.SessionName = sessionName
-	s.require(srcAgentsSchemasAgentSessionResponseFieldSessionName)
-}
-
-func (s *SrcAgentsSchemasAgentSessionResponse) UnmarshalJSON(data []byte) error {
-	type unmarshaler SrcAgentsSchemasAgentSessionResponse
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*s = SrcAgentsSchemasAgentSessionResponse(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *s)
-	if err != nil {
-		return err
-	}
-	s.extraProperties = extraProperties
-	s.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (s *SrcAgentsSchemasAgentSessionResponse) MarshalJSON() ([]byte, error) {
-	type embed SrcAgentsSchemasAgentSessionResponse
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*s),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (s *SrcAgentsSchemasAgentSessionResponse) String() string {
 	if s == nil {
 		return "<nil>"
 	}

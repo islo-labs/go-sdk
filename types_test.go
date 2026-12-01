@@ -4,11 +4,10 @@ package api
 
 import (
 	json "encoding/json"
-	testing "testing"
-	time "time"
-
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
+	testing "testing"
+	time "time"
 )
 
 func TestSettersAgentStep(t *testing.T) {
@@ -61797,6 +61796,78 @@ func TestSettersMarkExplicitManagerTurnSummary(t *testing.T) {
 
 }
 
+func TestGettersManifestSourceValue(t *testing.T) {
+	t.Run("GetString", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ManifestSourceValue{}
+		var expected string
+		obj.String = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetString(), "getter should return the property value")
+	})
+
+	t.Run("GetString_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ManifestSourceValue
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetString() // Should return zero value
+	})
+
+	t.Run("GetInteger", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ManifestSourceValue{}
+		var expected int
+		obj.Integer = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetInteger(), "getter should return the property value")
+	})
+
+	t.Run("GetInteger_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ManifestSourceValue
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetInteger() // Should return zero value
+	})
+
+	t.Run("GetBoolean", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ManifestSourceValue{}
+		var expected bool
+		obj.Boolean = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetBoolean(), "getter should return the property value")
+	})
+
+	t.Run("GetBoolean_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ManifestSourceValue
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetBoolean() // Should return zero value
+	})
+
+}
+
 func TestSettersManualTriggerSection(t *testing.T) {
 	t.Run("SetID", func(t *testing.T) {
 		obj := &ManualTriggerSection{}
@@ -99262,11 +99333,18 @@ func TestEnumEventTriggerSectionInputEvent(t *testing.T) {
 		assert.Equal(t, EventTriggerSectionInputEvent("islo.line_run.finished"), val, "enum value should match expected wire value")
 	})
 
-	t.Run("NewFromString_islo_job_run_finished", func(t *testing.T) {
+	t.Run("NewFromString_islo_line_run_stage_started", func(t *testing.T) {
 		t.Parallel()
-		val, err := NewEventTriggerSectionInputEventFromString("islo.job_run.finished")
+		val, err := NewEventTriggerSectionInputEventFromString("islo.line_run.stage_started")
 		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, EventTriggerSectionInputEvent("islo.job_run.finished"), val, "enum value should match expected wire value")
+		assert.Equal(t, EventTriggerSectionInputEvent("islo.line_run.stage_started"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_islo_line_run_stage_finished", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewEventTriggerSectionInputEventFromString("islo.line_run.stage_finished")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, EventTriggerSectionInputEvent("islo.line_run.stage_finished"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
@@ -99298,11 +99376,18 @@ func TestEnumEventTriggerSectionOutputEvent(t *testing.T) {
 		assert.Equal(t, EventTriggerSectionOutputEvent("islo.line_run.finished"), val, "enum value should match expected wire value")
 	})
 
-	t.Run("NewFromString_islo_job_run_finished", func(t *testing.T) {
+	t.Run("NewFromString_islo_line_run_stage_started", func(t *testing.T) {
 		t.Parallel()
-		val, err := NewEventTriggerSectionOutputEventFromString("islo.job_run.finished")
+		val, err := NewEventTriggerSectionOutputEventFromString("islo.line_run.stage_started")
 		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, EventTriggerSectionOutputEvent("islo.job_run.finished"), val, "enum value should match expected wire value")
+		assert.Equal(t, EventTriggerSectionOutputEvent("islo.line_run.stage_started"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_islo_line_run_stage_finished", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewEventTriggerSectionOutputEventFromString("islo.line_run.stage_finished")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, EventTriggerSectionOutputEvent("islo.line_run.stage_finished"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
