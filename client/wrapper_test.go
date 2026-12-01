@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	gosdk "github.com/islo-labs/go-sdk"
 	"github.com/islo-labs/go-sdk/option"
 )
 
@@ -165,6 +166,59 @@ func TestNewIslo_UsesEnvironmentVariablesForURLs(t *testing.T) {
 	}
 	if computePath != "/sandboxes" {
 		t.Fatalf("compute request path = %q, want /sandboxes", computePath)
+	}
+}
+
+func TestNewIslo_CreateSandboxUsesConfiguredComputeHost(t *testing.T) {
+	control := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/auth/token" {
+			t.Errorf("unexpected control request: %s %s", r.Method, r.URL.Path)
+			http.NotFound(w, r)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"session_token":  "jwt-region",
+			"cookie_max_age": 600,
+		})
+	}))
+	defer control.Close()
+
+	var computeHost string
+	compute := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Host != computeHost {
+			t.Errorf("outgoing compute Host = %q, want %q", r.Host, computeHost)
+			http.Error(w, "mismatched Host", http.StatusForbidden)
+			return
+		}
+		if r.Method != http.MethodPost || r.URL.Path != "/sandboxes" {
+			t.Errorf("compute request = %s %s, want POST /sandboxes", r.Method, r.URL.Path)
+			http.NotFound(w, r)
+			return
+		}
+		if got := r.Header.Get("Authorization"); got != "Bearer jwt-region" {
+			t.Errorf("Authorization = %q, want Bearer jwt-region", got)
+		}
+		w.WriteHeader(http.StatusCreated)
+		_ = json.NewEncoder(w).Encode(&gosdk.SandboxResponse{
+			ID:        "sandbox-region",
+			Name:      "region-test",
+			Image:     "ubuntu:24.04",
+			Status:    "running",
+			CreatedAt: "2026-12-01T00:00:00Z",
+		})
+	}))
+	defer compute.Close()
+	computeHost = mustParseURL(compute.URL).Host
+	t.Setenv("ISLO_COMPUTE_URL", compute.URL)
+
+	c := NewIslo(option.WithAPIKey("ak_region"), option.WithBaseURL(control.URL))
+	name := "region-test"
+	sandbox, err := c.Sandboxes.CreateSandbox(context.Background(), &gosdk.CreateSandboxRequest{Name: &name})
+	if err != nil {
+		t.Fatalf("CreateSandbox against configured compute endpoint: %v", err)
+	}
+	if sandbox == nil || sandbox.ID != "sandbox-region" {
+		t.Fatalf("CreateSandbox response = %+v, want sandbox-region", sandbox)
 	}
 }
 
