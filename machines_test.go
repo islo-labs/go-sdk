@@ -4,11 +4,10 @@ package api
 
 import (
 	json "encoding/json"
-	testing "testing"
-	time "time"
-
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
+	testing "testing"
+	time "time"
 )
 
 func TestSettersBuildFactoryMachineRequest(t *testing.T) {
@@ -3665,7 +3664,7 @@ func TestSettersMachineResponse(t *testing.T) {
 
 	t.Run("SetManifestSources", func(t *testing.T) {
 		obj := &MachineResponse{}
-		var fernTestValueManifestSources []map[string]*MachineResponseManifestSourcesItemValue
+		var fernTestValueManifestSources []map[string]*ManifestSourceValue
 		obj.SetManifestSources(fernTestValueManifestSources)
 		assert.Equal(t, fernTestValueManifestSources, obj.ManifestSources)
 		assert.NotNil(t, obj.explicitFields)
@@ -4050,7 +4049,7 @@ func TestGettersMachineResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &MachineResponse{}
-		var expected []map[string]*MachineResponseManifestSourcesItemValue
+		var expected []map[string]*ManifestSourceValue
 		obj.ManifestSources = expected
 
 		// Act & Assert
@@ -4643,7 +4642,7 @@ func TestSettersMarkExplicitMachineResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &MachineResponse{}
-		var fernTestValueManifestSources []map[string]*MachineResponseManifestSourcesItemValue
+		var fernTestValueManifestSources []map[string]*ManifestSourceValue
 
 		// Act
 		obj.SetManifestSources(fernTestValueManifestSources)
@@ -4947,78 +4946,6 @@ func TestSettersMarkExplicitMachineResponse(t *testing.T) {
 
 		// Note: This does not explicitly assert the presence of a specific JSON field
 		// It verifies that setting a field via setter allows successful JSON round-trip
-	})
-
-}
-
-func TestGettersMachineResponseManifestSourcesItemValue(t *testing.T) {
-	t.Run("GetString", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &MachineResponseManifestSourcesItemValue{}
-		var expected string
-		obj.String = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetString(), "getter should return the property value")
-	})
-
-	t.Run("GetString_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *MachineResponseManifestSourcesItemValue
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetString() // Should return zero value
-	})
-
-	t.Run("GetInteger", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &MachineResponseManifestSourcesItemValue{}
-		var expected int
-		obj.Integer = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetInteger(), "getter should return the property value")
-	})
-
-	t.Run("GetInteger_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *MachineResponseManifestSourcesItemValue
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetInteger() // Should return zero value
-	})
-
-	t.Run("GetBoolean", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &MachineResponseManifestSourcesItemValue{}
-		var expected bool
-		obj.Boolean = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetBoolean(), "getter should return the property value")
-	})
-
-	t.Run("GetBoolean_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *MachineResponseManifestSourcesItemValue
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetBoolean() // Should return zero value
 	})
 
 }

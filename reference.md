@@ -7650,134 +7650,6 @@ client.Agents.GetTenantAgentChatInputs(
 </dl>
 </details>
 
-<details><summary><code>client.Agents.StartFactoryAgentSession(Factory, Name, request) -> *gosdk.SrcAgentsSchemasAgentSessionResponse</code></summary>
-<dl>
-<dd>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &gosdk.AgentSessionCreate{
-    Factory: "factory",
-    Name: "name",
-    Message: "message",
-}
-client.Agents.StartFactoryAgentSession(
-    context.TODO(),
-    request,
-)
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**factory:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**name:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**message:** `string` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Agents.StopFactoryAgentSession(Factory, Name, JobRunID) -> error</code></summary>
-<dl>
-<dd>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```go
-request := &gosdk.StopFactoryAgentSessionRequest{
-    Factory: "factory",
-    Name: "name",
-    JobRunID: "job_run_id",
-}
-client.Agents.StopFactoryAgentSession(
-    context.TODO(),
-    request,
-)
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**factory:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**name:** `string` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**jobRunID:** `string` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
 ## Machines
 <details><summary><code>client.Machines.ListFactoryMachines(Factory) -> *gosdk.ListPageMachineResponse</code></summary>
 <dl>
@@ -13969,7 +13841,7 @@ client.SandboxTemplates.CreateSandboxTemplate(
 <dl>
 <dd>
 
-**manifestSources:** `[]map[string]*gosdk.TemplateCreateManifestSourcesItemValue` 
+**manifestSources:** `[]map[string]*gosdk.ManifestSourceValue` 
     
 </dd>
 </dl>
@@ -14203,7 +14075,7 @@ client.SandboxTemplates.UpdateSandboxTemplate(
 <dl>
 <dd>
 
-**manifestSources:** `[]map[string]*gosdk.TemplateUpdateManifestSourcesItemValue` 
+**manifestSources:** `[]map[string]*gosdk.ManifestSourceValue` 
     
 </dd>
 </dl>

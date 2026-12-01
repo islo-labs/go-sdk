@@ -5,10 +5,9 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
+	internal "github.com/islo-labs/go-sdk/internal"
 	big "math/big"
 	time "time"
-
-	internal "github.com/islo-labs/go-sdk/internal"
 )
 
 var (

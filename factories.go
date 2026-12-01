@@ -5,11 +5,10 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
+	internal "github.com/islo-labs/go-sdk/internal"
 	io "io"
 	big "math/big"
 	time "time"
-
-	internal "github.com/islo-labs/go-sdk/internal"
 )
 
 var (
@@ -9002,6 +9001,7 @@ const (
 	LineSuggestionRunInputKindGithubIssueURL        LineSuggestionRunInputKind = "github_issue_url"
 	LineSuggestionRunInputKindGithubPullRequestURL  LineSuggestionRunInputKind = "github_pull_request_url"
 	LineSuggestionRunInputKindGitlabMergeRequestURL LineSuggestionRunInputKind = "gitlab_merge_request_url"
+	LineSuggestionRunInputKindGitlabIssueURL        LineSuggestionRunInputKind = "gitlab_issue_url"
 	LineSuggestionRunInputKindText                  LineSuggestionRunInputKind = "text"
 )
 
@@ -9015,6 +9015,8 @@ func NewLineSuggestionRunInputKindFromString(s string) (LineSuggestionRunInputKi
 		return LineSuggestionRunInputKindGithubPullRequestURL, nil
 	case "gitlab_merge_request_url":
 		return LineSuggestionRunInputKindGitlabMergeRequestURL, nil
+	case "gitlab_issue_url":
+		return LineSuggestionRunInputKindGitlabIssueURL, nil
 	case "text":
 		return LineSuggestionRunInputKindText, nil
 	}
@@ -10288,7 +10290,7 @@ type ListFactoryKnowledgeRequestSort string
 
 const (
 	ListFactoryKnowledgeRequestSortDescendingUpdatedAt ListFactoryKnowledgeRequestSort = "-updated_at"
-	ListFactoryKnowledgeRequestSortupdated_at          ListFactoryKnowledgeRequestSort = "updated_at"
+	ListFactoryKnowledgeRequestSortUpdatedAt           ListFactoryKnowledgeRequestSort = "updated_at"
 )
 
 func NewListFactoryKnowledgeRequestSortFromString(s string) (ListFactoryKnowledgeRequestSort, error) {
@@ -10296,7 +10298,7 @@ func NewListFactoryKnowledgeRequestSortFromString(s string) (ListFactoryKnowledg
 	case "-updated_at":
 		return ListFactoryKnowledgeRequestSortDescendingUpdatedAt, nil
 	case "updated_at":
-		return ListFactoryKnowledgeRequestSortupdated_at, nil
+		return ListFactoryKnowledgeRequestSortUpdatedAt, nil
 	}
 	var t ListFactoryKnowledgeRequestSort
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -10310,7 +10312,7 @@ type ListFactoryKnowledgeVersionsRequestSort string
 
 const (
 	ListFactoryKnowledgeVersionsRequestSortDescendingVersionNumber ListFactoryKnowledgeVersionsRequestSort = "-version_number"
-	ListFactoryKnowledgeVersionsRequestSortversion_number          ListFactoryKnowledgeVersionsRequestSort = "version_number"
+	ListFactoryKnowledgeVersionsRequestSortVersionNumber           ListFactoryKnowledgeVersionsRequestSort = "version_number"
 )
 
 func NewListFactoryKnowledgeVersionsRequestSortFromString(s string) (ListFactoryKnowledgeVersionsRequestSort, error) {
@@ -10318,7 +10320,7 @@ func NewListFactoryKnowledgeVersionsRequestSortFromString(s string) (ListFactory
 	case "-version_number":
 		return ListFactoryKnowledgeVersionsRequestSortDescendingVersionNumber, nil
 	case "version_number":
-		return ListFactoryKnowledgeVersionsRequestSortversion_number, nil
+		return ListFactoryKnowledgeVersionsRequestSortVersionNumber, nil
 	}
 	var t ListFactoryKnowledgeVersionsRequestSort
 	return "", fmt.Errorf("%s is not a valid %T", s, t)

@@ -4,11 +4,10 @@ package api
 
 import (
 	json "encoding/json"
-	testing "testing"
-	time "time"
-
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
+	testing "testing"
+	time "time"
 )
 
 func TestSettersGatewayProfileCreate(t *testing.T) {

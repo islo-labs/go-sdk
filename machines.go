@@ -5,10 +5,9 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
+	internal "github.com/islo-labs/go-sdk/internal"
 	big "math/big"
 	time "time"
-
-	internal "github.com/islo-labs/go-sdk/internal"
 )
 
 var (
@@ -1676,26 +1675,26 @@ var machineResponseRequiredNullableFields = map[string]*big.Int{
 }
 
 type MachineResponse struct {
-	BaseSnapshot    *string                                               `json:"base_snapshot,omitempty" url:"base_snapshot,omitempty"`
-	Capabilities    []MachineResponseCapabilitiesItem                     `json:"capabilities" url:"capabilities"`
-	CreatedAt       time.Time                                             `json:"created_at" url:"created_at"`
-	DiskGb          int                                                   `json:"disk_gb" url:"disk_gb"`
-	Environment     *string                                               `json:"environment,omitempty" url:"environment,omitempty"`
-	GatewayProfile  *string                                               `json:"gateway_profile,omitempty" url:"gateway_profile,omitempty"`
-	LastBuild       *MachineBuild                                         `json:"last_build,omitempty" url:"last_build,omitempty"`
-	Level           *MachineResponseLevel                                 `json:"level,omitempty" url:"level,omitempty"`
-	Lifecycle       *LifecyclePolicy                                      `json:"lifecycle,omitempty" url:"lifecycle,omitempty"`
-	LineName        string                                                `json:"line_name" url:"line_name"`
-	ManifestSources []map[string]*MachineResponseManifestSourcesItemValue `json:"manifest_sources,omitempty" url:"manifest_sources,omitempty"`
-	MemoryMb        int                                                   `json:"memory_mb" url:"memory_mb"`
-	Name            string                                                `json:"name" url:"name"`
-	Platform        *MachineResponsePlatform                              `json:"platform,omitempty" url:"platform,omitempty"`
-	Repos           []*MachineRepo                                        `json:"repos" url:"repos"`
-	Schedule        *MachineSchedule                                      `json:"schedule" url:"schedule"`
-	Status          MachineResponseStatus                                 `json:"status" url:"status"`
-	UpdatedAt       time.Time                                             `json:"updated_at" url:"updated_at"`
-	Vcpus           int                                                   `json:"vcpus" url:"vcpus"`
-	VersionNumber   *int                                                  `json:"version_number,omitempty" url:"version_number,omitempty"`
+	BaseSnapshot    *string                           `json:"base_snapshot,omitempty" url:"base_snapshot,omitempty"`
+	Capabilities    []MachineResponseCapabilitiesItem `json:"capabilities" url:"capabilities"`
+	CreatedAt       time.Time                         `json:"created_at" url:"created_at"`
+	DiskGb          int                               `json:"disk_gb" url:"disk_gb"`
+	Environment     *string                           `json:"environment,omitempty" url:"environment,omitempty"`
+	GatewayProfile  *string                           `json:"gateway_profile,omitempty" url:"gateway_profile,omitempty"`
+	LastBuild       *MachineBuild                     `json:"last_build,omitempty" url:"last_build,omitempty"`
+	Level           *MachineResponseLevel             `json:"level,omitempty" url:"level,omitempty"`
+	Lifecycle       *LifecyclePolicy                  `json:"lifecycle,omitempty" url:"lifecycle,omitempty"`
+	LineName        string                            `json:"line_name" url:"line_name"`
+	ManifestSources []map[string]*ManifestSourceValue `json:"manifest_sources,omitempty" url:"manifest_sources,omitempty"`
+	MemoryMb        int                               `json:"memory_mb" url:"memory_mb"`
+	Name            string                            `json:"name" url:"name"`
+	Platform        *MachineResponsePlatform          `json:"platform,omitempty" url:"platform,omitempty"`
+	Repos           []*MachineRepo                    `json:"repos" url:"repos"`
+	Schedule        *MachineSchedule                  `json:"schedule" url:"schedule"`
+	Status          MachineResponseStatus             `json:"status" url:"status"`
+	UpdatedAt       time.Time                         `json:"updated_at" url:"updated_at"`
+	Vcpus           int                               `json:"vcpus" url:"vcpus"`
+	VersionNumber   *int                              `json:"version_number,omitempty" url:"version_number,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1774,7 +1773,7 @@ func (m *MachineResponse) GetLineName() string {
 	return m.LineName
 }
 
-func (m *MachineResponse) GetManifestSources() []map[string]*MachineResponseManifestSourcesItemValue {
+func (m *MachineResponse) GetManifestSources() []map[string]*ManifestSourceValue {
 	if m == nil {
 		return nil
 	}
@@ -1932,7 +1931,7 @@ func (m *MachineResponse) SetLineName(lineName string) {
 
 // SetManifestSources sets the ManifestSources field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (m *MachineResponse) SetManifestSources(manifestSources []map[string]*MachineResponseManifestSourcesItemValue) {
+func (m *MachineResponse) SetManifestSources(manifestSources []map[string]*ManifestSourceValue) {
 	m.ManifestSources = manifestSources
 	m.require(machineResponseFieldManifestSources)
 }
@@ -2112,89 +2111,6 @@ func NewMachineResponseLevelFromString(s string) (MachineResponseLevel, error) {
 
 func (m MachineResponseLevel) Ptr() *MachineResponseLevel {
 	return &m
-}
-
-type MachineResponseManifestSourcesItemValue struct {
-	String  string
-	Integer int
-	Boolean bool
-
-	typ string
-}
-
-func (m *MachineResponseManifestSourcesItemValue) GetString() string {
-	if m == nil {
-		return ""
-	}
-	return m.String
-}
-
-func (m *MachineResponseManifestSourcesItemValue) GetInteger() int {
-	if m == nil {
-		return 0
-	}
-	return m.Integer
-}
-
-func (m *MachineResponseManifestSourcesItemValue) GetBoolean() bool {
-	if m == nil {
-		return false
-	}
-	return m.Boolean
-}
-
-func (m *MachineResponseManifestSourcesItemValue) UnmarshalJSON(data []byte) error {
-	var valueString string
-	if err := json.Unmarshal(data, &valueString); err == nil {
-		m.typ = "String"
-		m.String = valueString
-		return nil
-	}
-	var valueInteger int
-	if err := json.Unmarshal(data, &valueInteger); err == nil {
-		m.typ = "Integer"
-		m.Integer = valueInteger
-		return nil
-	}
-	var valueBoolean bool
-	if err := json.Unmarshal(data, &valueBoolean); err == nil {
-		m.typ = "Boolean"
-		m.Boolean = valueBoolean
-		return nil
-	}
-	return fmt.Errorf("%s cannot be deserialized as a %T", data, m)
-}
-
-func (m MachineResponseManifestSourcesItemValue) MarshalJSON() ([]byte, error) {
-	if m.typ == "String" || m.String != "" {
-		return json.Marshal(m.String)
-	}
-	if m.typ == "Integer" || m.Integer != 0 {
-		return json.Marshal(m.Integer)
-	}
-	if m.typ == "Boolean" || m.Boolean != false {
-		return json.Marshal(m.Boolean)
-	}
-	return nil, fmt.Errorf("type %T does not include a non-empty union type", m)
-}
-
-type MachineResponseManifestSourcesItemValueVisitor interface {
-	VisitString(string) error
-	VisitInteger(int) error
-	VisitBoolean(bool) error
-}
-
-func (m *MachineResponseManifestSourcesItemValue) Accept(visitor MachineResponseManifestSourcesItemValueVisitor) error {
-	if m.typ == "String" || m.String != "" {
-		return visitor.VisitString(m.String)
-	}
-	if m.typ == "Integer" || m.Integer != 0 {
-		return visitor.VisitInteger(m.Integer)
-	}
-	if m.typ == "Boolean" || m.Boolean != false {
-		return visitor.VisitBoolean(m.Boolean)
-	}
-	return fmt.Errorf("type %T does not include a non-empty union type", m)
 }
 
 type MachineResponsePlatform string

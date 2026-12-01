@@ -4,11 +4,10 @@ package api
 
 import (
 	json "encoding/json"
-	testing "testing"
-	time "time"
-
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
+	testing "testing"
+	time "time"
 )
 
 func TestSettersTemplateCreate(t *testing.T) {
@@ -54,7 +53,7 @@ func TestSettersTemplateCreate(t *testing.T) {
 
 	t.Run("SetManifestSources", func(t *testing.T) {
 		obj := &TemplateCreate{}
-		var fernTestValueManifestSources []map[string]*TemplateCreateManifestSourcesItemValue
+		var fernTestValueManifestSources []map[string]*ManifestSourceValue
 		obj.SetManifestSources(fernTestValueManifestSources)
 		assert.Equal(t, fernTestValueManifestSources, obj.ManifestSources)
 		assert.NotNil(t, obj.explicitFields)
@@ -270,7 +269,7 @@ func TestSettersMarkExplicitTemplateCreate(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TemplateCreate{}
-		var fernTestValueManifestSources []map[string]*TemplateCreateManifestSourcesItemValue
+		var fernTestValueManifestSources []map[string]*ManifestSourceValue
 
 		// Act
 		obj.SetManifestSources(fernTestValueManifestSources)
@@ -1284,7 +1283,7 @@ func TestSettersTemplateResponse(t *testing.T) {
 
 	t.Run("SetManifestSources", func(t *testing.T) {
 		obj := &TemplateResponse{}
-		var fernTestValueManifestSources []map[string]*TemplateResponseManifestSourcesItemValue
+		var fernTestValueManifestSources []map[string]*ManifestSourceValue
 		obj.SetManifestSources(fernTestValueManifestSources)
 		assert.Equal(t, fernTestValueManifestSources, obj.ManifestSources)
 		assert.NotNil(t, obj.explicitFields)
@@ -1564,7 +1563,7 @@ func TestGettersTemplateResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TemplateResponse{}
-		var expected []map[string]*TemplateResponseManifestSourcesItemValue
+		var expected []map[string]*ManifestSourceValue
 		obj.ManifestSources = expected
 
 		// Act & Assert
@@ -2028,7 +2027,7 @@ func TestSettersMarkExplicitTemplateResponse(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TemplateResponse{}
-		var fernTestValueManifestSources []map[string]*TemplateResponseManifestSourcesItemValue
+		var fernTestValueManifestSources []map[string]*ManifestSourceValue
 
 		// Act
 		obj.SetManifestSources(fernTestValueManifestSources)
@@ -2399,78 +2398,6 @@ func TestGettersTemplateResponseInit(t *testing.T) {
 
 }
 
-func TestGettersTemplateResponseManifestSourcesItemValue(t *testing.T) {
-	t.Run("GetString", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &TemplateResponseManifestSourcesItemValue{}
-		var expected string
-		obj.String = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetString(), "getter should return the property value")
-	})
-
-	t.Run("GetString_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *TemplateResponseManifestSourcesItemValue
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetString() // Should return zero value
-	})
-
-	t.Run("GetInteger", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &TemplateResponseManifestSourcesItemValue{}
-		var expected int
-		obj.Integer = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetInteger(), "getter should return the property value")
-	})
-
-	t.Run("GetInteger_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *TemplateResponseManifestSourcesItemValue
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetInteger() // Should return zero value
-	})
-
-	t.Run("GetBoolean", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &TemplateResponseManifestSourcesItemValue{}
-		var expected bool
-		obj.Boolean = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetBoolean(), "getter should return the property value")
-	})
-
-	t.Run("GetBoolean_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *TemplateResponseManifestSourcesItemValue
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetBoolean() // Should return zero value
-	})
-
-}
-
 func TestGettersTemplateCreateInit(t *testing.T) {
 	t.Run("GetType", func(t *testing.T) {
 		t.Parallel()
@@ -2592,78 +2519,6 @@ func TestGettersTemplateCreateInit(t *testing.T) {
 			}
 		}()
 		_ = obj.GetMinimal() // Should return zero value
-	})
-
-}
-
-func TestGettersTemplateCreateManifestSourcesItemValue(t *testing.T) {
-	t.Run("GetString", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &TemplateCreateManifestSourcesItemValue{}
-		var expected string
-		obj.String = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetString(), "getter should return the property value")
-	})
-
-	t.Run("GetString_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *TemplateCreateManifestSourcesItemValue
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetString() // Should return zero value
-	})
-
-	t.Run("GetInteger", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &TemplateCreateManifestSourcesItemValue{}
-		var expected int
-		obj.Integer = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetInteger(), "getter should return the property value")
-	})
-
-	t.Run("GetInteger_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *TemplateCreateManifestSourcesItemValue
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetInteger() // Should return zero value
-	})
-
-	t.Run("GetBoolean", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &TemplateCreateManifestSourcesItemValue{}
-		var expected bool
-		obj.Boolean = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetBoolean(), "getter should return the property value")
-	})
-
-	t.Run("GetBoolean_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *TemplateCreateManifestSourcesItemValue
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetBoolean() // Should return zero value
 	})
 
 }
@@ -2793,78 +2648,6 @@ func TestGettersTemplateUpdateInit(t *testing.T) {
 
 }
 
-func TestGettersTemplateUpdateManifestSourcesItemValue(t *testing.T) {
-	t.Run("GetString", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &TemplateUpdateManifestSourcesItemValue{}
-		var expected string
-		obj.String = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetString(), "getter should return the property value")
-	})
-
-	t.Run("GetString_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *TemplateUpdateManifestSourcesItemValue
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetString() // Should return zero value
-	})
-
-	t.Run("GetInteger", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &TemplateUpdateManifestSourcesItemValue{}
-		var expected int
-		obj.Integer = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetInteger(), "getter should return the property value")
-	})
-
-	t.Run("GetInteger_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *TemplateUpdateManifestSourcesItemValue
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetInteger() // Should return zero value
-	})
-
-	t.Run("GetBoolean", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &TemplateUpdateManifestSourcesItemValue{}
-		var expected bool
-		obj.Boolean = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetBoolean(), "getter should return the property value")
-	})
-
-	t.Run("GetBoolean_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *TemplateUpdateManifestSourcesItemValue
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetBoolean() // Should return zero value
-	})
-
-}
-
 func TestSettersTemplateUpdate(t *testing.T) {
 	t.Run("SetName", func(t *testing.T) {
 		obj := &TemplateUpdate{}
@@ -2916,7 +2699,7 @@ func TestSettersTemplateUpdate(t *testing.T) {
 
 	t.Run("SetManifestSources", func(t *testing.T) {
 		obj := &TemplateUpdate{}
-		var fernTestValueManifestSources []map[string]*TemplateUpdateManifestSourcesItemValue
+		var fernTestValueManifestSources []map[string]*ManifestSourceValue
 		obj.SetManifestSources(fernTestValueManifestSources)
 		assert.Equal(t, fernTestValueManifestSources, obj.ManifestSources)
 		assert.NotNil(t, obj.explicitFields)
@@ -3155,7 +2938,7 @@ func TestSettersMarkExplicitTemplateUpdate(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &TemplateUpdate{}
-		var fernTestValueManifestSources []map[string]*TemplateUpdateManifestSourcesItemValue
+		var fernTestValueManifestSources []map[string]*ManifestSourceValue
 
 		// Act
 		obj.SetManifestSources(fernTestValueManifestSources)

@@ -5,10 +5,9 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
+	internal "github.com/islo-labs/go-sdk/internal"
 	io "io"
 	big "math/big"
-
-	internal "github.com/islo-labs/go-sdk/internal"
 )
 
 type BodyCreateKnowledgeMedia struct {
@@ -474,7 +473,7 @@ type ListKnowledgeRequestSort string
 
 const (
 	ListKnowledgeRequestSortDescendingUpdatedAt ListKnowledgeRequestSort = "-updated_at"
-	ListKnowledgeRequestSortupdated_at          ListKnowledgeRequestSort = "updated_at"
+	ListKnowledgeRequestSortUpdatedAt           ListKnowledgeRequestSort = "updated_at"
 )
 
 func NewListKnowledgeRequestSortFromString(s string) (ListKnowledgeRequestSort, error) {
@@ -482,7 +481,7 @@ func NewListKnowledgeRequestSortFromString(s string) (ListKnowledgeRequestSort, 
 	case "-updated_at":
 		return ListKnowledgeRequestSortDescendingUpdatedAt, nil
 	case "updated_at":
-		return ListKnowledgeRequestSortupdated_at, nil
+		return ListKnowledgeRequestSortUpdatedAt, nil
 	}
 	var t ListKnowledgeRequestSort
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -496,7 +495,7 @@ type ListKnowledgeVersionsRequestSort string
 
 const (
 	ListKnowledgeVersionsRequestSortDescendingVersionNumber ListKnowledgeVersionsRequestSort = "-version_number"
-	ListKnowledgeVersionsRequestSortversion_number          ListKnowledgeVersionsRequestSort = "version_number"
+	ListKnowledgeVersionsRequestSortVersionNumber           ListKnowledgeVersionsRequestSort = "version_number"
 )
 
 func NewListKnowledgeVersionsRequestSortFromString(s string) (ListKnowledgeVersionsRequestSort, error) {
@@ -504,7 +503,7 @@ func NewListKnowledgeVersionsRequestSortFromString(s string) (ListKnowledgeVersi
 	case "-version_number":
 		return ListKnowledgeVersionsRequestSortDescendingVersionNumber, nil
 	case "version_number":
-		return ListKnowledgeVersionsRequestSortversion_number, nil
+		return ListKnowledgeVersionsRequestSortVersionNumber, nil
 	}
 	var t ListKnowledgeVersionsRequestSort
 	return "", fmt.Errorf("%s is not a valid %T", s, t)

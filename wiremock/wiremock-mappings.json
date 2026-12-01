@@ -4382,87 +4382,6 @@
       }
     },
     {
-      "id": "490e2d70-516d-4380-b7c2-2fc3a9278c35",
-      "name": "Create Agent Session - default",
-      "request": {
-        "urlPathTemplate": "/factories/{factory}/agents/{name}/sessions",
-        "method": "POST",
-        "headers": {
-          "Authorization": {
-            "matches": "Bearer .+"
-          }
-        },
-        "pathParameters": {
-          "factory": {
-            "equalTo": "factory"
-          },
-          "name": {
-            "equalTo": "name"
-          }
-        }
-      },
-      "response": {
-        "status": 201,
-        "body": "{\n  \"job_run_id\": \"job_run_id\",\n  \"region\": \"region\",\n  \"sandbox_name\": \"sandbox_name\",\n  \"session_name\": \"session_name\"\n}",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "490e2d70-516d-4380-b7c2-2fc3a9278c35",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
-      "id": "7d51366c-036b-4d17-98ea-e52e03123c09",
-      "name": "Stop Session - default",
-      "request": {
-        "urlPathTemplate": "/factories/{factory}/agents/{name}/sessions/{job_run_id}/stop",
-        "method": "POST",
-        "headers": {
-          "Authorization": {
-            "matches": "Bearer .+"
-          }
-        },
-        "pathParameters": {
-          "factory": {
-            "equalTo": "factory"
-          },
-          "name": {
-            "equalTo": "name"
-          },
-          "job_run_id": {
-            "equalTo": "job_run_id"
-          }
-        }
-      },
-      "response": {
-        "status": 200,
-        "body": "\"\"",
-        "headers": {
-          "Content-Type": "application/json"
-        }
-      },
-      "uuid": "7d51366c-036b-4d17-98ea-e52e03123c09",
-      "persistent": true,
-      "priority": 3,
-      "metadata": {
-        "mocklab": {
-          "created": {
-            "at": "2020-01-01T00:00:00.000Z",
-            "via": "SYSTEM"
-          }
-        }
-      }
-    },
-    {
       "id": "47aa8af7-6439-41dd-8f7b-c96260fc5759",
       "name": "List Machines - default",
       "request": {
@@ -10338,6 +10257,6 @@
     }
   ],
   "meta": {
-    "total": 285
+    "total": 283
   }
 }

@@ -4,11 +4,10 @@ package api
 
 import (
 	json "encoding/json"
-	testing "testing"
-	time "time"
-
 	assert "github.com/stretchr/testify/assert"
 	require "github.com/stretchr/testify/require"
+	testing "testing"
+	time "time"
 )
 
 func TestSettersActivateFactoryRequest(t *testing.T) {
@@ -28364,6 +28363,13 @@ func TestEnumLineSuggestionRunInputKind(t *testing.T) {
 		val, err := NewLineSuggestionRunInputKindFromString("gitlab_merge_request_url")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, LineSuggestionRunInputKind("gitlab_merge_request_url"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_gitlab_issue_url", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewLineSuggestionRunInputKindFromString("gitlab_issue_url")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, LineSuggestionRunInputKind("gitlab_issue_url"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_text", func(t *testing.T) {
