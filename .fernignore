@@ -2,6 +2,10 @@
 client/wrapper.go
 client/wrapper_test.go
 customauth/
+
+# Fern emits environments as _environments.go (it collides with the
+# environments resource), which Go ignores; keep the compiled copy.
+api_environments.go
 README.md
 .fern/replay.lock
 .fern/replay.yml
