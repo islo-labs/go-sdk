@@ -15,6 +15,8 @@ import (
 	"net/http"
 	"sync"
 	"time"
+
+	"github.com/islo-labs/go-sdk/core"
 )
 
 // DefaultRefreshMargin is how far before expiry a token is proactively
@@ -22,8 +24,8 @@ import (
 const DefaultRefreshMargin = 60 * time.Second
 
 const (
-	maxExchangeAttempts   = 3
-	initialRetryDelay     = 250 * time.Millisecond
+	maxExchangeAttempts    = 3
+	initialRetryDelay      = 250 * time.Millisecond
 	retryBackoffMultiplier = 2
 )
 
@@ -55,7 +57,7 @@ type Provider struct {
 	baseURL       string
 	accessKey     string
 	refreshMargin time.Duration
-	httpClient    *http.Client
+	httpClient    core.HTTPClient
 	state         *tokenState
 }
 
@@ -64,7 +66,7 @@ type Provider struct {
 //
 // httpClient is used for the /auth/token exchange call. Pass nil to use
 // http.DefaultClient with a 10s timeout.
-func NewProvider(baseURL, accessKey string, refreshMargin time.Duration, httpClient *http.Client) *Provider {
+func NewProvider(baseURL, accessKey string, refreshMargin time.Duration, httpClient core.HTTPClient) *Provider {
 	if refreshMargin <= 0 {
 		refreshMargin = DefaultRefreshMargin
 	}
@@ -147,7 +149,7 @@ func (p *Provider) doExchange(ctx context.Context) (token string, err error, tra
 	if err != nil {
 		return "", fmt.Errorf("islo: token exchange: %w", err), true
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode >= 400 {
 		snippet, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))

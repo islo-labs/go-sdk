@@ -3,11 +3,12 @@
 package client
 
 import (
-	option "github.com/islo-labs/go-sdk/option"
-	assert "github.com/stretchr/testify/assert"
 	http "net/http"
 	testing "testing"
 	time "time"
+
+	option "github.com/islo-labs/go-sdk/option"
+	assert "github.com/stretchr/testify/assert"
 )
 
 func TestNewClient(t *testing.T) {
@@ -40,6 +41,6 @@ func TestNewClient(t *testing.T) {
 			option.WithHTTPHeader(header),
 		)
 		assert.Empty(t, c.baseURL)
-		assert.Equal(t, "test", c.header.Get("X-API-Tenancy"))
+		assert.Equal(t, "test", c.options.HTTPHeader.Get("X-API-Tenancy"))
 	})
 }

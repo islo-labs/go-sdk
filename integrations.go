@@ -5,35 +5,515 @@ package api
 import (
 	json "encoding/json"
 	fmt "fmt"
+	big "math/big"
+	time "time"
+
 	internal "github.com/islo-labs/go-sdk/internal"
 )
 
+var (
+	customServiceCreateRequestFieldCustom = big.NewInt(1 << 0)
+)
+
 type CustomServiceCreateRequest struct {
-	Custom *CustomIntegration `json:"custom,omitempty" url:"-"`
+	Custom *CustomIntegration `json:"custom" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 }
 
+func (c *CustomServiceCreateRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetCustom sets the Custom field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomServiceCreateRequest) SetCustom(custom *CustomIntegration) {
+	c.Custom = custom
+	c.require(customServiceCreateRequestFieldCustom)
+}
+
+func (c *CustomServiceCreateRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler CustomServiceCreateRequest
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = CustomServiceCreateRequest(body)
+	return nil
+}
+
+func (c *CustomServiceCreateRequest) MarshalJSON() ([]byte, error) {
+	type embed CustomServiceCreateRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
+	disconnectAtlassianForgeSiteRequestFieldPublicID = big.NewInt(1 << 0)
+)
+
+type DisconnectAtlassianForgeSiteRequest struct {
+	PublicID string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (d *DisconnectAtlassianForgeSiteRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
+	}
+	next.Or(next, field)
+	d.explicitFields = next
+}
+
+// SetPublicID sets the PublicID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DisconnectAtlassianForgeSiteRequest) SetPublicID(publicID string) {
+	d.PublicID = publicID
+	d.require(disconnectAtlassianForgeSiteRequestFieldPublicID)
+}
+
+var (
+	disconnectCustomIntegrationRequestFieldProvider  = big.NewInt(1 << 0)
+	disconnectCustomIntegrationRequestFieldScope     = big.NewInt(1 << 1)
+	disconnectCustomIntegrationRequestFieldDeleteApp = big.NewInt(1 << 2)
+)
+
 type DisconnectCustomIntegrationRequest struct {
-	DescopeAppID string `json:"-" url:"-"`
+	Provider string `json:"-" url:"-"`
 	// Which token to revoke: 'user' (this user's personal) or 'tenant' (workspace)
 	Scope *IntegrationLevel `json:"-" url:"scope,omitempty"`
 	// Also remove the Descope outbound app entirely (affects every user in this workspace)
 	DeleteApp *bool `json:"-" url:"delete_app,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 }
+
+func (d *DisconnectCustomIntegrationRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
+	}
+	next.Or(next, field)
+	d.explicitFields = next
+}
+
+// SetProvider sets the Provider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DisconnectCustomIntegrationRequest) SetProvider(provider string) {
+	d.Provider = provider
+	d.require(disconnectCustomIntegrationRequestFieldProvider)
+}
+
+// SetScope sets the Scope field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DisconnectCustomIntegrationRequest) SetScope(scope *IntegrationLevel) {
+	d.Scope = scope
+	d.require(disconnectCustomIntegrationRequestFieldScope)
+}
+
+// SetDeleteApp sets the DeleteApp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DisconnectCustomIntegrationRequest) SetDeleteApp(deleteApp *bool) {
+	d.DeleteApp = deleteApp
+	d.require(disconnectCustomIntegrationRequestFieldDeleteApp)
+}
+
+var (
+	disconnectIntegrationRequestFieldProvider = big.NewInt(1 << 0)
+	disconnectIntegrationRequestFieldLevel    = big.NewInt(1 << 1)
+	disconnectIntegrationRequestFieldAuthType = big.NewInt(1 << 2)
+)
 
 type DisconnectIntegrationRequest struct {
 	Provider string            `json:"-" url:"-"`
 	Level    *IntegrationLevel `json:"-" url:"level,omitempty"`
 	// oauth or api_key
 	AuthType *AuthMethod `json:"-" url:"auth_type,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 }
+
+func (d *DisconnectIntegrationRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if d.explicitFields != nil {
+		next.Set(d.explicitFields)
+	}
+	next.Or(next, field)
+	d.explicitFields = next
+}
+
+// SetProvider sets the Provider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DisconnectIntegrationRequest) SetProvider(provider string) {
+	d.Provider = provider
+	d.require(disconnectIntegrationRequestFieldProvider)
+}
+
+// SetLevel sets the Level field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DisconnectIntegrationRequest) SetLevel(level *IntegrationLevel) {
+	d.Level = level
+	d.require(disconnectIntegrationRequestFieldLevel)
+}
+
+// SetAuthType sets the AuthType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DisconnectIntegrationRequest) SetAuthType(authType *AuthMethod) {
+	d.AuthType = authType
+	d.require(disconnectIntegrationRequestFieldAuthType)
+}
+
+var (
+	getIntegrationStatusRequestFieldProvider = big.NewInt(1 << 0)
+)
 
 type GetIntegrationStatusRequest struct {
 	Provider string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 }
+
+func (g *GetIntegrationStatusRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetProvider sets the Provider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetIntegrationStatusRequest) SetProvider(provider string) {
+	g.Provider = provider
+	g.require(getIntegrationStatusRequestFieldProvider)
+}
+
+var (
+	getIntegrationTriggerRequestFieldProvider    = big.NewInt(1 << 0)
+	getIntegrationTriggerRequestFieldTriggerName = big.NewInt(1 << 1)
+)
 
 type GetIntegrationTriggerRequest struct {
 	Provider    string `json:"-" url:"-"`
 	TriggerName string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetIntegrationTriggerRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetProvider sets the Provider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetIntegrationTriggerRequest) SetProvider(provider string) {
+	g.Provider = provider
+	g.require(getIntegrationTriggerRequestFieldProvider)
+}
+
+// SetTriggerName sets the TriggerName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetIntegrationTriggerRequest) SetTriggerName(triggerName string) {
+	g.TriggerName = triggerName
+	g.require(getIntegrationTriggerRequestFieldTriggerName)
+}
+
+var (
+	getIntegrationTriggerEventRequestFieldEventID = big.NewInt(1 << 0)
+)
+
+type GetIntegrationTriggerEventRequest struct {
+	EventID string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetIntegrationTriggerEventRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetIntegrationTriggerEventRequest) SetEventID(eventID string) {
+	g.EventID = eventID
+	g.require(getIntegrationTriggerEventRequestFieldEventID)
+}
+
+var (
+	listAtlassianForgeSitesRequestFieldLimit  = big.NewInt(1 << 0)
+	listAtlassianForgeSitesRequestFieldCursor = big.NewInt(1 << 1)
+	listAtlassianForgeSitesRequestFieldSort   = big.NewInt(1 << 2)
+)
+
+type ListAtlassianForgeSitesRequest struct {
+	Limit  *int    `json:"-" url:"limit,omitempty"`
+	Cursor *string `json:"-" url:"cursor,omitempty"`
+	Sort   *string `json:"-" url:"sort,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListAtlassianForgeSitesRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListAtlassianForgeSitesRequest) SetLimit(limit *int) {
+	l.Limit = limit
+	l.require(listAtlassianForgeSitesRequestFieldLimit)
+}
+
+// SetCursor sets the Cursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListAtlassianForgeSitesRequest) SetCursor(cursor *string) {
+	l.Cursor = cursor
+	l.require(listAtlassianForgeSitesRequestFieldCursor)
+}
+
+// SetSort sets the Sort field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListAtlassianForgeSitesRequest) SetSort(sort *string) {
+	l.Sort = sort
+	l.require(listAtlassianForgeSitesRequestFieldSort)
+}
+
+var (
+	listGitlabProjectsRequestFieldQ      = big.NewInt(1 << 0)
+	listGitlabProjectsRequestFieldCursor = big.NewInt(1 << 1)
+	listGitlabProjectsRequestFieldLimit  = big.NewInt(1 << 2)
+	listGitlabProjectsRequestFieldSort   = big.NewInt(1 << 3)
+)
+
+type ListGitlabProjectsRequest struct {
+	Q      *string `json:"-" url:"q,omitempty"`
+	Cursor *string `json:"-" url:"cursor,omitempty"`
+	Limit  *int    `json:"-" url:"limit,omitempty"`
+	Sort   *string `json:"-" url:"sort,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListGitlabProjectsRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetQ sets the Q field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListGitlabProjectsRequest) SetQ(q *string) {
+	l.Q = q
+	l.require(listGitlabProjectsRequestFieldQ)
+}
+
+// SetCursor sets the Cursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListGitlabProjectsRequest) SetCursor(cursor *string) {
+	l.Cursor = cursor
+	l.require(listGitlabProjectsRequestFieldCursor)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListGitlabProjectsRequest) SetLimit(limit *int) {
+	l.Limit = limit
+	l.require(listGitlabProjectsRequestFieldLimit)
+}
+
+// SetSort sets the Sort field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListGitlabProjectsRequest) SetSort(sort *string) {
+	l.Sort = sort
+	l.require(listGitlabProjectsRequestFieldSort)
+}
+
+var (
+	listIntegrationTriggerEventsRequestFieldCursor           = big.NewInt(1 << 0)
+	listIntegrationTriggerEventsRequestFieldLimit            = big.NewInt(1 << 1)
+	listIntegrationTriggerEventsRequestFieldSort             = big.NewInt(1 << 2)
+	listIntegrationTriggerEventsRequestFieldProvider         = big.NewInt(1 << 3)
+	listIntegrationTriggerEventsRequestFieldEventName        = big.NewInt(1 << 4)
+	listIntegrationTriggerEventsRequestFieldInvocationStatus = big.NewInt(1 << 5)
+	listIntegrationTriggerEventsRequestFieldOutcome          = big.NewInt(1 << 6)
+	listIntegrationTriggerEventsRequestFieldReceivedAt       = big.NewInt(1 << 7)
+)
+
+type ListIntegrationTriggerEventsRequest struct {
+	Cursor           *string                                  `json:"-" url:"cursor,omitempty"`
+	Limit            *int                                     `json:"-" url:"limit,omitempty"`
+	Sort             *ListIntegrationTriggerEventsRequestSort `json:"-" url:"sort,omitempty"`
+	Provider         []string                                 `json:"-" url:"provider,omitempty"`
+	EventName        []string                                 `json:"-" url:"event_name,omitempty"`
+	InvocationStatus []string                                 `json:"-" url:"invocation_status,omitempty"`
+	Outcome          []string                                 `json:"-" url:"outcome,omitempty"`
+	// received_at range. Operators: gte, gt, lte, lt. Serialized as received_at[gte]=…&received_at[lt]=…
+	ReceivedAt *TimestampRange `json:"-" url:"received_at,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListIntegrationTriggerEventsRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetCursor sets the Cursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListIntegrationTriggerEventsRequest) SetCursor(cursor *string) {
+	l.Cursor = cursor
+	l.require(listIntegrationTriggerEventsRequestFieldCursor)
+}
+
+// SetLimit sets the Limit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListIntegrationTriggerEventsRequest) SetLimit(limit *int) {
+	l.Limit = limit
+	l.require(listIntegrationTriggerEventsRequestFieldLimit)
+}
+
+// SetSort sets the Sort field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListIntegrationTriggerEventsRequest) SetSort(sort *ListIntegrationTriggerEventsRequestSort) {
+	l.Sort = sort
+	l.require(listIntegrationTriggerEventsRequestFieldSort)
+}
+
+// SetProvider sets the Provider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListIntegrationTriggerEventsRequest) SetProvider(provider []string) {
+	l.Provider = provider
+	l.require(listIntegrationTriggerEventsRequestFieldProvider)
+}
+
+// SetEventName sets the EventName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListIntegrationTriggerEventsRequest) SetEventName(eventName []string) {
+	l.EventName = eventName
+	l.require(listIntegrationTriggerEventsRequestFieldEventName)
+}
+
+// SetInvocationStatus sets the InvocationStatus field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListIntegrationTriggerEventsRequest) SetInvocationStatus(invocationStatus []string) {
+	l.InvocationStatus = invocationStatus
+	l.require(listIntegrationTriggerEventsRequestFieldInvocationStatus)
+}
+
+// SetOutcome sets the Outcome field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListIntegrationTriggerEventsRequest) SetOutcome(outcome []string) {
+	l.Outcome = outcome
+	l.require(listIntegrationTriggerEventsRequestFieldOutcome)
+}
+
+// SetReceivedAt sets the ReceivedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListIntegrationTriggerEventsRequest) SetReceivedAt(receivedAt *TimestampRange) {
+	l.ReceivedAt = receivedAt
+	l.require(listIntegrationTriggerEventsRequestFieldReceivedAt)
+}
+
+var (
+	managerFactoryTargetUpdateFieldInstallationID = big.NewInt(1 << 0)
+	managerFactoryTargetUpdateFieldFactoryID      = big.NewInt(1 << 1)
+)
+
+type ManagerFactoryTargetUpdate struct {
+	InstallationID string  `json:"-" url:"-"`
+	FactoryID      *string `json:"factory_id,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (m *ManagerFactoryTargetUpdate) require(field *big.Int) {
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
+	}
+	next.Or(next, field)
+	m.explicitFields = next
+}
+
+// SetInstallationID sets the InstallationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *ManagerFactoryTargetUpdate) SetInstallationID(installationID string) {
+	m.InstallationID = installationID
+	m.require(managerFactoryTargetUpdateFieldInstallationID)
+}
+
+// SetFactoryID sets the FactoryID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *ManagerFactoryTargetUpdate) SetFactoryID(factoryID *string) {
+	m.FactoryID = factoryID
+	m.require(managerFactoryTargetUpdateFieldFactoryID)
+}
+
+func (m *ManagerFactoryTargetUpdate) UnmarshalJSON(data []byte) error {
+	type unmarshaler ManagerFactoryTargetUpdate
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*m = ManagerFactoryTargetUpdate(body)
+	return nil
+}
+
+func (m *ManagerFactoryTargetUpdate) MarshalJSON() ([]byte, error) {
+	type embed ManagerFactoryTargetUpdate
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*m),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, m.explicitFields)
+	return json.Marshal(explicitMarshaler)
 }
 
 // Authentication method supported by an integration.
@@ -60,12 +540,27 @@ func (a AuthMethod) Ptr() *AuthMethod {
 }
 
 // Connection status for a single level (user or tenant).
+var (
+	connectionStatusFieldConnected            = big.NewInt(1 << 0)
+	connectionStatusFieldConnectedAt          = big.NewInt(1 << 1)
+	connectionStatusFieldEmail                = big.NewInt(1 << 2)
+	connectionStatusFieldPending              = big.NewInt(1 << 3)
+	connectionStatusFieldRequiresReconnection = big.NewInt(1 << 4)
+	connectionStatusFieldScopes               = big.NewInt(1 << 5)
+	connectionStatusFieldUsername             = big.NewInt(1 << 6)
+)
+
 type ConnectionStatus struct {
-	Connected   bool     `json:"connected" url:"connected"`
-	ConnectedAt *string  `json:"connected_at,omitempty" url:"connected_at,omitempty"`
-	Username    *string  `json:"username,omitempty" url:"username,omitempty"`
-	Email       *string  `json:"email,omitempty" url:"email,omitempty"`
-	Scopes      []string `json:"scopes,omitempty" url:"scopes,omitempty"`
+	Connected            bool     `json:"connected" url:"connected"`
+	ConnectedAt          *string  `json:"connected_at,omitempty" url:"connected_at,omitempty"`
+	Email                *string  `json:"email,omitempty" url:"email,omitempty"`
+	Pending              *bool    `json:"pending,omitempty" url:"pending,omitempty"`
+	RequiresReconnection *bool    `json:"requires_reconnection,omitempty" url:"requires_reconnection,omitempty"`
+	Scopes               []string `json:"scopes,omitempty" url:"scopes,omitempty"`
+	Username             *string  `json:"username,omitempty" url:"username,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
@@ -85,18 +580,25 @@ func (c *ConnectionStatus) GetConnectedAt() *string {
 	return c.ConnectedAt
 }
 
-func (c *ConnectionStatus) GetUsername() *string {
-	if c == nil {
-		return nil
-	}
-	return c.Username
-}
-
 func (c *ConnectionStatus) GetEmail() *string {
 	if c == nil {
 		return nil
 	}
 	return c.Email
+}
+
+func (c *ConnectionStatus) GetPending() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.Pending
+}
+
+func (c *ConnectionStatus) GetRequiresReconnection() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.RequiresReconnection
 }
 
 func (c *ConnectionStatus) GetScopes() []string {
@@ -106,8 +608,76 @@ func (c *ConnectionStatus) GetScopes() []string {
 	return c.Scopes
 }
 
+func (c *ConnectionStatus) GetUsername() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Username
+}
+
 func (c *ConnectionStatus) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
 	return c.extraProperties
+}
+
+func (c *ConnectionStatus) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetConnected sets the Connected field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConnectionStatus) SetConnected(connected bool) {
+	c.Connected = connected
+	c.require(connectionStatusFieldConnected)
+}
+
+// SetConnectedAt sets the ConnectedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConnectionStatus) SetConnectedAt(connectedAt *string) {
+	c.ConnectedAt = connectedAt
+	c.require(connectionStatusFieldConnectedAt)
+}
+
+// SetEmail sets the Email field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConnectionStatus) SetEmail(email *string) {
+	c.Email = email
+	c.require(connectionStatusFieldEmail)
+}
+
+// SetPending sets the Pending field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConnectionStatus) SetPending(pending *bool) {
+	c.Pending = pending
+	c.require(connectionStatusFieldPending)
+}
+
+// SetRequiresReconnection sets the RequiresReconnection field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConnectionStatus) SetRequiresReconnection(requiresReconnection *bool) {
+	c.RequiresReconnection = requiresReconnection
+	c.require(connectionStatusFieldRequiresReconnection)
+}
+
+// SetScopes sets the Scopes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConnectionStatus) SetScopes(scopes []string) {
+	c.Scopes = scopes
+	c.require(connectionStatusFieldScopes)
+}
+
+// SetUsername sets the Username field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConnectionStatus) SetUsername(username *string) {
+	c.Username = username
+	c.require(connectionStatusFieldUsername)
 }
 
 func (c *ConnectionStatus) UnmarshalJSON(data []byte) error {
@@ -126,7 +696,21 @@ func (c *ConnectionStatus) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+func (c *ConnectionStatus) MarshalJSON() ([]byte, error) {
+	type embed ConnectionStatus
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
 func (c *ConnectionStatus) String() string {
+	if c == nil {
+		return "<nil>"
+	}
 	if len(c.rawJSON) > 0 {
 		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
 			return value
@@ -144,40 +728,34 @@ func (c *ConnectionStatus) String() string {
 // The backend treats “slug“ as authoritative input and only validates its
 // shape -- it never re-derives. “name“ is the free-form human label and
 // is allowed to contain anything reasonable.
+var (
+	customIntegrationFieldAuthMethod       = big.NewInt(1 << 0)
+	customIntegrationFieldAuthorizationURL = big.NewInt(1 << 1)
+	customIntegrationFieldClientID         = big.NewInt(1 << 2)
+	customIntegrationFieldClientSecret     = big.NewInt(1 << 3)
+	customIntegrationFieldMcpURL           = big.NewInt(1 << 4)
+	customIntegrationFieldName             = big.NewInt(1 << 5)
+	customIntegrationFieldScopes           = big.NewInt(1 << 6)
+	customIntegrationFieldSlug             = big.NewInt(1 << 7)
+	customIntegrationFieldTokenURL         = big.NewInt(1 << 8)
+)
+
 type CustomIntegration struct {
-	Name             string      `json:"name" url:"name"`
-	Slug             string      `json:"slug" url:"slug"`
-	McpURL           *string     `json:"mcp_url,omitempty" url:"mcp_url,omitempty"`
 	AuthMethod       *AuthMethod `json:"auth_method,omitempty" url:"auth_method,omitempty"`
+	AuthorizationURL *string     `json:"authorization_url,omitempty" url:"authorization_url,omitempty"`
 	ClientID         *string     `json:"client_id,omitempty" url:"client_id,omitempty"`
 	ClientSecret     *string     `json:"client_secret,omitempty" url:"client_secret,omitempty"`
-	AuthorizationURL *string     `json:"authorization_url,omitempty" url:"authorization_url,omitempty"`
-	TokenURL         *string     `json:"token_url,omitempty" url:"token_url,omitempty"`
+	McpURL           *string     `json:"mcp_url,omitempty" url:"mcp_url,omitempty"`
+	Name             string      `json:"name" url:"name"`
 	Scopes           []string    `json:"scopes,omitempty" url:"scopes,omitempty"`
+	Slug             string      `json:"slug" url:"slug"`
+	TokenURL         *string     `json:"token_url,omitempty" url:"token_url,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
-}
-
-func (c *CustomIntegration) GetName() string {
-	if c == nil {
-		return ""
-	}
-	return c.Name
-}
-
-func (c *CustomIntegration) GetSlug() string {
-	if c == nil {
-		return ""
-	}
-	return c.Slug
-}
-
-func (c *CustomIntegration) GetMcpURL() *string {
-	if c == nil {
-		return nil
-	}
-	return c.McpURL
 }
 
 func (c *CustomIntegration) GetAuthMethod() *AuthMethod {
@@ -185,6 +763,13 @@ func (c *CustomIntegration) GetAuthMethod() *AuthMethod {
 		return nil
 	}
 	return c.AuthMethod
+}
+
+func (c *CustomIntegration) GetAuthorizationURL() *string {
+	if c == nil {
+		return nil
+	}
+	return c.AuthorizationURL
 }
 
 func (c *CustomIntegration) GetClientID() *string {
@@ -201,18 +786,18 @@ func (c *CustomIntegration) GetClientSecret() *string {
 	return c.ClientSecret
 }
 
-func (c *CustomIntegration) GetAuthorizationURL() *string {
+func (c *CustomIntegration) GetMcpURL() *string {
 	if c == nil {
 		return nil
 	}
-	return c.AuthorizationURL
+	return c.McpURL
 }
 
-func (c *CustomIntegration) GetTokenURL() *string {
+func (c *CustomIntegration) GetName() string {
 	if c == nil {
-		return nil
+		return ""
 	}
-	return c.TokenURL
+	return c.Name
 }
 
 func (c *CustomIntegration) GetScopes() []string {
@@ -222,8 +807,97 @@ func (c *CustomIntegration) GetScopes() []string {
 	return c.Scopes
 }
 
+func (c *CustomIntegration) GetSlug() string {
+	if c == nil {
+		return ""
+	}
+	return c.Slug
+}
+
+func (c *CustomIntegration) GetTokenURL() *string {
+	if c == nil {
+		return nil
+	}
+	return c.TokenURL
+}
+
 func (c *CustomIntegration) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
 	return c.extraProperties
+}
+
+func (c *CustomIntegration) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetAuthMethod sets the AuthMethod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomIntegration) SetAuthMethod(authMethod *AuthMethod) {
+	c.AuthMethod = authMethod
+	c.require(customIntegrationFieldAuthMethod)
+}
+
+// SetAuthorizationURL sets the AuthorizationURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomIntegration) SetAuthorizationURL(authorizationURL *string) {
+	c.AuthorizationURL = authorizationURL
+	c.require(customIntegrationFieldAuthorizationURL)
+}
+
+// SetClientID sets the ClientID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomIntegration) SetClientID(clientID *string) {
+	c.ClientID = clientID
+	c.require(customIntegrationFieldClientID)
+}
+
+// SetClientSecret sets the ClientSecret field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomIntegration) SetClientSecret(clientSecret *string) {
+	c.ClientSecret = clientSecret
+	c.require(customIntegrationFieldClientSecret)
+}
+
+// SetMcpURL sets the McpURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomIntegration) SetMcpURL(mcpURL *string) {
+	c.McpURL = mcpURL
+	c.require(customIntegrationFieldMcpURL)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomIntegration) SetName(name string) {
+	c.Name = name
+	c.require(customIntegrationFieldName)
+}
+
+// SetScopes sets the Scopes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomIntegration) SetScopes(scopes []string) {
+	c.Scopes = scopes
+	c.require(customIntegrationFieldScopes)
+}
+
+// SetSlug sets the Slug field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomIntegration) SetSlug(slug string) {
+	c.Slug = slug
+	c.require(customIntegrationFieldSlug)
+}
+
+// SetTokenURL sets the TokenURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomIntegration) SetTokenURL(tokenURL *string) {
+	c.TokenURL = tokenURL
+	c.require(customIntegrationFieldTokenURL)
 }
 
 func (c *CustomIntegration) UnmarshalJSON(data []byte) error {
@@ -242,7 +916,21 @@ func (c *CustomIntegration) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+func (c *CustomIntegration) MarshalJSON() ([]byte, error) {
+	type embed CustomIntegration
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
 func (c *CustomIntegration) String() string {
+	if c == nil {
+		return "<nil>"
+	}
 	if len(c.rawJSON) > 0 {
 		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
 			return value
@@ -259,13 +947,29 @@ func (c *CustomIntegration) String() string {
 // “name“ is the free-form display label; “slug“ is the normalized
 // identifier embedded in “descope_app_id“ and used as “provider_key“
 // in gateway rules.
+var (
+	customServiceFieldAuthMethod = big.NewInt(1 << 0)
+	customServiceFieldName       = big.NewInt(1 << 1)
+	customServiceFieldSlug       = big.NewInt(1 << 2)
+)
+
 type CustomService struct {
+	AuthMethod AuthMethod `json:"auth_method" url:"auth_method"`
 	Name       string     `json:"name" url:"name"`
 	Slug       string     `json:"slug" url:"slug"`
-	AuthMethod AuthMethod `json:"auth_method" url:"auth_method"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (c *CustomService) GetAuthMethod() AuthMethod {
+	if c == nil {
+		return ""
+	}
+	return c.AuthMethod
 }
 
 func (c *CustomService) GetName() string {
@@ -282,15 +986,41 @@ func (c *CustomService) GetSlug() string {
 	return c.Slug
 }
 
-func (c *CustomService) GetAuthMethod() AuthMethod {
+func (c *CustomService) GetExtraProperties() map[string]interface{} {
 	if c == nil {
-		return ""
+		return nil
 	}
-	return c.AuthMethod
+	return c.extraProperties
 }
 
-func (c *CustomService) GetExtraProperties() map[string]interface{} {
-	return c.extraProperties
+func (c *CustomService) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetAuthMethod sets the AuthMethod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomService) SetAuthMethod(authMethod AuthMethod) {
+	c.AuthMethod = authMethod
+	c.require(customServiceFieldAuthMethod)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomService) SetName(name string) {
+	c.Name = name
+	c.require(customServiceFieldName)
+}
+
+// SetSlug sets the Slug field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomService) SetSlug(slug string) {
+	c.Slug = slug
+	c.require(customServiceFieldSlug)
 }
 
 func (c *CustomService) UnmarshalJSON(data []byte) error {
@@ -309,7 +1039,21 @@ func (c *CustomService) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+func (c *CustomService) MarshalJSON() ([]byte, error) {
+	type embed CustomService
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
 func (c *CustomService) String() string {
+	if c == nil {
+		return "<nil>"
+	}
 	if len(c.rawJSON) > 0 {
 		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
 			return value
@@ -325,11 +1069,21 @@ func (c *CustomService) String() string {
 //
 // Mirrors the fields the modal needs to immediately kick off the connect
 // flow (OAuth) or surface the API key form, without re-fetching.
+var (
+	customServiceCreateResponseFieldAppID      = big.NewInt(1 << 0)
+	customServiceCreateResponseFieldAuthMethod = big.NewInt(1 << 1)
+	customServiceCreateResponseFieldName       = big.NewInt(1 << 2)
+	customServiceCreateResponseFieldSlug       = big.NewInt(1 << 3)
+)
+
 type CustomServiceCreateResponse struct {
 	AppID      string     `json:"app_id" url:"app_id"`
+	AuthMethod AuthMethod `json:"auth_method" url:"auth_method"`
 	Name       string     `json:"name" url:"name"`
 	Slug       string     `json:"slug" url:"slug"`
-	AuthMethod AuthMethod `json:"auth_method" url:"auth_method"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
@@ -340,6 +1094,13 @@ func (c *CustomServiceCreateResponse) GetAppID() string {
 		return ""
 	}
 	return c.AppID
+}
+
+func (c *CustomServiceCreateResponse) GetAuthMethod() AuthMethod {
+	if c == nil {
+		return ""
+	}
+	return c.AuthMethod
 }
 
 func (c *CustomServiceCreateResponse) GetName() string {
@@ -356,15 +1117,48 @@ func (c *CustomServiceCreateResponse) GetSlug() string {
 	return c.Slug
 }
 
-func (c *CustomServiceCreateResponse) GetAuthMethod() AuthMethod {
+func (c *CustomServiceCreateResponse) GetExtraProperties() map[string]interface{} {
 	if c == nil {
-		return ""
+		return nil
 	}
-	return c.AuthMethod
+	return c.extraProperties
 }
 
-func (c *CustomServiceCreateResponse) GetExtraProperties() map[string]interface{} {
-	return c.extraProperties
+func (c *CustomServiceCreateResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if c.explicitFields != nil {
+		next.Set(c.explicitFields)
+	}
+	next.Or(next, field)
+	c.explicitFields = next
+}
+
+// SetAppID sets the AppID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomServiceCreateResponse) SetAppID(appID string) {
+	c.AppID = appID
+	c.require(customServiceCreateResponseFieldAppID)
+}
+
+// SetAuthMethod sets the AuthMethod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomServiceCreateResponse) SetAuthMethod(authMethod AuthMethod) {
+	c.AuthMethod = authMethod
+	c.require(customServiceCreateResponseFieldAuthMethod)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomServiceCreateResponse) SetName(name string) {
+	c.Name = name
+	c.require(customServiceCreateResponseFieldName)
+}
+
+// SetSlug sets the Slug field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomServiceCreateResponse) SetSlug(slug string) {
+	c.Slug = slug
+	c.require(customServiceCreateResponseFieldSlug)
 }
 
 func (c *CustomServiceCreateResponse) UnmarshalJSON(data []byte) error {
@@ -383,7 +1177,21 @@ func (c *CustomServiceCreateResponse) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+func (c *CustomServiceCreateResponse) MarshalJSON() ([]byte, error) {
+	type embed CustomServiceCreateResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
 func (c *CustomServiceCreateResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
 	if len(c.rawJSON) > 0 {
 		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
 			return value
@@ -395,58 +1203,170 @@ func (c *CustomServiceCreateResponse) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// List of custom services defined in the current tenant.
-type CustomServicesResponse struct {
-	Services []*CustomService `json:"services" url:"services"`
+var (
+	gitLabProjectFieldDefaultBranch     = big.NewInt(1 << 0)
+	gitLabProjectFieldID                = big.NewInt(1 << 1)
+	gitLabProjectFieldName              = big.NewInt(1 << 2)
+	gitLabProjectFieldPathWithNamespace = big.NewInt(1 << 3)
+	gitLabProjectFieldWebURL            = big.NewInt(1 << 4)
+)
+
+type GitLabProject struct {
+	DefaultBranch     *string `json:"default_branch,omitempty" url:"default_branch,omitempty"`
+	ID                int     `json:"id" url:"id"`
+	Name              string  `json:"name" url:"name"`
+	PathWithNamespace string  `json:"path_with_namespace" url:"path_with_namespace"`
+	WebURL            *string `json:"web_url,omitempty" url:"web_url,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
 }
 
-func (c *CustomServicesResponse) GetServices() []*CustomService {
-	if c == nil {
+func (g *GitLabProject) GetDefaultBranch() *string {
+	if g == nil {
 		return nil
 	}
-	return c.Services
+	return g.DefaultBranch
 }
 
-func (c *CustomServicesResponse) GetExtraProperties() map[string]interface{} {
-	return c.extraProperties
+func (g *GitLabProject) GetID() int {
+	if g == nil {
+		return 0
+	}
+	return g.ID
 }
 
-func (c *CustomServicesResponse) UnmarshalJSON(data []byte) error {
-	type unmarshaler CustomServicesResponse
+func (g *GitLabProject) GetName() string {
+	if g == nil {
+		return ""
+	}
+	return g.Name
+}
+
+func (g *GitLabProject) GetPathWithNamespace() string {
+	if g == nil {
+		return ""
+	}
+	return g.PathWithNamespace
+}
+
+func (g *GitLabProject) GetWebURL() *string {
+	if g == nil {
+		return nil
+	}
+	return g.WebURL
+}
+
+func (g *GitLabProject) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GitLabProject) require(field *big.Int) {
+	next := new(big.Int)
+	if g.explicitFields != nil {
+		next.Set(g.explicitFields)
+	}
+	next.Or(next, field)
+	g.explicitFields = next
+}
+
+// SetDefaultBranch sets the DefaultBranch field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GitLabProject) SetDefaultBranch(defaultBranch *string) {
+	g.DefaultBranch = defaultBranch
+	g.require(gitLabProjectFieldDefaultBranch)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GitLabProject) SetID(id int) {
+	g.ID = id
+	g.require(gitLabProjectFieldID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GitLabProject) SetName(name string) {
+	g.Name = name
+	g.require(gitLabProjectFieldName)
+}
+
+// SetPathWithNamespace sets the PathWithNamespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GitLabProject) SetPathWithNamespace(pathWithNamespace string) {
+	g.PathWithNamespace = pathWithNamespace
+	g.require(gitLabProjectFieldPathWithNamespace)
+}
+
+// SetWebURL sets the WebURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GitLabProject) SetWebURL(webURL *string) {
+	g.WebURL = webURL
+	g.require(gitLabProjectFieldWebURL)
+}
+
+func (g *GitLabProject) UnmarshalJSON(data []byte) error {
+	type unmarshaler GitLabProject
 	var value unmarshaler
 	if err := json.Unmarshal(data, &value); err != nil {
 		return err
 	}
-	*c = CustomServicesResponse(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	*g = GitLabProject(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
 	if err != nil {
 		return err
 	}
-	c.extraProperties = extraProperties
-	c.rawJSON = json.RawMessage(data)
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
 	return nil
 }
 
-func (c *CustomServicesResponse) String() string {
-	if len(c.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+func (g *GitLabProject) MarshalJSON() ([]byte, error) {
+	type embed GitLabProject
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GitLabProject) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
 			return value
 		}
 	}
-	if value, err := internal.StringifyJSON(c); err == nil {
+	if value, err := internal.StringifyJSON(g); err == nil {
 		return value
 	}
-	return fmt.Sprintf("%#v", c)
+	return fmt.Sprintf("%#v", g)
 }
 
 // Detailed status of an integration showing both user and tenant levels.
+var (
+	integrationDetailResponseFieldProvider = big.NewInt(1 << 0)
+	integrationDetailResponseFieldTenant   = big.NewInt(1 << 1)
+	integrationDetailResponseFieldUser     = big.NewInt(1 << 2)
+)
+
 type IntegrationDetailResponse struct {
 	Provider string            `json:"provider" url:"provider"`
-	User     *ConnectionStatus `json:"user" url:"user"`
 	Tenant   *ConnectionStatus `json:"tenant" url:"tenant"`
+	User     *ConnectionStatus `json:"user" url:"user"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
@@ -459,13 +1379,6 @@ func (i *IntegrationDetailResponse) GetProvider() string {
 	return i.Provider
 }
 
-func (i *IntegrationDetailResponse) GetUser() *ConnectionStatus {
-	if i == nil {
-		return nil
-	}
-	return i.User
-}
-
 func (i *IntegrationDetailResponse) GetTenant() *ConnectionStatus {
 	if i == nil {
 		return nil
@@ -473,8 +1386,48 @@ func (i *IntegrationDetailResponse) GetTenant() *ConnectionStatus {
 	return i.Tenant
 }
 
+func (i *IntegrationDetailResponse) GetUser() *ConnectionStatus {
+	if i == nil {
+		return nil
+	}
+	return i.User
+}
+
 func (i *IntegrationDetailResponse) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
 	return i.extraProperties
+}
+
+func (i *IntegrationDetailResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if i.explicitFields != nil {
+		next.Set(i.explicitFields)
+	}
+	next.Or(next, field)
+	i.explicitFields = next
+}
+
+// SetProvider sets the Provider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationDetailResponse) SetProvider(provider string) {
+	i.Provider = provider
+	i.require(integrationDetailResponseFieldProvider)
+}
+
+// SetTenant sets the Tenant field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationDetailResponse) SetTenant(tenant *ConnectionStatus) {
+	i.Tenant = tenant
+	i.require(integrationDetailResponseFieldTenant)
+}
+
+// SetUser sets the User field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationDetailResponse) SetUser(user *ConnectionStatus) {
+	i.User = user
+	i.require(integrationDetailResponseFieldUser)
 }
 
 func (i *IntegrationDetailResponse) UnmarshalJSON(data []byte) error {
@@ -493,7 +1446,21 @@ func (i *IntegrationDetailResponse) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+func (i *IntegrationDetailResponse) MarshalJSON() ([]byte, error) {
+	type embed IntegrationDetailResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
 func (i *IntegrationDetailResponse) String() string {
+	if i == nil {
+		return "<nil>"
+	}
 	if len(i.rawJSON) > 0 {
 		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
 			return value
@@ -528,75 +1495,23 @@ func (i IntegrationLevel) Ptr() *IntegrationLevel {
 	return &i
 }
 
-// List of integrations (both user and tenant level).
-type IntegrationListResponse struct {
-	Integrations []*IntegrationStatus `json:"integrations" url:"integrations"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (i *IntegrationListResponse) GetIntegrations() []*IntegrationStatus {
-	if i == nil {
-		return nil
-	}
-	return i.Integrations
-}
-
-func (i *IntegrationListResponse) GetExtraProperties() map[string]interface{} {
-	return i.extraProperties
-}
-
-func (i *IntegrationListResponse) UnmarshalJSON(data []byte) error {
-	type unmarshaler IntegrationListResponse
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*i = IntegrationListResponse(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *i)
-	if err != nil {
-		return err
-	}
-	i.extraProperties = extraProperties
-	i.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (i *IntegrationListResponse) String() string {
-	if len(i.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(i); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", i)
-}
-
 // Information about an available provider.
+var (
+	integrationProviderFieldApps  = big.NewInt(1 << 0)
+	integrationProviderFieldHosts = big.NewInt(1 << 1)
+	integrationProviderFieldName  = big.NewInt(1 << 2)
+)
+
 type IntegrationProvider struct {
-	Name  string         `json:"name" url:"name"`
-	Hosts []string       `json:"hosts" url:"hosts"`
 	Apps  []*ProviderApp `json:"apps" url:"apps"`
+	Hosts []string       `json:"hosts" url:"hosts"`
+	Name  string         `json:"name" url:"name"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
-}
-
-func (i *IntegrationProvider) GetName() string {
-	if i == nil {
-		return ""
-	}
-	return i.Name
-}
-
-func (i *IntegrationProvider) GetHosts() []string {
-	if i == nil {
-		return nil
-	}
-	return i.Hosts
 }
 
 func (i *IntegrationProvider) GetApps() []*ProviderApp {
@@ -606,8 +1521,55 @@ func (i *IntegrationProvider) GetApps() []*ProviderApp {
 	return i.Apps
 }
 
+func (i *IntegrationProvider) GetHosts() []string {
+	if i == nil {
+		return nil
+	}
+	return i.Hosts
+}
+
+func (i *IntegrationProvider) GetName() string {
+	if i == nil {
+		return ""
+	}
+	return i.Name
+}
+
 func (i *IntegrationProvider) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
 	return i.extraProperties
+}
+
+func (i *IntegrationProvider) require(field *big.Int) {
+	next := new(big.Int)
+	if i.explicitFields != nil {
+		next.Set(i.explicitFields)
+	}
+	next.Or(next, field)
+	i.explicitFields = next
+}
+
+// SetApps sets the Apps field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationProvider) SetApps(apps []*ProviderApp) {
+	i.Apps = apps
+	i.require(integrationProviderFieldApps)
+}
+
+// SetHosts sets the Hosts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationProvider) SetHosts(hosts []string) {
+	i.Hosts = hosts
+	i.require(integrationProviderFieldHosts)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationProvider) SetName(name string) {
+	i.Name = name
+	i.require(integrationProviderFieldName)
 }
 
 func (i *IntegrationProvider) UnmarshalJSON(data []byte) error {
@@ -626,54 +1588,21 @@ func (i *IntegrationProvider) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+func (i *IntegrationProvider) MarshalJSON() ([]byte, error) {
+	type embed IntegrationProvider
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
 func (i *IntegrationProvider) String() string {
-	if len(i.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(i); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", i)
-}
-
-// List of available integration providers.
-type IntegrationProvidersResponse struct {
-	Providers []*IntegrationProvider `json:"providers" url:"providers"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (i *IntegrationProvidersResponse) GetProviders() []*IntegrationProvider {
 	if i == nil {
-		return nil
+		return "<nil>"
 	}
-	return i.Providers
-}
-
-func (i *IntegrationProvidersResponse) GetExtraProperties() map[string]interface{} {
-	return i.extraProperties
-}
-
-func (i *IntegrationProvidersResponse) UnmarshalJSON(data []byte) error {
-	type unmarshaler IntegrationProvidersResponse
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*i = IntegrationProvidersResponse(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *i)
-	if err != nil {
-		return err
-	}
-	i.extraProperties = extraProperties
-	i.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (i *IntegrationProvidersResponse) String() string {
 	if len(i.rawJSON) > 0 {
 		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
 			return value
@@ -690,38 +1619,48 @@ func (i *IntegrationProvidersResponse) String() string {
 // “provider“ is the stable identifier (preset id or custom slug).
 // “display_name“ carries the human-readable label for customs (the
 // free-form text the creator typed); presets surface their static name
-// via the frontend's preset catalog so this stays None for them.
+// via the frontend's preset catalog so this stays None for them, except
+// a connected GitLab workspace, where it is the connected group's path.
+// “requires_reconnection“ marks a saved workspace grant whose
+// installation was never finalized (or was released), so it is not
+// connected and the user must reconnect or disconnect it.
+var (
+	integrationStatusFieldAuthMethod           = big.NewInt(1 << 0)
+	integrationStatusFieldBotUsername          = big.NewInt(1 << 1)
+	integrationStatusFieldConnected            = big.NewInt(1 << 2)
+	integrationStatusFieldCredentialExpiresAt  = big.NewInt(1 << 3)
+	integrationStatusFieldDisplayName          = big.NewInt(1 << 4)
+	integrationStatusFieldLevel                = big.NewInt(1 << 5)
+	integrationStatusFieldMcpURL               = big.NewInt(1 << 6)
+	integrationStatusFieldNeedsReconnect       = big.NewInt(1 << 7)
+	integrationStatusFieldPending              = big.NewInt(1 << 8)
+	integrationStatusFieldPresetID             = big.NewInt(1 << 9)
+	integrationStatusFieldProvider             = big.NewInt(1 << 10)
+	integrationStatusFieldRequiresReconnection = big.NewInt(1 << 11)
+)
+
 type IntegrationStatus struct {
-	Provider    string            `json:"provider" url:"provider"`
-	Connected   bool              `json:"connected" url:"connected"`
-	Level       *IntegrationLevel `json:"level,omitempty" url:"level,omitempty"`
-	AuthMethod  *AuthMethod       `json:"auth_method,omitempty" url:"auth_method,omitempty"`
-	PresetID    *string           `json:"preset_id,omitempty" url:"preset_id,omitempty"`
-	DisplayName *string           `json:"display_name,omitempty" url:"display_name,omitempty"`
+	AuthMethod *AuthMethod `json:"auth_method,omitempty" url:"auth_method,omitempty"`
+	// The username of the bot that acts for a connected GitLab workspace; mention it to start work. Null otherwise.
+	BotUsername *string `json:"bot_username,omitempty" url:"bot_username,omitempty"`
+	Connected   bool    `json:"connected" url:"connected"`
+	// When the workspace credential Islo acts with expires (GitLab: the bot's access token, rotated ahead of expiry). Once it is reached, needs_reconnect is true. Null for other integrations.
+	CredentialExpiresAt *time.Time        `json:"credential_expires_at,omitempty" url:"credential_expires_at,omitempty" format:"date"`
+	DisplayName         *string           `json:"display_name,omitempty" url:"display_name,omitempty"`
+	Level               *IntegrationLevel `json:"level,omitempty" url:"level,omitempty"`
+	McpURL              *string           `json:"mcp_url,omitempty" url:"mcp_url,omitempty"`
+	// Connected, but a stored credential is known to be dead; reconnect the integration. Set for native workspace installs (GitLab today) and false otherwise.
+	NeedsReconnect       *bool   `json:"needs_reconnect,omitempty" url:"needs_reconnect,omitempty"`
+	Pending              *bool   `json:"pending,omitempty" url:"pending,omitempty"`
+	PresetID             *string `json:"preset_id,omitempty" url:"preset_id,omitempty"`
+	Provider             string  `json:"provider" url:"provider"`
+	RequiresReconnection *bool   `json:"requires_reconnection,omitempty" url:"requires_reconnection,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
-}
-
-func (i *IntegrationStatus) GetProvider() string {
-	if i == nil {
-		return ""
-	}
-	return i.Provider
-}
-
-func (i *IntegrationStatus) GetConnected() bool {
-	if i == nil {
-		return false
-	}
-	return i.Connected
-}
-
-func (i *IntegrationStatus) GetLevel() *IntegrationLevel {
-	if i == nil {
-		return nil
-	}
-	return i.Level
 }
 
 func (i *IntegrationStatus) GetAuthMethod() *AuthMethod {
@@ -731,11 +1670,25 @@ func (i *IntegrationStatus) GetAuthMethod() *AuthMethod {
 	return i.AuthMethod
 }
 
-func (i *IntegrationStatus) GetPresetID() *string {
+func (i *IntegrationStatus) GetBotUsername() *string {
 	if i == nil {
 		return nil
 	}
-	return i.PresetID
+	return i.BotUsername
+}
+
+func (i *IntegrationStatus) GetConnected() bool {
+	if i == nil {
+		return false
+	}
+	return i.Connected
+}
+
+func (i *IntegrationStatus) GetCredentialExpiresAt() *time.Time {
+	if i == nil {
+		return nil
+	}
+	return i.CredentialExpiresAt
 }
 
 func (i *IntegrationStatus) GetDisplayName() *string {
@@ -745,17 +1698,168 @@ func (i *IntegrationStatus) GetDisplayName() *string {
 	return i.DisplayName
 }
 
+func (i *IntegrationStatus) GetLevel() *IntegrationLevel {
+	if i == nil {
+		return nil
+	}
+	return i.Level
+}
+
+func (i *IntegrationStatus) GetMcpURL() *string {
+	if i == nil {
+		return nil
+	}
+	return i.McpURL
+}
+
+func (i *IntegrationStatus) GetNeedsReconnect() *bool {
+	if i == nil {
+		return nil
+	}
+	return i.NeedsReconnect
+}
+
+func (i *IntegrationStatus) GetPending() *bool {
+	if i == nil {
+		return nil
+	}
+	return i.Pending
+}
+
+func (i *IntegrationStatus) GetPresetID() *string {
+	if i == nil {
+		return nil
+	}
+	return i.PresetID
+}
+
+func (i *IntegrationStatus) GetProvider() string {
+	if i == nil {
+		return ""
+	}
+	return i.Provider
+}
+
+func (i *IntegrationStatus) GetRequiresReconnection() *bool {
+	if i == nil {
+		return nil
+	}
+	return i.RequiresReconnection
+}
+
 func (i *IntegrationStatus) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
 	return i.extraProperties
 }
 
+func (i *IntegrationStatus) require(field *big.Int) {
+	next := new(big.Int)
+	if i.explicitFields != nil {
+		next.Set(i.explicitFields)
+	}
+	next.Or(next, field)
+	i.explicitFields = next
+}
+
+// SetAuthMethod sets the AuthMethod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationStatus) SetAuthMethod(authMethod *AuthMethod) {
+	i.AuthMethod = authMethod
+	i.require(integrationStatusFieldAuthMethod)
+}
+
+// SetBotUsername sets the BotUsername field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationStatus) SetBotUsername(botUsername *string) {
+	i.BotUsername = botUsername
+	i.require(integrationStatusFieldBotUsername)
+}
+
+// SetConnected sets the Connected field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationStatus) SetConnected(connected bool) {
+	i.Connected = connected
+	i.require(integrationStatusFieldConnected)
+}
+
+// SetCredentialExpiresAt sets the CredentialExpiresAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationStatus) SetCredentialExpiresAt(credentialExpiresAt *time.Time) {
+	i.CredentialExpiresAt = credentialExpiresAt
+	i.require(integrationStatusFieldCredentialExpiresAt)
+}
+
+// SetDisplayName sets the DisplayName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationStatus) SetDisplayName(displayName *string) {
+	i.DisplayName = displayName
+	i.require(integrationStatusFieldDisplayName)
+}
+
+// SetLevel sets the Level field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationStatus) SetLevel(level *IntegrationLevel) {
+	i.Level = level
+	i.require(integrationStatusFieldLevel)
+}
+
+// SetMcpURL sets the McpURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationStatus) SetMcpURL(mcpURL *string) {
+	i.McpURL = mcpURL
+	i.require(integrationStatusFieldMcpURL)
+}
+
+// SetNeedsReconnect sets the NeedsReconnect field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationStatus) SetNeedsReconnect(needsReconnect *bool) {
+	i.NeedsReconnect = needsReconnect
+	i.require(integrationStatusFieldNeedsReconnect)
+}
+
+// SetPending sets the Pending field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationStatus) SetPending(pending *bool) {
+	i.Pending = pending
+	i.require(integrationStatusFieldPending)
+}
+
+// SetPresetID sets the PresetID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationStatus) SetPresetID(presetID *string) {
+	i.PresetID = presetID
+	i.require(integrationStatusFieldPresetID)
+}
+
+// SetProvider sets the Provider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationStatus) SetProvider(provider string) {
+	i.Provider = provider
+	i.require(integrationStatusFieldProvider)
+}
+
+// SetRequiresReconnection sets the RequiresReconnection field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *IntegrationStatus) SetRequiresReconnection(requiresReconnection *bool) {
+	i.RequiresReconnection = requiresReconnection
+	i.require(integrationStatusFieldRequiresReconnection)
+}
+
 func (i *IntegrationStatus) UnmarshalJSON(data []byte) error {
-	type unmarshaler IntegrationStatus
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed IntegrationStatus
+	var unmarshaler = struct {
+		embed
+		CredentialExpiresAt *internal.Date `json:"credential_expires_at,omitempty"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*i = IntegrationStatus(value)
+	*i = IntegrationStatus(unmarshaler.embed)
+	i.CredentialExpiresAt = unmarshaler.CredentialExpiresAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *i)
 	if err != nil {
 		return err
@@ -765,7 +1869,23 @@ func (i *IntegrationStatus) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+func (i *IntegrationStatus) MarshalJSON() ([]byte, error) {
+	type embed IntegrationStatus
+	var marshaler = struct {
+		embed
+		CredentialExpiresAt *internal.Date `json:"credential_expires_at,omitempty"`
+	}{
+		embed:               embed(*i),
+		CredentialExpiresAt: internal.NewOptionalDate(i.CredentialExpiresAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
 func (i *IntegrationStatus) String() string {
+	if i == nil {
+		return "<nil>"
+	}
 	if len(i.rawJSON) > 0 {
 		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
 			return value
@@ -777,14 +1897,1693 @@ func (i *IntegrationStatus) String() string {
 	return fmt.Sprintf("%#v", i)
 }
 
-// Connection option for one authentication method and scope.
-type ProviderApp struct {
-	AuthMethod AuthMethod       `json:"auth_method" url:"auth_method"`
-	Scope      IntegrationLevel `json:"scope" url:"scope"`
-	AppID      string           `json:"app_id" url:"app_id"`
+var (
+	jiraForgeConnectResponseFieldInstallURL = big.NewInt(1 << 0)
+)
+
+type JiraForgeConnectResponse struct {
+	InstallURL string `json:"install_url" url:"install_url"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (j *JiraForgeConnectResponse) GetInstallURL() string {
+	if j == nil {
+		return ""
+	}
+	return j.InstallURL
+}
+
+func (j *JiraForgeConnectResponse) GetExtraProperties() map[string]interface{} {
+	if j == nil {
+		return nil
+	}
+	return j.extraProperties
+}
+
+func (j *JiraForgeConnectResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if j.explicitFields != nil {
+		next.Set(j.explicitFields)
+	}
+	next.Or(next, field)
+	j.explicitFields = next
+}
+
+// SetInstallURL sets the InstallURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraForgeConnectResponse) SetInstallURL(installURL string) {
+	j.InstallURL = installURL
+	j.require(jiraForgeConnectResponseFieldInstallURL)
+}
+
+func (j *JiraForgeConnectResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler JiraForgeConnectResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*j = JiraForgeConnectResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *j)
+	if err != nil {
+		return err
+	}
+	j.extraProperties = extraProperties
+	j.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (j *JiraForgeConnectResponse) MarshalJSON() ([]byte, error) {
+	type embed JiraForgeConnectResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*j),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, j.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (j *JiraForgeConnectResponse) String() string {
+	if j == nil {
+		return "<nil>"
+	}
+	if len(j.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(j.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(j); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", j)
+}
+
+// State of a paired site; an unpaired, disconnected or uninstalled site has no row.
+type JiraInstallationState string
+
+const (
+	JiraInstallationStateActive      JiraInstallationState = "active"
+	JiraInstallationStateNeedsRepair JiraInstallationState = "needs_repair"
+)
+
+func NewJiraInstallationStateFromString(s string) (JiraInstallationState, error) {
+	switch s {
+	case "active":
+		return JiraInstallationStateActive, nil
+	case "needs_repair":
+		return JiraInstallationStateNeedsRepair, nil
+	}
+	var t JiraInstallationState
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (j JiraInstallationState) Ptr() *JiraInstallationState {
+	return &j
+}
+
+var (
+	jiraPairCodeRequestFieldCode = big.NewInt(1 << 0)
+)
+
+type JiraPairCodeRequest struct {
+	Code string `json:"code" url:"code"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (j *JiraPairCodeRequest) GetCode() string {
+	if j == nil {
+		return ""
+	}
+	return j.Code
+}
+
+func (j *JiraPairCodeRequest) GetExtraProperties() map[string]interface{} {
+	if j == nil {
+		return nil
+	}
+	return j.extraProperties
+}
+
+func (j *JiraPairCodeRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if j.explicitFields != nil {
+		next.Set(j.explicitFields)
+	}
+	next.Or(next, field)
+	j.explicitFields = next
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraPairCodeRequest) SetCode(code string) {
+	j.Code = code
+	j.require(jiraPairCodeRequestFieldCode)
+}
+
+func (j *JiraPairCodeRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler JiraPairCodeRequest
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*j = JiraPairCodeRequest(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *j)
+	if err != nil {
+		return err
+	}
+	j.extraProperties = extraProperties
+	j.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (j *JiraPairCodeRequest) MarshalJSON() ([]byte, error) {
+	type embed JiraPairCodeRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*j),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, j.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (j *JiraPairCodeRequest) String() string {
+	if j == nil {
+		return "<nil>"
+	}
+	if len(j.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(j.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(j); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", j)
+}
+
+// A code that can be previewed is valid; any other code is the one invalid-or-expired error.
+type JiraPairCodeState string
+
+const (
+	JiraPairCodeStateValid JiraPairCodeState = "valid"
+)
+
+func NewJiraPairCodeStateFromString(s string) (JiraPairCodeState, error) {
+	switch s {
+	case "valid":
+		return JiraPairCodeStateValid, nil
+	}
+	var t JiraPairCodeState
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (j JiraPairCodeState) Ptr() *JiraPairCodeState {
+	return &j
+}
+
+var (
+	jiraPairPreviewResponseFieldHostname = big.NewInt(1 << 0)
+	jiraPairPreviewResponseFieldState    = big.NewInt(1 << 1)
+)
+
+type JiraPairPreviewResponse struct {
+	Hostname string            `json:"hostname" url:"hostname"`
+	State    JiraPairCodeState `json:"state" url:"state"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (j *JiraPairPreviewResponse) GetHostname() string {
+	if j == nil {
+		return ""
+	}
+	return j.Hostname
+}
+
+func (j *JiraPairPreviewResponse) GetState() JiraPairCodeState {
+	if j == nil {
+		return ""
+	}
+	return j.State
+}
+
+func (j *JiraPairPreviewResponse) GetExtraProperties() map[string]interface{} {
+	if j == nil {
+		return nil
+	}
+	return j.extraProperties
+}
+
+func (j *JiraPairPreviewResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if j.explicitFields != nil {
+		next.Set(j.explicitFields)
+	}
+	next.Or(next, field)
+	j.explicitFields = next
+}
+
+// SetHostname sets the Hostname field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraPairPreviewResponse) SetHostname(hostname string) {
+	j.Hostname = hostname
+	j.require(jiraPairPreviewResponseFieldHostname)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraPairPreviewResponse) SetState(state JiraPairCodeState) {
+	j.State = state
+	j.require(jiraPairPreviewResponseFieldState)
+}
+
+func (j *JiraPairPreviewResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler JiraPairPreviewResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*j = JiraPairPreviewResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *j)
+	if err != nil {
+		return err
+	}
+	j.extraProperties = extraProperties
+	j.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (j *JiraPairPreviewResponse) MarshalJSON() ([]byte, error) {
+	type embed JiraPairPreviewResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*j),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, j.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (j *JiraPairPreviewResponse) String() string {
+	if j == nil {
+		return "<nil>"
+	}
+	if len(j.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(j.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(j); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", j)
+}
+
+var (
+	jiraSiteDisconnectResponseFieldMessage = big.NewInt(1 << 0)
+)
+
+type JiraSiteDisconnectResponse struct {
+	Message string `json:"message" url:"message"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (j *JiraSiteDisconnectResponse) GetMessage() string {
+	if j == nil {
+		return ""
+	}
+	return j.Message
+}
+
+func (j *JiraSiteDisconnectResponse) GetExtraProperties() map[string]interface{} {
+	if j == nil {
+		return nil
+	}
+	return j.extraProperties
+}
+
+func (j *JiraSiteDisconnectResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if j.explicitFields != nil {
+		next.Set(j.explicitFields)
+	}
+	next.Or(next, field)
+	j.explicitFields = next
+}
+
+// SetMessage sets the Message field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraSiteDisconnectResponse) SetMessage(message string) {
+	j.Message = message
+	j.require(jiraSiteDisconnectResponseFieldMessage)
+}
+
+func (j *JiraSiteDisconnectResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler JiraSiteDisconnectResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*j = JiraSiteDisconnectResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *j)
+	if err != nil {
+		return err
+	}
+	j.extraProperties = extraProperties
+	j.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (j *JiraSiteDisconnectResponse) MarshalJSON() ([]byte, error) {
+	type embed JiraSiteDisconnectResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*j),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, j.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (j *JiraSiteDisconnectResponse) String() string {
+	if j == nil {
+		return "<nil>"
+	}
+	if len(j.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(j.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(j); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", j)
+}
+
+var (
+	jiraSiteResponseFieldCloudID     = big.NewInt(1 << 0)
+	jiraSiteResponseFieldConnectedAt = big.NewInt(1 << 1)
+	jiraSiteResponseFieldHostname    = big.NewInt(1 << 2)
+	jiraSiteResponseFieldPublicID    = big.NewInt(1 << 3)
+	jiraSiteResponseFieldState       = big.NewInt(1 << 4)
+)
+
+type JiraSiteResponse struct {
+	CloudID     string                `json:"cloud_id" url:"cloud_id"`
+	ConnectedAt *time.Time            `json:"connected_at,omitempty" url:"connected_at,omitempty"`
+	Hostname    string                `json:"hostname" url:"hostname"`
+	PublicID    string                `json:"public_id" url:"public_id"`
+	State       JiraInstallationState `json:"state" url:"state"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (j *JiraSiteResponse) GetCloudID() string {
+	if j == nil {
+		return ""
+	}
+	return j.CloudID
+}
+
+func (j *JiraSiteResponse) GetConnectedAt() *time.Time {
+	if j == nil {
+		return nil
+	}
+	return j.ConnectedAt
+}
+
+func (j *JiraSiteResponse) GetHostname() string {
+	if j == nil {
+		return ""
+	}
+	return j.Hostname
+}
+
+func (j *JiraSiteResponse) GetPublicID() string {
+	if j == nil {
+		return ""
+	}
+	return j.PublicID
+}
+
+func (j *JiraSiteResponse) GetState() JiraInstallationState {
+	if j == nil {
+		return ""
+	}
+	return j.State
+}
+
+func (j *JiraSiteResponse) GetExtraProperties() map[string]interface{} {
+	if j == nil {
+		return nil
+	}
+	return j.extraProperties
+}
+
+func (j *JiraSiteResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if j.explicitFields != nil {
+		next.Set(j.explicitFields)
+	}
+	next.Or(next, field)
+	j.explicitFields = next
+}
+
+// SetCloudID sets the CloudID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraSiteResponse) SetCloudID(cloudID string) {
+	j.CloudID = cloudID
+	j.require(jiraSiteResponseFieldCloudID)
+}
+
+// SetConnectedAt sets the ConnectedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraSiteResponse) SetConnectedAt(connectedAt *time.Time) {
+	j.ConnectedAt = connectedAt
+	j.require(jiraSiteResponseFieldConnectedAt)
+}
+
+// SetHostname sets the Hostname field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraSiteResponse) SetHostname(hostname string) {
+	j.Hostname = hostname
+	j.require(jiraSiteResponseFieldHostname)
+}
+
+// SetPublicID sets the PublicID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraSiteResponse) SetPublicID(publicID string) {
+	j.PublicID = publicID
+	j.require(jiraSiteResponseFieldPublicID)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraSiteResponse) SetState(state JiraInstallationState) {
+	j.State = state
+	j.require(jiraSiteResponseFieldState)
+}
+
+func (j *JiraSiteResponse) UnmarshalJSON(data []byte) error {
+	type embed JiraSiteResponse
+	var unmarshaler = struct {
+		embed
+		ConnectedAt *internal.DateTime `json:"connected_at,omitempty"`
+	}{
+		embed: embed(*j),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*j = JiraSiteResponse(unmarshaler.embed)
+	j.ConnectedAt = unmarshaler.ConnectedAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *j)
+	if err != nil {
+		return err
+	}
+	j.extraProperties = extraProperties
+	j.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (j *JiraSiteResponse) MarshalJSON() ([]byte, error) {
+	type embed JiraSiteResponse
+	var marshaler = struct {
+		embed
+		ConnectedAt *internal.DateTime `json:"connected_at,omitempty"`
+	}{
+		embed:       embed(*j),
+		ConnectedAt: internal.NewOptionalDateTime(j.ConnectedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, j.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (j *JiraSiteResponse) String() string {
+	if j == nil {
+		return "<nil>"
+	}
+	if len(j.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(j.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(j); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", j)
+}
+
+var (
+	lineEventDeliveryResultFieldDeduplicated = big.NewInt(1 << 0)
+	lineEventDeliveryResultFieldDeliveryID   = big.NewInt(1 << 1)
+	lineEventDeliveryResultFieldLineRunID    = big.NewInt(1 << 2)
+	lineEventDeliveryResultFieldSkipReason   = big.NewInt(1 << 3)
+	lineEventDeliveryResultFieldStatus       = big.NewInt(1 << 4)
+)
+
+type LineEventDeliveryResult struct {
+	Deduplicated *bool                         `json:"deduplicated,omitempty" url:"deduplicated,omitempty"`
+	DeliveryID   *string                       `json:"delivery_id,omitempty" url:"delivery_id,omitempty"`
+	LineRunID    *string                       `json:"line_run_id,omitempty" url:"line_run_id,omitempty"`
+	SkipReason   *string                       `json:"skip_reason,omitempty" url:"skip_reason,omitempty"`
+	Status       LineEventDeliveryResultStatus `json:"status" url:"status"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *LineEventDeliveryResult) GetDeduplicated() *bool {
+	if l == nil {
+		return nil
+	}
+	return l.Deduplicated
+}
+
+func (l *LineEventDeliveryResult) GetDeliveryID() *string {
+	if l == nil {
+		return nil
+	}
+	return l.DeliveryID
+}
+
+func (l *LineEventDeliveryResult) GetLineRunID() *string {
+	if l == nil {
+		return nil
+	}
+	return l.LineRunID
+}
+
+func (l *LineEventDeliveryResult) GetSkipReason() *string {
+	if l == nil {
+		return nil
+	}
+	return l.SkipReason
+}
+
+func (l *LineEventDeliveryResult) GetStatus() LineEventDeliveryResultStatus {
+	if l == nil {
+		return ""
+	}
+	return l.Status
+}
+
+func (l *LineEventDeliveryResult) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *LineEventDeliveryResult) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetDeduplicated sets the Deduplicated field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineEventDeliveryResult) SetDeduplicated(deduplicated *bool) {
+	l.Deduplicated = deduplicated
+	l.require(lineEventDeliveryResultFieldDeduplicated)
+}
+
+// SetDeliveryID sets the DeliveryID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineEventDeliveryResult) SetDeliveryID(deliveryID *string) {
+	l.DeliveryID = deliveryID
+	l.require(lineEventDeliveryResultFieldDeliveryID)
+}
+
+// SetLineRunID sets the LineRunID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineEventDeliveryResult) SetLineRunID(lineRunID *string) {
+	l.LineRunID = lineRunID
+	l.require(lineEventDeliveryResultFieldLineRunID)
+}
+
+// SetSkipReason sets the SkipReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineEventDeliveryResult) SetSkipReason(skipReason *string) {
+	l.SkipReason = skipReason
+	l.require(lineEventDeliveryResultFieldSkipReason)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineEventDeliveryResult) SetStatus(status LineEventDeliveryResultStatus) {
+	l.Status = status
+	l.require(lineEventDeliveryResultFieldStatus)
+}
+
+func (l *LineEventDeliveryResult) UnmarshalJSON(data []byte) error {
+	type unmarshaler LineEventDeliveryResult
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = LineEventDeliveryResult(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *LineEventDeliveryResult) MarshalJSON() ([]byte, error) {
+	type embed LineEventDeliveryResult
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *LineEventDeliveryResult) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+type LineEventDeliveryResultStatus string
+
+const (
+	LineEventDeliveryResultStatusStarted LineEventDeliveryResultStatus = "started"
+	LineEventDeliveryResultStatusFailed  LineEventDeliveryResultStatus = "failed"
+	LineEventDeliveryResultStatusSkipped LineEventDeliveryResultStatus = "skipped"
+)
+
+func NewLineEventDeliveryResultStatusFromString(s string) (LineEventDeliveryResultStatus, error) {
+	switch s {
+	case "started":
+		return LineEventDeliveryResultStatusStarted, nil
+	case "failed":
+		return LineEventDeliveryResultStatusFailed, nil
+	case "skipped":
+		return LineEventDeliveryResultStatusSkipped, nil
+	}
+	var t LineEventDeliveryResultStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l LineEventDeliveryResultStatus) Ptr() *LineEventDeliveryResultStatus {
+	return &l
+}
+
+var (
+	listPageCustomServiceFieldItems      = big.NewInt(1 << 0)
+	listPageCustomServiceFieldNextCursor = big.NewInt(1 << 1)
+	listPageCustomServiceFieldTotal      = big.NewInt(1 << 2)
+)
+
+// listPageCustomServiceRequiredNullableFields maps the wire names of ListPageCustomService's required, nullable fields to their field bits.
+var listPageCustomServiceRequiredNullableFields = map[string]*big.Int{
+	"next_cursor": listPageCustomServiceFieldNextCursor,
+}
+
+type ListPageCustomService struct {
+	Items      []*CustomService `json:"items" url:"items"`
+	NextCursor *string          `json:"next_cursor,omitempty" url:"next_cursor,omitempty"`
+	Total      *int             `json:"total,omitempty" url:"total,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListPageCustomService) GetItems() []*CustomService {
+	if l == nil {
+		return nil
+	}
+	return l.Items
+}
+
+func (l *ListPageCustomService) GetNextCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.NextCursor
+}
+
+func (l *ListPageCustomService) GetTotal() *int {
+	if l == nil {
+		return nil
+	}
+	return l.Total
+}
+
+func (l *ListPageCustomService) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListPageCustomService) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageCustomService) SetItems(items []*CustomService) {
+	l.Items = items
+	l.require(listPageCustomServiceFieldItems)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageCustomService) SetNextCursor(nextCursor *string) {
+	l.NextCursor = nextCursor
+	l.require(listPageCustomServiceFieldNextCursor)
+}
+
+// SetTotal sets the Total field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageCustomService) SetTotal(total *int) {
+	l.Total = total
+	l.require(listPageCustomServiceFieldTotal)
+}
+
+func (l *ListPageCustomService) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListPageCustomService
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListPageCustomService(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, listPageCustomServiceRequiredNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		l.require(presentFields)
+	}
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListPageCustomService) MarshalJSON() ([]byte, error) {
+	type embed ListPageCustomService
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListPageCustomService) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	listPageGitLabProjectFieldItems      = big.NewInt(1 << 0)
+	listPageGitLabProjectFieldNextCursor = big.NewInt(1 << 1)
+	listPageGitLabProjectFieldTotal      = big.NewInt(1 << 2)
+)
+
+// listPageGitLabProjectRequiredNullableFields maps the wire names of ListPageGitLabProject's required, nullable fields to their field bits.
+var listPageGitLabProjectRequiredNullableFields = map[string]*big.Int{
+	"next_cursor": listPageGitLabProjectFieldNextCursor,
+}
+
+type ListPageGitLabProject struct {
+	Items      []*GitLabProject `json:"items" url:"items"`
+	NextCursor *string          `json:"next_cursor,omitempty" url:"next_cursor,omitempty"`
+	Total      *int             `json:"total,omitempty" url:"total,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListPageGitLabProject) GetItems() []*GitLabProject {
+	if l == nil {
+		return nil
+	}
+	return l.Items
+}
+
+func (l *ListPageGitLabProject) GetNextCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.NextCursor
+}
+
+func (l *ListPageGitLabProject) GetTotal() *int {
+	if l == nil {
+		return nil
+	}
+	return l.Total
+}
+
+func (l *ListPageGitLabProject) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListPageGitLabProject) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageGitLabProject) SetItems(items []*GitLabProject) {
+	l.Items = items
+	l.require(listPageGitLabProjectFieldItems)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageGitLabProject) SetNextCursor(nextCursor *string) {
+	l.NextCursor = nextCursor
+	l.require(listPageGitLabProjectFieldNextCursor)
+}
+
+// SetTotal sets the Total field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageGitLabProject) SetTotal(total *int) {
+	l.Total = total
+	l.require(listPageGitLabProjectFieldTotal)
+}
+
+func (l *ListPageGitLabProject) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListPageGitLabProject
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListPageGitLabProject(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, listPageGitLabProjectRequiredNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		l.require(presentFields)
+	}
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListPageGitLabProject) MarshalJSON() ([]byte, error) {
+	type embed ListPageGitLabProject
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListPageGitLabProject) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	listPageIntegrationProviderFieldItems      = big.NewInt(1 << 0)
+	listPageIntegrationProviderFieldNextCursor = big.NewInt(1 << 1)
+	listPageIntegrationProviderFieldTotal      = big.NewInt(1 << 2)
+)
+
+// listPageIntegrationProviderRequiredNullableFields maps the wire names of ListPageIntegrationProvider's required, nullable fields to their field bits.
+var listPageIntegrationProviderRequiredNullableFields = map[string]*big.Int{
+	"next_cursor": listPageIntegrationProviderFieldNextCursor,
+}
+
+type ListPageIntegrationProvider struct {
+	Items      []*IntegrationProvider `json:"items" url:"items"`
+	NextCursor *string                `json:"next_cursor,omitempty" url:"next_cursor,omitempty"`
+	Total      *int                   `json:"total,omitempty" url:"total,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListPageIntegrationProvider) GetItems() []*IntegrationProvider {
+	if l == nil {
+		return nil
+	}
+	return l.Items
+}
+
+func (l *ListPageIntegrationProvider) GetNextCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.NextCursor
+}
+
+func (l *ListPageIntegrationProvider) GetTotal() *int {
+	if l == nil {
+		return nil
+	}
+	return l.Total
+}
+
+func (l *ListPageIntegrationProvider) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListPageIntegrationProvider) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageIntegrationProvider) SetItems(items []*IntegrationProvider) {
+	l.Items = items
+	l.require(listPageIntegrationProviderFieldItems)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageIntegrationProvider) SetNextCursor(nextCursor *string) {
+	l.NextCursor = nextCursor
+	l.require(listPageIntegrationProviderFieldNextCursor)
+}
+
+// SetTotal sets the Total field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageIntegrationProvider) SetTotal(total *int) {
+	l.Total = total
+	l.require(listPageIntegrationProviderFieldTotal)
+}
+
+func (l *ListPageIntegrationProvider) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListPageIntegrationProvider
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListPageIntegrationProvider(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, listPageIntegrationProviderRequiredNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		l.require(presentFields)
+	}
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListPageIntegrationProvider) MarshalJSON() ([]byte, error) {
+	type embed ListPageIntegrationProvider
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListPageIntegrationProvider) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	listPageIntegrationStatusFieldItems      = big.NewInt(1 << 0)
+	listPageIntegrationStatusFieldNextCursor = big.NewInt(1 << 1)
+	listPageIntegrationStatusFieldTotal      = big.NewInt(1 << 2)
+)
+
+// listPageIntegrationStatusRequiredNullableFields maps the wire names of ListPageIntegrationStatus's required, nullable fields to their field bits.
+var listPageIntegrationStatusRequiredNullableFields = map[string]*big.Int{
+	"next_cursor": listPageIntegrationStatusFieldNextCursor,
+}
+
+type ListPageIntegrationStatus struct {
+	Items      []*IntegrationStatus `json:"items" url:"items"`
+	NextCursor *string              `json:"next_cursor,omitempty" url:"next_cursor,omitempty"`
+	Total      *int                 `json:"total,omitempty" url:"total,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListPageIntegrationStatus) GetItems() []*IntegrationStatus {
+	if l == nil {
+		return nil
+	}
+	return l.Items
+}
+
+func (l *ListPageIntegrationStatus) GetNextCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.NextCursor
+}
+
+func (l *ListPageIntegrationStatus) GetTotal() *int {
+	if l == nil {
+		return nil
+	}
+	return l.Total
+}
+
+func (l *ListPageIntegrationStatus) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListPageIntegrationStatus) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageIntegrationStatus) SetItems(items []*IntegrationStatus) {
+	l.Items = items
+	l.require(listPageIntegrationStatusFieldItems)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageIntegrationStatus) SetNextCursor(nextCursor *string) {
+	l.NextCursor = nextCursor
+	l.require(listPageIntegrationStatusFieldNextCursor)
+}
+
+// SetTotal sets the Total field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageIntegrationStatus) SetTotal(total *int) {
+	l.Total = total
+	l.require(listPageIntegrationStatusFieldTotal)
+}
+
+func (l *ListPageIntegrationStatus) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListPageIntegrationStatus
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListPageIntegrationStatus(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, listPageIntegrationStatusRequiredNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		l.require(presentFields)
+	}
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListPageIntegrationStatus) MarshalJSON() ([]byte, error) {
+	type embed ListPageIntegrationStatus
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListPageIntegrationStatus) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	listPageJiraSiteResponseFieldItems      = big.NewInt(1 << 0)
+	listPageJiraSiteResponseFieldNextCursor = big.NewInt(1 << 1)
+	listPageJiraSiteResponseFieldTotal      = big.NewInt(1 << 2)
+)
+
+// listPageJiraSiteResponseRequiredNullableFields maps the wire names of ListPageJiraSiteResponse's required, nullable fields to their field bits.
+var listPageJiraSiteResponseRequiredNullableFields = map[string]*big.Int{
+	"next_cursor": listPageJiraSiteResponseFieldNextCursor,
+}
+
+type ListPageJiraSiteResponse struct {
+	Items      []*JiraSiteResponse `json:"items" url:"items"`
+	NextCursor *string             `json:"next_cursor,omitempty" url:"next_cursor,omitempty"`
+	Total      *int                `json:"total,omitempty" url:"total,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListPageJiraSiteResponse) GetItems() []*JiraSiteResponse {
+	if l == nil {
+		return nil
+	}
+	return l.Items
+}
+
+func (l *ListPageJiraSiteResponse) GetNextCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.NextCursor
+}
+
+func (l *ListPageJiraSiteResponse) GetTotal() *int {
+	if l == nil {
+		return nil
+	}
+	return l.Total
+}
+
+func (l *ListPageJiraSiteResponse) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListPageJiraSiteResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageJiraSiteResponse) SetItems(items []*JiraSiteResponse) {
+	l.Items = items
+	l.require(listPageJiraSiteResponseFieldItems)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageJiraSiteResponse) SetNextCursor(nextCursor *string) {
+	l.NextCursor = nextCursor
+	l.require(listPageJiraSiteResponseFieldNextCursor)
+}
+
+// SetTotal sets the Total field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageJiraSiteResponse) SetTotal(total *int) {
+	l.Total = total
+	l.require(listPageJiraSiteResponseFieldTotal)
+}
+
+func (l *ListPageJiraSiteResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListPageJiraSiteResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListPageJiraSiteResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, listPageJiraSiteResponseRequiredNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		l.require(presentFields)
+	}
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListPageJiraSiteResponse) MarshalJSON() ([]byte, error) {
+	type embed ListPageJiraSiteResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListPageJiraSiteResponse) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	listPageTriggerCatalogItemFieldItems      = big.NewInt(1 << 0)
+	listPageTriggerCatalogItemFieldNextCursor = big.NewInt(1 << 1)
+	listPageTriggerCatalogItemFieldTotal      = big.NewInt(1 << 2)
+)
+
+// listPageTriggerCatalogItemRequiredNullableFields maps the wire names of ListPageTriggerCatalogItem's required, nullable fields to their field bits.
+var listPageTriggerCatalogItemRequiredNullableFields = map[string]*big.Int{
+	"next_cursor": listPageTriggerCatalogItemFieldNextCursor,
+}
+
+type ListPageTriggerCatalogItem struct {
+	Items      []*TriggerCatalogItem `json:"items" url:"items"`
+	NextCursor *string               `json:"next_cursor,omitempty" url:"next_cursor,omitempty"`
+	Total      *int                  `json:"total,omitempty" url:"total,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *ListPageTriggerCatalogItem) GetItems() []*TriggerCatalogItem {
+	if l == nil {
+		return nil
+	}
+	return l.Items
+}
+
+func (l *ListPageTriggerCatalogItem) GetNextCursor() *string {
+	if l == nil {
+		return nil
+	}
+	return l.NextCursor
+}
+
+func (l *ListPageTriggerCatalogItem) GetTotal() *int {
+	if l == nil {
+		return nil
+	}
+	return l.Total
+}
+
+func (l *ListPageTriggerCatalogItem) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *ListPageTriggerCatalogItem) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageTriggerCatalogItem) SetItems(items []*TriggerCatalogItem) {
+	l.Items = items
+	l.require(listPageTriggerCatalogItemFieldItems)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageTriggerCatalogItem) SetNextCursor(nextCursor *string) {
+	l.NextCursor = nextCursor
+	l.require(listPageTriggerCatalogItemFieldNextCursor)
+}
+
+// SetTotal sets the Total field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListPageTriggerCatalogItem) SetTotal(total *int) {
+	l.Total = total
+	l.require(listPageTriggerCatalogItemFieldTotal)
+}
+
+func (l *ListPageTriggerCatalogItem) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListPageTriggerCatalogItem
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = ListPageTriggerCatalogItem(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, listPageTriggerCatalogItemRequiredNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		l.require(presentFields)
+	}
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *ListPageTriggerCatalogItem) MarshalJSON() ([]byte, error) {
+	type embed ListPageTriggerCatalogItem
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *ListPageTriggerCatalogItem) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	managerFactoryTargetFieldDisplayName    = big.NewInt(1 << 0)
+	managerFactoryTargetFieldFactoryID      = big.NewInt(1 << 1)
+	managerFactoryTargetFieldInstallationID = big.NewInt(1 << 2)
+	managerFactoryTargetFieldProvider       = big.NewInt(1 << 3)
+)
+
+// managerFactoryTargetRequiredNullableFields maps the wire names of ManagerFactoryTarget's required, nullable fields to their field bits.
+var managerFactoryTargetRequiredNullableFields = map[string]*big.Int{
+	"display_name": managerFactoryTargetFieldDisplayName,
+	"factory_id":   managerFactoryTargetFieldFactoryID,
+}
+
+type ManagerFactoryTarget struct {
+	DisplayName    *string `json:"display_name,omitempty" url:"display_name,omitempty"`
+	FactoryID      *string `json:"factory_id,omitempty" url:"factory_id,omitempty"`
+	InstallationID string  `json:"installation_id" url:"installation_id"`
+	Provider       string  `json:"provider" url:"provider"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (m *ManagerFactoryTarget) GetDisplayName() *string {
+	if m == nil {
+		return nil
+	}
+	return m.DisplayName
+}
+
+func (m *ManagerFactoryTarget) GetFactoryID() *string {
+	if m == nil {
+		return nil
+	}
+	return m.FactoryID
+}
+
+func (m *ManagerFactoryTarget) GetInstallationID() string {
+	if m == nil {
+		return ""
+	}
+	return m.InstallationID
+}
+
+func (m *ManagerFactoryTarget) GetProvider() string {
+	if m == nil {
+		return ""
+	}
+	return m.Provider
+}
+
+func (m *ManagerFactoryTarget) GetExtraProperties() map[string]interface{} {
+	if m == nil {
+		return nil
+	}
+	return m.extraProperties
+}
+
+func (m *ManagerFactoryTarget) require(field *big.Int) {
+	next := new(big.Int)
+	if m.explicitFields != nil {
+		next.Set(m.explicitFields)
+	}
+	next.Or(next, field)
+	m.explicitFields = next
+}
+
+// SetDisplayName sets the DisplayName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *ManagerFactoryTarget) SetDisplayName(displayName *string) {
+	m.DisplayName = displayName
+	m.require(managerFactoryTargetFieldDisplayName)
+}
+
+// SetFactoryID sets the FactoryID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *ManagerFactoryTarget) SetFactoryID(factoryID *string) {
+	m.FactoryID = factoryID
+	m.require(managerFactoryTargetFieldFactoryID)
+}
+
+// SetInstallationID sets the InstallationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *ManagerFactoryTarget) SetInstallationID(installationID string) {
+	m.InstallationID = installationID
+	m.require(managerFactoryTargetFieldInstallationID)
+}
+
+// SetProvider sets the Provider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (m *ManagerFactoryTarget) SetProvider(provider string) {
+	m.Provider = provider
+	m.require(managerFactoryTargetFieldProvider)
+}
+
+func (m *ManagerFactoryTarget) UnmarshalJSON(data []byte) error {
+	type unmarshaler ManagerFactoryTarget
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*m = ManagerFactoryTarget(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *m)
+	if err != nil {
+		return err
+	}
+	m.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, managerFactoryTargetRequiredNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		m.require(presentFields)
+	}
+	m.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (m *ManagerFactoryTarget) MarshalJSON() ([]byte, error) {
+	type embed ManagerFactoryTarget
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*m),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, m.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (m *ManagerFactoryTarget) String() string {
+	if m == nil {
+		return "<nil>"
+	}
+	if len(m.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(m.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(m); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", m)
+}
+
+// Connection option for one authentication method and scope.
+var (
+	providerAppFieldAppID      = big.NewInt(1 << 0)
+	providerAppFieldAuthMethod = big.NewInt(1 << 1)
+	providerAppFieldScope      = big.NewInt(1 << 2)
+)
+
+type ProviderApp struct {
+	AppID      string           `json:"app_id" url:"app_id"`
+	AuthMethod AuthMethod       `json:"auth_method" url:"auth_method"`
+	Scope      IntegrationLevel `json:"scope" url:"scope"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *ProviderApp) GetAppID() string {
+	if p == nil {
+		return ""
+	}
+	return p.AppID
 }
 
 func (p *ProviderApp) GetAuthMethod() AuthMethod {
@@ -801,15 +3600,41 @@ func (p *ProviderApp) GetScope() IntegrationLevel {
 	return p.Scope
 }
 
-func (p *ProviderApp) GetAppID() string {
+func (p *ProviderApp) GetExtraProperties() map[string]interface{} {
 	if p == nil {
-		return ""
+		return nil
 	}
-	return p.AppID
+	return p.extraProperties
 }
 
-func (p *ProviderApp) GetExtraProperties() map[string]interface{} {
-	return p.extraProperties
+func (p *ProviderApp) require(field *big.Int) {
+	next := new(big.Int)
+	if p.explicitFields != nil {
+		next.Set(p.explicitFields)
+	}
+	next.Or(next, field)
+	p.explicitFields = next
+}
+
+// SetAppID sets the AppID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderApp) SetAppID(appID string) {
+	p.AppID = appID
+	p.require(providerAppFieldAppID)
+}
+
+// SetAuthMethod sets the AuthMethod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderApp) SetAuthMethod(authMethod AuthMethod) {
+	p.AuthMethod = authMethod
+	p.require(providerAppFieldAuthMethod)
+}
+
+// SetScope sets the Scope field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderApp) SetScope(scope IntegrationLevel) {
+	p.Scope = scope
+	p.require(providerAppFieldScope)
 }
 
 func (p *ProviderApp) UnmarshalJSON(data []byte) error {
@@ -828,7 +3653,21 @@ func (p *ProviderApp) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+func (p *ProviderApp) MarshalJSON() ([]byte, error) {
+	type embed ProviderApp
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
 func (p *ProviderApp) String() string {
+	if p == nil {
+		return "<nil>"
+	}
 	if len(p.rawJSON) > 0 {
 		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
 			return value
@@ -840,83 +3679,36 @@ func (p *ProviderApp) String() string {
 	return fmt.Sprintf("%#v", p)
 }
 
+var (
+	triggerCatalogItemFieldConnected         = big.NewInt(1 << 0)
+	triggerCatalogItemFieldDescription       = big.NewInt(1 << 1)
+	triggerCatalogItemFieldDocsURL           = big.NewInt(1 << 2)
+	triggerCatalogItemFieldFilterOperators   = big.NewInt(1 << 3)
+	triggerCatalogItemFieldKind              = big.NewInt(1 << 4)
+	triggerCatalogItemFieldName              = big.NewInt(1 << 5)
+	triggerCatalogItemFieldProvider          = big.NewInt(1 << 6)
+	triggerCatalogItemFieldRawPayloadExample = big.NewInt(1 << 7)
+	triggerCatalogItemFieldSelectorSchema    = big.NewInt(1 << 8)
+	triggerCatalogItemFieldTitle             = big.NewInt(1 << 9)
+)
+
 type TriggerCatalogItem struct {
-	Provider          string                 `json:"provider" url:"provider"`
-	Name              string                 `json:"name" url:"name"`
-	Kind              string                 `json:"kind" url:"kind"`
-	Title             string                 `json:"title" url:"title"`
-	Description       string                 `json:"description" url:"description"`
-	SelectorSchema    map[string]interface{} `json:"selector_schema" url:"selector_schema"`
-	FilterOperators   []string               `json:"filter_operators" url:"filter_operators"`
-	RawPayloadExample map[string]interface{} `json:"raw_payload_example" url:"raw_payload_example"`
-	DocsURL           *string                `json:"docs_url,omitempty" url:"docs_url,omitempty"`
-	Connected         *bool                  `json:"connected,omitempty" url:"connected,omitempty"`
+	Connected         *bool          `json:"connected,omitempty" url:"connected,omitempty"`
+	Description       string         `json:"description" url:"description"`
+	DocsURL           *string        `json:"docs_url,omitempty" url:"docs_url,omitempty"`
+	FilterOperators   []string       `json:"filter_operators" url:"filter_operators"`
+	Kind              string         `json:"kind" url:"kind"`
+	Name              string         `json:"name" url:"name"`
+	Provider          string         `json:"provider" url:"provider"`
+	RawPayloadExample map[string]any `json:"raw_payload_example" url:"raw_payload_example"`
+	SelectorSchema    map[string]any `json:"selector_schema" url:"selector_schema"`
+	Title             string         `json:"title" url:"title"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
-}
-
-func (t *TriggerCatalogItem) GetProvider() string {
-	if t == nil {
-		return ""
-	}
-	return t.Provider
-}
-
-func (t *TriggerCatalogItem) GetName() string {
-	if t == nil {
-		return ""
-	}
-	return t.Name
-}
-
-func (t *TriggerCatalogItem) GetKind() string {
-	if t == nil {
-		return ""
-	}
-	return t.Kind
-}
-
-func (t *TriggerCatalogItem) GetTitle() string {
-	if t == nil {
-		return ""
-	}
-	return t.Title
-}
-
-func (t *TriggerCatalogItem) GetDescription() string {
-	if t == nil {
-		return ""
-	}
-	return t.Description
-}
-
-func (t *TriggerCatalogItem) GetSelectorSchema() map[string]interface{} {
-	if t == nil {
-		return nil
-	}
-	return t.SelectorSchema
-}
-
-func (t *TriggerCatalogItem) GetFilterOperators() []string {
-	if t == nil {
-		return nil
-	}
-	return t.FilterOperators
-}
-
-func (t *TriggerCatalogItem) GetRawPayloadExample() map[string]interface{} {
-	if t == nil {
-		return nil
-	}
-	return t.RawPayloadExample
-}
-
-func (t *TriggerCatalogItem) GetDocsURL() *string {
-	if t == nil {
-		return nil
-	}
-	return t.DocsURL
 }
 
 func (t *TriggerCatalogItem) GetConnected() *bool {
@@ -926,8 +3718,153 @@ func (t *TriggerCatalogItem) GetConnected() *bool {
 	return t.Connected
 }
 
+func (t *TriggerCatalogItem) GetDescription() string {
+	if t == nil {
+		return ""
+	}
+	return t.Description
+}
+
+func (t *TriggerCatalogItem) GetDocsURL() *string {
+	if t == nil {
+		return nil
+	}
+	return t.DocsURL
+}
+
+func (t *TriggerCatalogItem) GetFilterOperators() []string {
+	if t == nil {
+		return nil
+	}
+	return t.FilterOperators
+}
+
+func (t *TriggerCatalogItem) GetKind() string {
+	if t == nil {
+		return ""
+	}
+	return t.Kind
+}
+
+func (t *TriggerCatalogItem) GetName() string {
+	if t == nil {
+		return ""
+	}
+	return t.Name
+}
+
+func (t *TriggerCatalogItem) GetProvider() string {
+	if t == nil {
+		return ""
+	}
+	return t.Provider
+}
+
+func (t *TriggerCatalogItem) GetRawPayloadExample() map[string]any {
+	if t == nil {
+		return nil
+	}
+	return t.RawPayloadExample
+}
+
+func (t *TriggerCatalogItem) GetSelectorSchema() map[string]any {
+	if t == nil {
+		return nil
+	}
+	return t.SelectorSchema
+}
+
+func (t *TriggerCatalogItem) GetTitle() string {
+	if t == nil {
+		return ""
+	}
+	return t.Title
+}
+
 func (t *TriggerCatalogItem) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
 	return t.extraProperties
+}
+
+func (t *TriggerCatalogItem) require(field *big.Int) {
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
+	}
+	next.Or(next, field)
+	t.explicitFields = next
+}
+
+// SetConnected sets the Connected field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerCatalogItem) SetConnected(connected *bool) {
+	t.Connected = connected
+	t.require(triggerCatalogItemFieldConnected)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerCatalogItem) SetDescription(description string) {
+	t.Description = description
+	t.require(triggerCatalogItemFieldDescription)
+}
+
+// SetDocsURL sets the DocsURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerCatalogItem) SetDocsURL(docsURL *string) {
+	t.DocsURL = docsURL
+	t.require(triggerCatalogItemFieldDocsURL)
+}
+
+// SetFilterOperators sets the FilterOperators field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerCatalogItem) SetFilterOperators(filterOperators []string) {
+	t.FilterOperators = filterOperators
+	t.require(triggerCatalogItemFieldFilterOperators)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerCatalogItem) SetKind(kind string) {
+	t.Kind = kind
+	t.require(triggerCatalogItemFieldKind)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerCatalogItem) SetName(name string) {
+	t.Name = name
+	t.require(triggerCatalogItemFieldName)
+}
+
+// SetProvider sets the Provider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerCatalogItem) SetProvider(provider string) {
+	t.Provider = provider
+	t.require(triggerCatalogItemFieldProvider)
+}
+
+// SetRawPayloadExample sets the RawPayloadExample field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerCatalogItem) SetRawPayloadExample(rawPayloadExample map[string]any) {
+	t.RawPayloadExample = rawPayloadExample
+	t.require(triggerCatalogItemFieldRawPayloadExample)
+}
+
+// SetSelectorSchema sets the SelectorSchema field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerCatalogItem) SetSelectorSchema(selectorSchema map[string]any) {
+	t.SelectorSchema = selectorSchema
+	t.require(triggerCatalogItemFieldSelectorSchema)
+}
+
+// SetTitle sets the Title field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerCatalogItem) SetTitle(title string) {
+	t.Title = title
+	t.require(triggerCatalogItemFieldTitle)
 }
 
 func (t *TriggerCatalogItem) UnmarshalJSON(data []byte) error {
@@ -946,7 +3883,21 @@ func (t *TriggerCatalogItem) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+func (t *TriggerCatalogItem) MarshalJSON() ([]byte, error) {
+	type embed TriggerCatalogItem
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*t),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
 func (t *TriggerCatalogItem) String() string {
+	if t == nil {
+		return "<nil>"
+	}
 	if len(t.rawJSON) > 0 {
 		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
 			return value
@@ -958,31 +3909,337 @@ func (t *TriggerCatalogItem) String() string {
 	return fmt.Sprintf("%#v", t)
 }
 
-type TriggerCatalogListResponse struct {
-	Triggers []*TriggerCatalogItem `json:"triggers" url:"triggers"`
+var (
+	triggerEventDetailFieldComplete             = big.NewInt(1 << 0)
+	triggerEventDetailFieldDeliveryResults      = big.NewInt(1 << 1)
+	triggerEventDetailFieldEffectCount          = big.NewInt(1 << 2)
+	triggerEventDetailFieldEffects              = big.NewInt(1 << 3)
+	triggerEventDetailFieldEventName            = big.NewInt(1 << 4)
+	triggerEventDetailFieldFailureCode          = big.NewInt(1 << 5)
+	triggerEventDetailFieldFailureSummary       = big.NewInt(1 << 6)
+	triggerEventDetailFieldID                   = big.NewInt(1 << 7)
+	triggerEventDetailFieldInvocationStatus     = big.NewInt(1 << 8)
+	triggerEventDetailFieldOldestAvailableAt    = big.NewInt(1 << 9)
+	triggerEventDetailFieldOutcome              = big.NewInt(1 << 10)
+	triggerEventDetailFieldPayload              = big.NewInt(1 << 11)
+	triggerEventDetailFieldPayloadRedactedBytes = big.NewInt(1 << 12)
+	triggerEventDetailFieldPayloadTruncated     = big.NewInt(1 << 13)
+	triggerEventDetailFieldProvider             = big.NewInt(1 << 14)
+	triggerEventDetailFieldProviderDeliveryID   = big.NewInt(1 << 15)
+	triggerEventDetailFieldReceivedAt           = big.NewInt(1 << 16)
+	triggerEventDetailFieldSkipReason           = big.NewInt(1 << 17)
+)
+
+type TriggerEventDetail struct {
+	Complete             bool                                `json:"complete" url:"complete"`
+	DeliveryResults      map[string]*LineEventDeliveryResult `json:"delivery_results,omitempty" url:"delivery_results,omitempty"`
+	EffectCount          int                                 `json:"effect_count" url:"effect_count"`
+	Effects              []*TriggerEventEffect               `json:"effects" url:"effects"`
+	EventName            string                              `json:"event_name" url:"event_name"`
+	FailureCode          *string                             `json:"failure_code,omitempty" url:"failure_code,omitempty"`
+	FailureSummary       *string                             `json:"failure_summary,omitempty" url:"failure_summary,omitempty"`
+	ID                   string                              `json:"id" url:"id"`
+	InvocationStatus     string                              `json:"invocation_status" url:"invocation_status"`
+	OldestAvailableAt    *time.Time                          `json:"oldest_available_at,omitempty" url:"oldest_available_at,omitempty"`
+	Outcome              string                              `json:"outcome" url:"outcome"`
+	Payload              any                                 `json:"payload" url:"payload"`
+	PayloadRedactedBytes int                                 `json:"payload_redacted_bytes" url:"payload_redacted_bytes"`
+	PayloadTruncated     bool                                `json:"payload_truncated" url:"payload_truncated"`
+	Provider             string                              `json:"provider" url:"provider"`
+	ProviderDeliveryID   string                              `json:"provider_delivery_id" url:"provider_delivery_id"`
+	ReceivedAt           time.Time                           `json:"received_at" url:"received_at"`
+	SkipReason           *string                             `json:"skip_reason,omitempty" url:"skip_reason,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
 }
 
-func (t *TriggerCatalogListResponse) GetTriggers() []*TriggerCatalogItem {
+func (t *TriggerEventDetail) GetComplete() bool {
+	if t == nil {
+		return false
+	}
+	return t.Complete
+}
+
+func (t *TriggerEventDetail) GetDeliveryResults() map[string]*LineEventDeliveryResult {
 	if t == nil {
 		return nil
 	}
-	return t.Triggers
+	return t.DeliveryResults
 }
 
-func (t *TriggerCatalogListResponse) GetExtraProperties() map[string]interface{} {
+func (t *TriggerEventDetail) GetEffectCount() int {
+	if t == nil {
+		return 0
+	}
+	return t.EffectCount
+}
+
+func (t *TriggerEventDetail) GetEffects() []*TriggerEventEffect {
+	if t == nil {
+		return nil
+	}
+	return t.Effects
+}
+
+func (t *TriggerEventDetail) GetEventName() string {
+	if t == nil {
+		return ""
+	}
+	return t.EventName
+}
+
+func (t *TriggerEventDetail) GetFailureCode() *string {
+	if t == nil {
+		return nil
+	}
+	return t.FailureCode
+}
+
+func (t *TriggerEventDetail) GetFailureSummary() *string {
+	if t == nil {
+		return nil
+	}
+	return t.FailureSummary
+}
+
+func (t *TriggerEventDetail) GetID() string {
+	if t == nil {
+		return ""
+	}
+	return t.ID
+}
+
+func (t *TriggerEventDetail) GetInvocationStatus() string {
+	if t == nil {
+		return ""
+	}
+	return t.InvocationStatus
+}
+
+func (t *TriggerEventDetail) GetOldestAvailableAt() *time.Time {
+	if t == nil {
+		return nil
+	}
+	return t.OldestAvailableAt
+}
+
+func (t *TriggerEventDetail) GetOutcome() string {
+	if t == nil {
+		return ""
+	}
+	return t.Outcome
+}
+
+func (t *TriggerEventDetail) GetPayload() any {
+	if t == nil {
+		return nil
+	}
+	return t.Payload
+}
+
+func (t *TriggerEventDetail) GetPayloadRedactedBytes() int {
+	if t == nil {
+		return 0
+	}
+	return t.PayloadRedactedBytes
+}
+
+func (t *TriggerEventDetail) GetPayloadTruncated() bool {
+	if t == nil {
+		return false
+	}
+	return t.PayloadTruncated
+}
+
+func (t *TriggerEventDetail) GetProvider() string {
+	if t == nil {
+		return ""
+	}
+	return t.Provider
+}
+
+func (t *TriggerEventDetail) GetProviderDeliveryID() string {
+	if t == nil {
+		return ""
+	}
+	return t.ProviderDeliveryID
+}
+
+func (t *TriggerEventDetail) GetReceivedAt() time.Time {
+	if t == nil {
+		return time.Time{}
+	}
+	return t.ReceivedAt
+}
+
+func (t *TriggerEventDetail) GetSkipReason() *string {
+	if t == nil {
+		return nil
+	}
+	return t.SkipReason
+}
+
+func (t *TriggerEventDetail) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
 	return t.extraProperties
 }
 
-func (t *TriggerCatalogListResponse) UnmarshalJSON(data []byte) error {
-	type unmarshaler TriggerCatalogListResponse
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+func (t *TriggerEventDetail) require(field *big.Int) {
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
+	}
+	next.Or(next, field)
+	t.explicitFields = next
+}
+
+// SetComplete sets the Complete field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetComplete(complete bool) {
+	t.Complete = complete
+	t.require(triggerEventDetailFieldComplete)
+}
+
+// SetDeliveryResults sets the DeliveryResults field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetDeliveryResults(deliveryResults map[string]*LineEventDeliveryResult) {
+	t.DeliveryResults = deliveryResults
+	t.require(triggerEventDetailFieldDeliveryResults)
+}
+
+// SetEffectCount sets the EffectCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetEffectCount(effectCount int) {
+	t.EffectCount = effectCount
+	t.require(triggerEventDetailFieldEffectCount)
+}
+
+// SetEffects sets the Effects field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetEffects(effects []*TriggerEventEffect) {
+	t.Effects = effects
+	t.require(triggerEventDetailFieldEffects)
+}
+
+// SetEventName sets the EventName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetEventName(eventName string) {
+	t.EventName = eventName
+	t.require(triggerEventDetailFieldEventName)
+}
+
+// SetFailureCode sets the FailureCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetFailureCode(failureCode *string) {
+	t.FailureCode = failureCode
+	t.require(triggerEventDetailFieldFailureCode)
+}
+
+// SetFailureSummary sets the FailureSummary field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetFailureSummary(failureSummary *string) {
+	t.FailureSummary = failureSummary
+	t.require(triggerEventDetailFieldFailureSummary)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetID(id string) {
+	t.ID = id
+	t.require(triggerEventDetailFieldID)
+}
+
+// SetInvocationStatus sets the InvocationStatus field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetInvocationStatus(invocationStatus string) {
+	t.InvocationStatus = invocationStatus
+	t.require(triggerEventDetailFieldInvocationStatus)
+}
+
+// SetOldestAvailableAt sets the OldestAvailableAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetOldestAvailableAt(oldestAvailableAt *time.Time) {
+	t.OldestAvailableAt = oldestAvailableAt
+	t.require(triggerEventDetailFieldOldestAvailableAt)
+}
+
+// SetOutcome sets the Outcome field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetOutcome(outcome string) {
+	t.Outcome = outcome
+	t.require(triggerEventDetailFieldOutcome)
+}
+
+// SetPayload sets the Payload field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetPayload(payload any) {
+	t.Payload = payload
+	t.require(triggerEventDetailFieldPayload)
+}
+
+// SetPayloadRedactedBytes sets the PayloadRedactedBytes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetPayloadRedactedBytes(payloadRedactedBytes int) {
+	t.PayloadRedactedBytes = payloadRedactedBytes
+	t.require(triggerEventDetailFieldPayloadRedactedBytes)
+}
+
+// SetPayloadTruncated sets the PayloadTruncated field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetPayloadTruncated(payloadTruncated bool) {
+	t.PayloadTruncated = payloadTruncated
+	t.require(triggerEventDetailFieldPayloadTruncated)
+}
+
+// SetProvider sets the Provider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetProvider(provider string) {
+	t.Provider = provider
+	t.require(triggerEventDetailFieldProvider)
+}
+
+// SetProviderDeliveryID sets the ProviderDeliveryID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetProviderDeliveryID(providerDeliveryID string) {
+	t.ProviderDeliveryID = providerDeliveryID
+	t.require(triggerEventDetailFieldProviderDeliveryID)
+}
+
+// SetReceivedAt sets the ReceivedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetReceivedAt(receivedAt time.Time) {
+	t.ReceivedAt = receivedAt
+	t.require(triggerEventDetailFieldReceivedAt)
+}
+
+// SetSkipReason sets the SkipReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventDetail) SetSkipReason(skipReason *string) {
+	t.SkipReason = skipReason
+	t.require(triggerEventDetailFieldSkipReason)
+}
+
+func (t *TriggerEventDetail) UnmarshalJSON(data []byte) error {
+	type embed TriggerEventDetail
+	var unmarshaler = struct {
+		embed
+		OldestAvailableAt *internal.DateTime `json:"oldest_available_at,omitempty"`
+		ReceivedAt        *internal.DateTime `json:"received_at"`
+	}{
+		embed: embed(*t),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*t = TriggerCatalogListResponse(value)
+	*t = TriggerEventDetail(unmarshaler.embed)
+	t.OldestAvailableAt = unmarshaler.OldestAvailableAt.TimePtr()
+	t.ReceivedAt = unmarshaler.ReceivedAt.Time()
 	extraProperties, err := internal.ExtractExtraProperties(data, *t)
 	if err != nil {
 		return err
@@ -992,7 +4249,25 @@ func (t *TriggerCatalogListResponse) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (t *TriggerCatalogListResponse) String() string {
+func (t *TriggerEventDetail) MarshalJSON() ([]byte, error) {
+	type embed TriggerEventDetail
+	var marshaler = struct {
+		embed
+		OldestAvailableAt *internal.DateTime `json:"oldest_available_at,omitempty"`
+		ReceivedAt        *internal.DateTime `json:"received_at"`
+	}{
+		embed:             embed(*t),
+		OldestAvailableAt: internal.NewOptionalDateTime(t.OldestAvailableAt),
+		ReceivedAt:        internal.NewDateTime(t.ReceivedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *TriggerEventDetail) String() string {
+	if t == nil {
+		return "<nil>"
+	}
 	if len(t.rawJSON) > 0 {
 		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
 			return value
@@ -1002,4 +4277,745 @@ func (t *TriggerCatalogListResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", t)
+}
+
+var (
+	triggerEventEffectFieldDeliveryID     = big.NewInt(1 << 0)
+	triggerEventEffectFieldFactory        = big.NewInt(1 << 1)
+	triggerEventEffectFieldFactoryID      = big.NewInt(1 << 2)
+	triggerEventEffectFieldFailureCode    = big.NewInt(1 << 3)
+	triggerEventEffectFieldFailureSummary = big.NewInt(1 << 4)
+	triggerEventEffectFieldKind           = big.NewInt(1 << 5)
+	triggerEventEffectFieldLine           = big.NewInt(1 << 6)
+	triggerEventEffectFieldLineID         = big.NewInt(1 << 7)
+	triggerEventEffectFieldLineRunID      = big.NewInt(1 << 8)
+	triggerEventEffectFieldLineVersion    = big.NewInt(1 << 9)
+	triggerEventEffectFieldLineVersionID  = big.NewInt(1 << 10)
+	triggerEventEffectFieldStartedAt      = big.NewInt(1 << 11)
+	triggerEventEffectFieldStatus         = big.NewInt(1 << 12)
+	triggerEventEffectFieldWorkflowID     = big.NewInt(1 << 13)
+)
+
+type TriggerEventEffect struct {
+	DeliveryID     *string                `json:"delivery_id,omitempty" url:"delivery_id,omitempty"`
+	Factory        *string                `json:"factory,omitempty" url:"factory,omitempty"`
+	FactoryID      *string                `json:"factory_id,omitempty" url:"factory_id,omitempty"`
+	FailureCode    *string                `json:"failure_code,omitempty" url:"failure_code,omitempty"`
+	FailureSummary *string                `json:"failure_summary,omitempty" url:"failure_summary,omitempty"`
+	Kind           TriggerEventEffectKind `json:"kind" url:"kind"`
+	Line           *string                `json:"line,omitempty" url:"line,omitempty"`
+	LineID         *string                `json:"line_id,omitempty" url:"line_id,omitempty"`
+	LineRunID      *string                `json:"line_run_id,omitempty" url:"line_run_id,omitempty"`
+	LineVersion    *int                   `json:"line_version,omitempty" url:"line_version,omitempty"`
+	LineVersionID  *string                `json:"line_version_id,omitempty" url:"line_version_id,omitempty"`
+	StartedAt      *time.Time             `json:"started_at,omitempty" url:"started_at,omitempty"`
+	Status         string                 `json:"status" url:"status"`
+	WorkflowID     *string                `json:"workflow_id,omitempty" url:"workflow_id,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *TriggerEventEffect) GetDeliveryID() *string {
+	if t == nil {
+		return nil
+	}
+	return t.DeliveryID
+}
+
+func (t *TriggerEventEffect) GetFactory() *string {
+	if t == nil {
+		return nil
+	}
+	return t.Factory
+}
+
+func (t *TriggerEventEffect) GetFactoryID() *string {
+	if t == nil {
+		return nil
+	}
+	return t.FactoryID
+}
+
+func (t *TriggerEventEffect) GetFailureCode() *string {
+	if t == nil {
+		return nil
+	}
+	return t.FailureCode
+}
+
+func (t *TriggerEventEffect) GetFailureSummary() *string {
+	if t == nil {
+		return nil
+	}
+	return t.FailureSummary
+}
+
+func (t *TriggerEventEffect) GetKind() TriggerEventEffectKind {
+	if t == nil {
+		return ""
+	}
+	return t.Kind
+}
+
+func (t *TriggerEventEffect) GetLine() *string {
+	if t == nil {
+		return nil
+	}
+	return t.Line
+}
+
+func (t *TriggerEventEffect) GetLineID() *string {
+	if t == nil {
+		return nil
+	}
+	return t.LineID
+}
+
+func (t *TriggerEventEffect) GetLineRunID() *string {
+	if t == nil {
+		return nil
+	}
+	return t.LineRunID
+}
+
+func (t *TriggerEventEffect) GetLineVersion() *int {
+	if t == nil {
+		return nil
+	}
+	return t.LineVersion
+}
+
+func (t *TriggerEventEffect) GetLineVersionID() *string {
+	if t == nil {
+		return nil
+	}
+	return t.LineVersionID
+}
+
+func (t *TriggerEventEffect) GetStartedAt() *time.Time {
+	if t == nil {
+		return nil
+	}
+	return t.StartedAt
+}
+
+func (t *TriggerEventEffect) GetStatus() string {
+	if t == nil {
+		return ""
+	}
+	return t.Status
+}
+
+func (t *TriggerEventEffect) GetWorkflowID() *string {
+	if t == nil {
+		return nil
+	}
+	return t.WorkflowID
+}
+
+func (t *TriggerEventEffect) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *TriggerEventEffect) require(field *big.Int) {
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
+	}
+	next.Or(next, field)
+	t.explicitFields = next
+}
+
+// SetDeliveryID sets the DeliveryID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetDeliveryID(deliveryID *string) {
+	t.DeliveryID = deliveryID
+	t.require(triggerEventEffectFieldDeliveryID)
+}
+
+// SetFactory sets the Factory field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetFactory(factory *string) {
+	t.Factory = factory
+	t.require(triggerEventEffectFieldFactory)
+}
+
+// SetFactoryID sets the FactoryID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetFactoryID(factoryID *string) {
+	t.FactoryID = factoryID
+	t.require(triggerEventEffectFieldFactoryID)
+}
+
+// SetFailureCode sets the FailureCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetFailureCode(failureCode *string) {
+	t.FailureCode = failureCode
+	t.require(triggerEventEffectFieldFailureCode)
+}
+
+// SetFailureSummary sets the FailureSummary field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetFailureSummary(failureSummary *string) {
+	t.FailureSummary = failureSummary
+	t.require(triggerEventEffectFieldFailureSummary)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetKind(kind TriggerEventEffectKind) {
+	t.Kind = kind
+	t.require(triggerEventEffectFieldKind)
+}
+
+// SetLine sets the Line field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetLine(line *string) {
+	t.Line = line
+	t.require(triggerEventEffectFieldLine)
+}
+
+// SetLineID sets the LineID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetLineID(lineID *string) {
+	t.LineID = lineID
+	t.require(triggerEventEffectFieldLineID)
+}
+
+// SetLineRunID sets the LineRunID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetLineRunID(lineRunID *string) {
+	t.LineRunID = lineRunID
+	t.require(triggerEventEffectFieldLineRunID)
+}
+
+// SetLineVersion sets the LineVersion field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetLineVersion(lineVersion *int) {
+	t.LineVersion = lineVersion
+	t.require(triggerEventEffectFieldLineVersion)
+}
+
+// SetLineVersionID sets the LineVersionID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetLineVersionID(lineVersionID *string) {
+	t.LineVersionID = lineVersionID
+	t.require(triggerEventEffectFieldLineVersionID)
+}
+
+// SetStartedAt sets the StartedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetStartedAt(startedAt *time.Time) {
+	t.StartedAt = startedAt
+	t.require(triggerEventEffectFieldStartedAt)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetStatus(status string) {
+	t.Status = status
+	t.require(triggerEventEffectFieldStatus)
+}
+
+// SetWorkflowID sets the WorkflowID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventEffect) SetWorkflowID(workflowID *string) {
+	t.WorkflowID = workflowID
+	t.require(triggerEventEffectFieldWorkflowID)
+}
+
+func (t *TriggerEventEffect) UnmarshalJSON(data []byte) error {
+	type embed TriggerEventEffect
+	var unmarshaler = struct {
+		embed
+		StartedAt *internal.DateTime `json:"started_at,omitempty"`
+	}{
+		embed: embed(*t),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*t = TriggerEventEffect(unmarshaler.embed)
+	t.StartedAt = unmarshaler.StartedAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *TriggerEventEffect) MarshalJSON() ([]byte, error) {
+	type embed TriggerEventEffect
+	var marshaler = struct {
+		embed
+		StartedAt *internal.DateTime `json:"started_at,omitempty"`
+	}{
+		embed:     embed(*t),
+		StartedAt: internal.NewOptionalDateTime(t.StartedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *TriggerEventEffect) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
+type TriggerEventEffectKind string
+
+const (
+	TriggerEventEffectKindLine      TriggerEventEffectKind = "line"
+	TriggerEventEffectKindDelegator TriggerEventEffectKind = "delegator"
+	TriggerEventEffectKindManager   TriggerEventEffectKind = "manager"
+)
+
+func NewTriggerEventEffectKindFromString(s string) (TriggerEventEffectKind, error) {
+	switch s {
+	case "line":
+		return TriggerEventEffectKindLine, nil
+	case "delegator":
+		return TriggerEventEffectKindDelegator, nil
+	case "manager":
+		return TriggerEventEffectKindManager, nil
+	}
+	var t TriggerEventEffectKind
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (t TriggerEventEffectKind) Ptr() *TriggerEventEffectKind {
+	return &t
+}
+
+var (
+	triggerEventPageFieldItems             = big.NewInt(1 << 0)
+	triggerEventPageFieldNextCursor        = big.NewInt(1 << 1)
+	triggerEventPageFieldOldestAvailableAt = big.NewInt(1 << 2)
+	triggerEventPageFieldTotal             = big.NewInt(1 << 3)
+)
+
+// triggerEventPageRequiredNullableFields maps the wire names of TriggerEventPage's required, nullable fields to their field bits.
+var triggerEventPageRequiredNullableFields = map[string]*big.Int{
+	"next_cursor": triggerEventPageFieldNextCursor,
+}
+
+type TriggerEventPage struct {
+	Items             []*TriggerEventSummary `json:"items" url:"items"`
+	NextCursor        *string                `json:"next_cursor,omitempty" url:"next_cursor,omitempty"`
+	OldestAvailableAt *time.Time             `json:"oldest_available_at,omitempty" url:"oldest_available_at,omitempty"`
+	Total             *int                   `json:"total,omitempty" url:"total,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *TriggerEventPage) GetItems() []*TriggerEventSummary {
+	if t == nil {
+		return nil
+	}
+	return t.Items
+}
+
+func (t *TriggerEventPage) GetNextCursor() *string {
+	if t == nil {
+		return nil
+	}
+	return t.NextCursor
+}
+
+func (t *TriggerEventPage) GetOldestAvailableAt() *time.Time {
+	if t == nil {
+		return nil
+	}
+	return t.OldestAvailableAt
+}
+
+func (t *TriggerEventPage) GetTotal() *int {
+	if t == nil {
+		return nil
+	}
+	return t.Total
+}
+
+func (t *TriggerEventPage) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *TriggerEventPage) require(field *big.Int) {
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
+	}
+	next.Or(next, field)
+	t.explicitFields = next
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventPage) SetItems(items []*TriggerEventSummary) {
+	t.Items = items
+	t.require(triggerEventPageFieldItems)
+}
+
+// SetNextCursor sets the NextCursor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventPage) SetNextCursor(nextCursor *string) {
+	t.NextCursor = nextCursor
+	t.require(triggerEventPageFieldNextCursor)
+}
+
+// SetOldestAvailableAt sets the OldestAvailableAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventPage) SetOldestAvailableAt(oldestAvailableAt *time.Time) {
+	t.OldestAvailableAt = oldestAvailableAt
+	t.require(triggerEventPageFieldOldestAvailableAt)
+}
+
+// SetTotal sets the Total field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventPage) SetTotal(total *int) {
+	t.Total = total
+	t.require(triggerEventPageFieldTotal)
+}
+
+func (t *TriggerEventPage) UnmarshalJSON(data []byte) error {
+	type embed TriggerEventPage
+	var unmarshaler = struct {
+		embed
+		OldestAvailableAt *internal.DateTime `json:"oldest_available_at,omitempty"`
+	}{
+		embed: embed(*t),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*t = TriggerEventPage(unmarshaler.embed)
+	t.OldestAvailableAt = unmarshaler.OldestAvailableAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, triggerEventPageRequiredNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		t.require(presentFields)
+	}
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *TriggerEventPage) MarshalJSON() ([]byte, error) {
+	type embed TriggerEventPage
+	var marshaler = struct {
+		embed
+		OldestAvailableAt *internal.DateTime `json:"oldest_available_at,omitempty"`
+	}{
+		embed:             embed(*t),
+		OldestAvailableAt: internal.NewOptionalDateTime(t.OldestAvailableAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *TriggerEventPage) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
+var (
+	triggerEventSummaryFieldComplete           = big.NewInt(1 << 0)
+	triggerEventSummaryFieldEffectCount        = big.NewInt(1 << 1)
+	triggerEventSummaryFieldEffects            = big.NewInt(1 << 2)
+	triggerEventSummaryFieldEventName          = big.NewInt(1 << 3)
+	triggerEventSummaryFieldID                 = big.NewInt(1 << 4)
+	triggerEventSummaryFieldInvocationStatus   = big.NewInt(1 << 5)
+	triggerEventSummaryFieldOutcome            = big.NewInt(1 << 6)
+	triggerEventSummaryFieldProvider           = big.NewInt(1 << 7)
+	triggerEventSummaryFieldProviderDeliveryID = big.NewInt(1 << 8)
+	triggerEventSummaryFieldReceivedAt         = big.NewInt(1 << 9)
+)
+
+type TriggerEventSummary struct {
+	Complete           bool                  `json:"complete" url:"complete"`
+	EffectCount        int                   `json:"effect_count" url:"effect_count"`
+	Effects            []*TriggerEventEffect `json:"effects" url:"effects"`
+	EventName          string                `json:"event_name" url:"event_name"`
+	ID                 string                `json:"id" url:"id"`
+	InvocationStatus   string                `json:"invocation_status" url:"invocation_status"`
+	Outcome            string                `json:"outcome" url:"outcome"`
+	Provider           string                `json:"provider" url:"provider"`
+	ProviderDeliveryID string                `json:"provider_delivery_id" url:"provider_delivery_id"`
+	ReceivedAt         time.Time             `json:"received_at" url:"received_at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *TriggerEventSummary) GetComplete() bool {
+	if t == nil {
+		return false
+	}
+	return t.Complete
+}
+
+func (t *TriggerEventSummary) GetEffectCount() int {
+	if t == nil {
+		return 0
+	}
+	return t.EffectCount
+}
+
+func (t *TriggerEventSummary) GetEffects() []*TriggerEventEffect {
+	if t == nil {
+		return nil
+	}
+	return t.Effects
+}
+
+func (t *TriggerEventSummary) GetEventName() string {
+	if t == nil {
+		return ""
+	}
+	return t.EventName
+}
+
+func (t *TriggerEventSummary) GetID() string {
+	if t == nil {
+		return ""
+	}
+	return t.ID
+}
+
+func (t *TriggerEventSummary) GetInvocationStatus() string {
+	if t == nil {
+		return ""
+	}
+	return t.InvocationStatus
+}
+
+func (t *TriggerEventSummary) GetOutcome() string {
+	if t == nil {
+		return ""
+	}
+	return t.Outcome
+}
+
+func (t *TriggerEventSummary) GetProvider() string {
+	if t == nil {
+		return ""
+	}
+	return t.Provider
+}
+
+func (t *TriggerEventSummary) GetProviderDeliveryID() string {
+	if t == nil {
+		return ""
+	}
+	return t.ProviderDeliveryID
+}
+
+func (t *TriggerEventSummary) GetReceivedAt() time.Time {
+	if t == nil {
+		return time.Time{}
+	}
+	return t.ReceivedAt
+}
+
+func (t *TriggerEventSummary) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *TriggerEventSummary) require(field *big.Int) {
+	next := new(big.Int)
+	if t.explicitFields != nil {
+		next.Set(t.explicitFields)
+	}
+	next.Or(next, field)
+	t.explicitFields = next
+}
+
+// SetComplete sets the Complete field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventSummary) SetComplete(complete bool) {
+	t.Complete = complete
+	t.require(triggerEventSummaryFieldComplete)
+}
+
+// SetEffectCount sets the EffectCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventSummary) SetEffectCount(effectCount int) {
+	t.EffectCount = effectCount
+	t.require(triggerEventSummaryFieldEffectCount)
+}
+
+// SetEffects sets the Effects field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventSummary) SetEffects(effects []*TriggerEventEffect) {
+	t.Effects = effects
+	t.require(triggerEventSummaryFieldEffects)
+}
+
+// SetEventName sets the EventName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventSummary) SetEventName(eventName string) {
+	t.EventName = eventName
+	t.require(triggerEventSummaryFieldEventName)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventSummary) SetID(id string) {
+	t.ID = id
+	t.require(triggerEventSummaryFieldID)
+}
+
+// SetInvocationStatus sets the InvocationStatus field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventSummary) SetInvocationStatus(invocationStatus string) {
+	t.InvocationStatus = invocationStatus
+	t.require(triggerEventSummaryFieldInvocationStatus)
+}
+
+// SetOutcome sets the Outcome field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventSummary) SetOutcome(outcome string) {
+	t.Outcome = outcome
+	t.require(triggerEventSummaryFieldOutcome)
+}
+
+// SetProvider sets the Provider field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventSummary) SetProvider(provider string) {
+	t.Provider = provider
+	t.require(triggerEventSummaryFieldProvider)
+}
+
+// SetProviderDeliveryID sets the ProviderDeliveryID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventSummary) SetProviderDeliveryID(providerDeliveryID string) {
+	t.ProviderDeliveryID = providerDeliveryID
+	t.require(triggerEventSummaryFieldProviderDeliveryID)
+}
+
+// SetReceivedAt sets the ReceivedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TriggerEventSummary) SetReceivedAt(receivedAt time.Time) {
+	t.ReceivedAt = receivedAt
+	t.require(triggerEventSummaryFieldReceivedAt)
+}
+
+func (t *TriggerEventSummary) UnmarshalJSON(data []byte) error {
+	type embed TriggerEventSummary
+	var unmarshaler = struct {
+		embed
+		ReceivedAt *internal.DateTime `json:"received_at"`
+	}{
+		embed: embed(*t),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*t = TriggerEventSummary(unmarshaler.embed)
+	t.ReceivedAt = unmarshaler.ReceivedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *TriggerEventSummary) MarshalJSON() ([]byte, error) {
+	type embed TriggerEventSummary
+	var marshaler = struct {
+		embed
+		ReceivedAt *internal.DateTime `json:"received_at"`
+	}{
+		embed:      embed(*t),
+		ReceivedAt: internal.NewDateTime(t.ReceivedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *TriggerEventSummary) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
+type ListIntegrationTriggerEventsRequestSort string
+
+const (
+	ListIntegrationTriggerEventsRequestSortDescendingReceivedAt ListIntegrationTriggerEventsRequestSort = "-received_at"
+	ListIntegrationTriggerEventsRequestSortreceived_at          ListIntegrationTriggerEventsRequestSort = "received_at"
+)
+
+func NewListIntegrationTriggerEventsRequestSortFromString(s string) (ListIntegrationTriggerEventsRequestSort, error) {
+	switch s {
+	case "-received_at":
+		return ListIntegrationTriggerEventsRequestSortDescendingReceivedAt, nil
+	case "received_at":
+		return ListIntegrationTriggerEventsRequestSortreceived_at, nil
+	}
+	var t ListIntegrationTriggerEventsRequestSort
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListIntegrationTriggerEventsRequestSort) Ptr() *ListIntegrationTriggerEventsRequestSort {
+	return &l
 }

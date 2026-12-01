@@ -4,6 +4,7 @@ package api
 
 import (
 	json "encoding/json"
+
 	core "github.com/islo-labs/go-sdk/core"
 )
 
@@ -106,11 +107,11 @@ func (f *ForbiddenError) Unwrap() error {
 // Not Found
 type NotFoundError struct {
 	*core.APIError
-	Body interface{}
+	Body any
 }
 
 func (n *NotFoundError) UnmarshalJSON(data []byte) error {
-	var body interface{}
+	var body any
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
@@ -175,6 +176,30 @@ func (s *ServiceUnavailableError) Unwrap() error {
 	return s.APIError
 }
 
+// Too Many Requests
+type TooManyRequestsError struct {
+	*core.APIError
+	Body *ErrorResponse
+}
+
+func (t *TooManyRequestsError) UnmarshalJSON(data []byte) error {
+	var body *ErrorResponse
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	t.StatusCode = 429
+	t.Body = body
+	return nil
+}
+
+func (t *TooManyRequestsError) MarshalJSON() ([]byte, error) {
+	return json.Marshal(t.Body)
+}
+
+func (t *TooManyRequestsError) Unwrap() error {
+	return t.APIError
+}
+
 // Unauthorized
 type UnauthorizedError struct {
 	*core.APIError
@@ -202,11 +227,11 @@ func (u *UnauthorizedError) Unwrap() error {
 // Validation Error
 type UnprocessableEntityError struct {
 	*core.APIError
-	Body interface{}
+	Body any
 }
 
 func (u *UnprocessableEntityError) UnmarshalJSON(data []byte) error {
-	var body interface{}
+	var body any
 	if err := json.Unmarshal(data, &body); err != nil {
 		return err
 	}
