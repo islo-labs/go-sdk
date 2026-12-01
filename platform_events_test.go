@@ -10,16 +10,16 @@ import (
 
 func TestPlatformEventSelectorRoundtrip(t *testing.T) {
 	event := &api.EventTriggerSectionInput{
-		Event:    api.EventTriggerSectionInputEventIsloJobRunFinished,
-		Selector: map[string]interface{}{"jobs": []string{"ci"}},
+		Event:    api.EventTriggerSectionInputEventIsloLineRunFinished,
+		Selector: map[string]interface{}{"lines": []string{"ci"}},
 	}
 	encoded, err := json.Marshal(event)
 	require.NoError(t, err)
-	require.JSONEq(t, `{"event":"islo.job_run.finished","selector":{"jobs":["ci"]}}`, string(encoded))
+	require.JSONEq(t, `{"event":"islo.line_run.finished","selector":{"lines":["ci"]}}`, string(encoded))
 	var restored api.EventTriggerSectionOutput
 	require.NoError(t, json.Unmarshal(encoded, &restored))
-	require.Equal(t, api.EventTriggerSectionOutputEventIsloJobRunFinished, restored.Event)
-	require.Equal(t, []interface{}{"ci"}, restored.Selector["jobs"])
+	require.Equal(t, api.EventTriggerSectionOutputEventIsloLineRunFinished, restored.Event)
+	require.Equal(t, []interface{}{"ci"}, restored.Selector["lines"])
 	require.Empty(t, restored.Lines)
 }
 
