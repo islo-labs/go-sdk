@@ -22,3 +22,6 @@ client/session_regions_test.go
 
 # Keep WireMock compute routing aligned with the public constructors.
 .github/workflows/ci.yml
+
+# External-consumer constructor compatibility checks.
+client/public_constructors_test.go

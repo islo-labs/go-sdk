@@ -1,6 +1,7 @@
 // This file is hand-written and protected by .fernignore. Fern will not
 // regenerate or overwrite it. The companion generated client lives in
-// client.go (DO NOT EDIT).
+// client.go (DO NOT EDIT). Its private newClient initializer populates resources;
+// the public Client type and NewClient/NewIslo constructor names stay unchanged.
 
 package client
 
