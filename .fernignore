@@ -19,3 +19,6 @@ client/options_test.go
 # Compute discovery regression coverage for both public constructors.
 client/regions_test.go
 client/session_regions_test.go
+
+# Keep WireMock compute routing aligned with the public constructors.
+.github/workflows/ci.yml
