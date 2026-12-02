@@ -35,6 +35,17 @@ const (
 // only ISLO_COMPUTE_URL or the tenant's default region, ignoring Environment.Compute.
 // All generated options are forwarded, including retry and streaming settings.
 func NewIslo(opts ...option.RequestOption) *Client {
+	return newClientWithComputeDiscovery(true, opts...)
+}
+
+// NewClient uses a session JWT from WithAPIKey, WithAPIKeyFunc or ISLO_API_KEY
+// directly, without access-key exchange. Compute routing uses only
+// ISLO_COMPUTE_URL or discovery of the tenant's default region, as in NewIslo.
+func NewClient(opts ...option.RequestOption) *Client {
+	return newClientWithComputeDiscovery(false, opts...)
+}
+
+func newClientWithComputeDiscovery(exchangeKey bool, opts ...option.RequestOption) *Client {
 	options := core.NewRequestOptions(opts...)
 	controlURL := firstURL(options.BaseURL,
 		internal.ResolveEnvironmentBaseURL(options.Environment, "Control"),
@@ -46,30 +57,34 @@ func NewIslo(opts ...option.RequestOption) *Client {
 		base = http.DefaultClient
 		authBase = nil
 	}
-	token := options.APIKeyFunc
 	var sessionToken func(context.Context) (string, error)
-	if options.APIKey == "" && token != nil {
-		sessionToken = func(_ context.Context) (string, error) { return token() }
-	} else {
-		apiKey := options.APIKey
-		if apiKey == "" {
-			apiKey = os.Getenv(envIsloAPIKey)
+	if exchangeKey {
+		token := options.APIKeyFunc
+		if options.APIKey == "" && token != nil {
+			sessionToken = func(_ context.Context) (string, error) { return token() }
+		} else {
+			apiKey := options.APIKey
+			if apiKey == "" {
+				apiKey = os.Getenv(envIsloAPIKey)
+			}
+			provider := customauth.NewProvider(controlURL, apiKey, 0, authBase)
+			sessionToken = provider.Token
 		}
-		provider := customauth.NewProvider(controlURL, apiKey, 0, authBase)
-		sessionToken = provider.Token
 	}
 	transport := &sessionHTTPClient{base: base, token: sessionToken}
 	forwarded := append([]option.RequestOption{}, opts...)
 	// A global BaseURL would route compute calls to control. Resolve it into
 	// the control environment field and let each generated endpoint pick its plane.
 	forwarded = append(forwarded,
-		// Token evaluation belongs to sessionHTTPClient, once per attempt.
-		option.WithAPIKeyFunc(nil),
 		option.WithBaseURL(""),
 		option.WithEnvironment(api.Environment{Control: controlURL, Compute: computeURL}),
 		option.WithHTTPClient(transport),
 	)
-	client := NewClient(forwarded...)
+	if exchangeKey {
+		// Token evaluation belongs to sessionHTTPClient, once per attempt.
+		forwarded = append(forwarded, option.WithAPIKeyFunc(nil))
+	}
+	client := newClient(forwarded...)
 	transport.discover = func(ctx context.Context) (string, error) {
 		regions, err := client.Tenants.ListTenantComputeRegions(ctx)
 		if err != nil {
@@ -107,12 +122,15 @@ type sessionHTTPClient struct {
 }
 
 func (c *sessionHTTPClient) Do(req *http.Request) (*http.Response, error) {
-	token, err := c.token(req.Context())
-	if err != nil {
-		return nil, err
-	}
 	cloned := req.Clone(req.Context())
-	cloned.Header.Set("Authorization", "Bearer "+token)
+	var err error
+	if c.token != nil {
+		token, tokenErr := c.token(req.Context())
+		if tokenErr != nil {
+			return nil, tokenErr
+		}
+		cloned.Header.Set("Authorization", "Bearer "+token)
+	}
 	if req.URL.Scheme+"://"+req.URL.Host == computeDiscoveryURL {
 		c.regionMu.Lock()
 		computeURL := c.computeURL

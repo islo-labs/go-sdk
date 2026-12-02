@@ -55,14 +55,14 @@ func main() {
 }
 ```
 
-`client.NewIslo` is the recommended entry point. The plain generated `client.NewClient` is also available, but it expects a session JWT — use `NewIslo` if all you have is an API key.
+`client.NewIslo` is the recommended entry point. `client.NewClient` is also available and uses the same compute URL discovery, but it expects a session JWT — use `NewIslo` if all you have is an API key.
 
 When `ISLO_COMPUTE_URL` is unset, the first
 compute request uses authenticated `GET /tenants/regions` on the configured control
 URL and selects the `api_url` marked `is_default`. Successful discovery is cached
 per client and shared by concurrent requests. The configured HTTP client handles
 discovery too. Lookup failures or missing defaults return an error without a fixed
-regional fallback. `NewIslo` ignores `WithEnvironment.Compute`; it cannot bypass
+regional fallback. Both constructors ignore `WithEnvironment.Compute`; it cannot bypass
 the environment variable or backend discovery.
 
 ### Configuration
@@ -77,7 +77,7 @@ the environment variable or backend discovery.
 For custom deployments, pass `option.WithBaseURL(controlURL)` or set
 `ISLO_BASE_URL` for the control plane. Compute routing uses only `ISLO_COMPUTE_URL`
 or the tenant default returned by the backend. `WithEnvironment` can still supply
-a control URL, but its compute field is ignored by `NewIslo`.
+a control URL, but its compute field is ignored by both public constructors.
 
 Generated API-version, retry, stream, header, query and body options pass through
 unchanged. `WithAPIKeyFunc` supplies a session bearer token directly, without key
@@ -125,7 +125,7 @@ _, err := c.Sandboxes.CreateSandbox(ctx, req)
 
 ### Bypassing the API-key exchange
 
-If you already hold a session JWT, skip `NewIslo` and use the raw generated client:
+If you already hold a session JWT, skip `NewIslo` and use the session-JWT constructor:
 
 ```go
 c := client.NewClient(option.WithAPIKey("<session-jwt>"))
