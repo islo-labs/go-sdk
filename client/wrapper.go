@@ -1,13 +1,18 @@
 // This file is hand-written and protected by .fernignore. Fern will not
 // regenerate or overwrite it. The companion generated client lives in
-// client.go (DO NOT EDIT).
+// client.go (DO NOT EDIT). Its private newClient initializer populates resources;
+// the public Client type and NewClient/NewIslo constructor names stay unchanged.
 
 package client
 
 import (
 	"context"
+	"fmt"
 	"net/http"
+	"net/url"
 	"os"
+	"strings"
+	"sync"
 
 	api "github.com/islo-labs/go-sdk"
 	"github.com/islo-labs/go-sdk/core"
@@ -18,54 +23,86 @@ import (
 
 // Default base URL and environment variable names for NewIslo.
 const (
-	envIsloAPIKey     = "ISLO_API_KEY"
-	envIsloBaseURL    = "ISLO_BASE_URL"
-	envIsloComputeURL = "ISLO_COMPUTE_URL"
-	defaultControlURL = "https://api.islo.dev"
-	defaultComputeURL = "https://ca.compute.islo.dev"
+	envIsloAPIKey       = "ISLO_API_KEY"
+	envIsloBaseURL      = "ISLO_BASE_URL"
+	envIsloComputeURL   = "ISLO_COMPUTE_URL"
+	defaultControlURL   = "https://api.islo.dev"
+	computeDiscoveryURL = "https://compute.invalid"
 )
 
 // NewIslo exchanges WithAPIKey (or ISLO_API_KEY) for a cached session token.
 // WithAPIKeyFunc retains the generated client's direct bearer-token semantics.
-// Explicit BaseURL overrides the environment's control URL. Explicit environment
-// URLs override ISLO_BASE_URL/ISLO_COMPUTE_URL, then production defaults apply.
+// Explicit BaseURL overrides the environment's control URL. Compute routing uses
+// only ISLO_COMPUTE_URL or the tenant's default region, ignoring Environment.Compute.
 // All generated options are forwarded, including retry and streaming settings.
 func NewIslo(opts ...option.RequestOption) *Client {
+	return newClientWithComputeDiscovery(true, opts...)
+}
+
+// NewClient uses a session JWT from WithAPIKey, WithAPIKeyFunc or ISLO_API_KEY
+// directly, without access-key exchange. Compute routing uses only
+// ISLO_COMPUTE_URL or discovery of the tenant's default region, as in NewIslo.
+func NewClient(opts ...option.RequestOption) *Client {
+	return newClientWithComputeDiscovery(false, opts...)
+}
+
+func newClientWithComputeDiscovery(exchangeKey bool, opts ...option.RequestOption) *Client {
 	options := core.NewRequestOptions(opts...)
 	controlURL := firstURL(options.BaseURL,
 		internal.ResolveEnvironmentBaseURL(options.Environment, "Control"),
 		os.Getenv(envIsloBaseURL), defaultControlURL)
-	computeURL := firstURL(internal.ResolveEnvironmentBaseURL(options.Environment, "Compute"),
-		os.Getenv(envIsloComputeURL), defaultComputeURL)
+	computeURL := firstURL(os.Getenv(envIsloComputeURL), computeDiscoveryURL)
 	base := options.HTTPClient
 	authBase := base
 	if hc, ok := base.(*http.Client); base == nil || (ok && hc == nil) {
 		base = http.DefaultClient
 		authBase = nil
 	}
-	token := options.APIKeyFunc
 	var sessionToken func(context.Context) (string, error)
-	if options.APIKey == "" && token != nil {
-		sessionToken = func(_ context.Context) (string, error) { return token() }
-	} else {
-		apiKey := options.APIKey
-		if apiKey == "" {
-			apiKey = os.Getenv(envIsloAPIKey)
+	if exchangeKey {
+		token := options.APIKeyFunc
+		if options.APIKey == "" && token != nil {
+			sessionToken = func(_ context.Context) (string, error) { return token() }
+		} else {
+			apiKey := options.APIKey
+			if apiKey == "" {
+				apiKey = os.Getenv(envIsloAPIKey)
+			}
+			provider := customauth.NewProvider(controlURL, apiKey, 0, authBase)
+			sessionToken = provider.Token
 		}
-		provider := customauth.NewProvider(controlURL, apiKey, 0, authBase)
-		sessionToken = provider.Token
 	}
+	transport := &sessionHTTPClient{base: base, token: sessionToken}
 	forwarded := append([]option.RequestOption{}, opts...)
 	// A global BaseURL would route compute calls to control. Resolve it into
 	// the control environment field and let each generated endpoint pick its plane.
 	forwarded = append(forwarded,
-		// Token evaluation belongs to sessionHTTPClient, once per attempt.
-		option.WithAPIKeyFunc(nil),
 		option.WithBaseURL(""),
 		option.WithEnvironment(api.Environment{Control: controlURL, Compute: computeURL}),
-		option.WithHTTPClient(&sessionHTTPClient{base: base, token: sessionToken}),
+		option.WithHTTPClient(transport),
 	)
-	return NewClient(forwarded...)
+	if exchangeKey {
+		// Token evaluation belongs to sessionHTTPClient, once per attempt.
+		forwarded = append(forwarded, option.WithAPIKeyFunc(nil))
+	}
+	client := newClient(forwarded...)
+	transport.discover = func(ctx context.Context) (string, error) {
+		regions, err := client.Tenants.ListTenantComputeRegions(ctx)
+		if err != nil {
+			return "", fmt.Errorf("discover compute URL: %w", err)
+		}
+		for _, region := range regions.Items {
+			if region != nil && region.IsDefault != nil && *region.IsDefault {
+				parsed, err := url.Parse(region.ApiUrl)
+				if err == nil && (parsed.Scheme == "http" || parsed.Scheme == "https") && parsed.Host != "" && parsed.Hostname() != "compute.invalid" {
+					return strings.TrimRight(region.ApiUrl, "/"), nil
+				}
+				break
+			}
+		}
+		return "", fmt.Errorf("GET /tenants/regions did not return a default region with a usable api_url")
+	}
+	return client
 }
 
 func firstURL(candidates ...string) string {
@@ -78,16 +115,40 @@ func firstURL(candidates ...string) string {
 }
 
 type sessionHTTPClient struct {
-	base  core.HTTPClient
-	token func(context.Context) (string, error)
+	base       core.HTTPClient
+	token      func(context.Context) (string, error)
+	discover   func(context.Context) (string, error)
+	regionMu   sync.Mutex
+	computeURL string
 }
 
 func (c *sessionHTTPClient) Do(req *http.Request) (*http.Response, error) {
-	token, err := c.token(req.Context())
-	if err != nil {
-		return nil, err
-	}
 	cloned := req.Clone(req.Context())
-	cloned.Header.Set("Authorization", "Bearer "+token)
+	var err error
+	if c.token != nil {
+		token, tokenErr := c.token(req.Context())
+		if tokenErr != nil {
+			return nil, tokenErr
+		}
+		cloned.Header.Set("Authorization", "Bearer "+token)
+	}
+	if req.URL.Scheme+"://"+req.URL.Host == computeDiscoveryURL {
+		c.regionMu.Lock()
+		computeURL := c.computeURL
+		if computeURL == "" {
+			computeURL, err = c.discover(req.Context())
+			if err == nil {
+				c.computeURL = computeURL
+			}
+		}
+		c.regionMu.Unlock()
+		if err != nil {
+			return nil, err
+		}
+		cloned.URL, err = url.Parse(computeURL + req.URL.RequestURI())
+		if err != nil {
+			return nil, err
+		}
+	}
 	return c.base.Do(cloned)
 }

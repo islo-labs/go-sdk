@@ -65,7 +65,7 @@ type Client struct {
 	caller  *internal.Caller
 }
 
-func NewClient(opts ...option.RequestOption) *Client {
+func newClient(opts ...option.RequestOption) *Client {
 	options := core.NewRequestOptions(opts...)
 	if options.APIKey == "" {
 		options.APIKey = os.Getenv("ISLO_API_KEY")

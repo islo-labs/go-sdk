@@ -48,7 +48,7 @@ func (r *RawClient) ListIncomingWebhooks(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := baseURL + "/webhooks/incoming"
 	headers := internal.MergeHeaders(
@@ -98,7 +98,7 @@ func (r *RawClient) CreateIncomingWebhook(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := baseURL + "/webhooks/incoming"
 	headers := internal.MergeHeaders(
@@ -150,7 +150,7 @@ func (r *RawClient) GetIncomingWebhook(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/webhooks/incoming/%v",
@@ -203,7 +203,7 @@ func (r *RawClient) DeleteIncomingWebhook(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/webhooks/incoming/%v",
@@ -254,7 +254,7 @@ func (r *RawClient) UpdateIncomingWebhook(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/webhooks/incoming/%v",
@@ -309,7 +309,7 @@ func (r *RawClient) ListWebhookDeliveries(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/webhooks/incoming/%v/deliveries",
@@ -369,7 +369,7 @@ func (r *RawClient) GetWebhookDelivery(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/webhooks/incoming/%v/deliveries/%v",

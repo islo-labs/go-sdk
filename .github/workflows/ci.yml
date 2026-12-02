@@ -52,7 +52,7 @@ jobs:
           fi
 
       - name: Test
-        run: go test ./...
+        run: ISLO_COMPUTE_URL="$WIREMOCK_URL" go test ./...
 
       - name: Teardown wiremock server
         if: always()

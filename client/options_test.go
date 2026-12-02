@@ -53,7 +53,7 @@ func TestNewIslo_ForwardsEnvironmentAndGeneratedOptions(t *testing.T) {
 			if len(requests) != 3 {
 				t.Fatalf("got %d requests; expected one exchange and two API attempts (retries disabled)", len(requests))
 			}
-			expected := []string{"https://private-control.example/control/auth/token", "https://private-control.example/control/credits/balance", "https://private-compute.example/compute/sandboxes"}
+			expected := []string{"https://private-control.example/control/auth/token", "https://private-control.example/control/credits/balance", "https://env-compute.example/sandboxes"}
 			for i, req := range requests {
 				actual := req.URL.Scheme + "://" + req.URL.Host + req.URL.Path
 				if actual != expected[i] {
@@ -91,7 +91,7 @@ func TestNewIslo_BaseURLOverridesOnlyEnvironmentControl(t *testing.T) {
 		option.WithHTTPClient(transport))
 	_, _ = c.Credits.GetCreditBalance(context.Background())
 	_, _ = c.Sandboxes.ListSandboxes(context.Background(), nil)
-	if strings.Join(hosts, ",") != "override-control.example,override-control.example,private-compute.example" {
+	if strings.Join(hosts, ",") != "override-control.example,override-control.example,env-compute.example" {
 		t.Fatalf("wrong auth/control/compute locality: %v", hosts)
 	}
 }

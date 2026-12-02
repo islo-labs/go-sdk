@@ -16,7 +16,7 @@ var Environments = struct {
 	Production Environment
 }{
 	Production: Environment{
-		Compute: "https://ca.compute.islo.dev",
+		Compute: "https://compute.invalid",
 		Control: "https://api.islo.dev",
 	},
 }

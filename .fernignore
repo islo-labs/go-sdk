@@ -1,3 +1,4 @@
+.fernignore
 # Specify files that shouldn't be modified by Fern
 client/wrapper.go
 client/wrapper_test.go
@@ -14,3 +15,13 @@ README.md
 platform_events_test.go
 
 client/options_test.go
+
+# Compute discovery regression coverage for both public constructors.
+client/regions_test.go
+client/session_regions_test.go
+
+# Keep WireMock compute routing aligned with the public constructors.
+.github/workflows/ci.yml
+
+# External-consumer constructor compatibility checks.
+client/public_constructors_test.go

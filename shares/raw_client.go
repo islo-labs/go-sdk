@@ -49,7 +49,7 @@ func (r *RawClient) ListShares(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/shares",
@@ -102,7 +102,7 @@ func (r *RawClient) CreateShare(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/shares",
@@ -157,7 +157,7 @@ func (r *RawClient) RevokeShare(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/shares/%v",
