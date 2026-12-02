@@ -57,32 +57,31 @@ func main() {
 
 `client.NewIslo` is the recommended entry point. The plain generated `client.NewClient` is also available, but it expects a session JWT — use `NewIslo` if all you have is an API key.
 
+When `ISLO_COMPUTE_URL` is unset, the first
+compute request uses authenticated `GET /tenants/regions` on the configured control
+URL and selects the `api_url` marked `is_default`. Successful discovery is cached
+per client and shared by concurrent requests. The configured HTTP client handles
+discovery too. Lookup failures or missing defaults return an error without a fixed
+regional fallback. `NewIslo` ignores `WithEnvironment.Compute`; it cannot bypass
+the environment variable or backend discovery.
+
 ### Configuration
 
 | Option | Description | Default |
 |---|---|---|
 | `option.WithAPIKey(key)` | Islo API key (`ak_...`). | `$ISLO_API_KEY` |
 | `option.WithBaseURL(url)` | Control-plane API base URL. | `$ISLO_BASE_URL` or `https://api.islo.dev` |
-| `option.WithEnvironment(api.Environment{Control: controlURL, Compute: computeURL})` | Set both control and compute URLs together. | Production URLs |
+| `ISLO_COMPUTE_URL` | Compute URL environment variable. | Tenant default from `/tenants/regions` |
 | `option.WithHTTPClient(c)` | Bring your own `*http.Client`. Used for both token exchange and API calls, preserving its transport, timeout and redirect policy. | `&http.Client{}` |
 
-For custom deployments, configure the control and compute planes independently:
+For custom deployments, pass `option.WithBaseURL(controlURL)` or set
+`ISLO_BASE_URL` for the control plane. Compute routing uses only `ISLO_COMPUTE_URL`
+or the tenant default returned by the backend. `WithEnvironment` can still supply
+a control URL, but its compute field is ignored by `NewIslo`.
 
-```go
-c := client.NewIslo(
-    option.WithAPIKey("ak_..."),
-    option.WithEnvironment(api.Environment{
-        Control: "https://api.customer.example.com",
-        Compute: "https://compute.customer.example.com",
-    }),
-)
-```
-
-Explicit `WithBaseURL` overrides only the control URL from `WithEnvironment`.
-Environment fields override `ISLO_BASE_URL` and `ISLO_COMPUTE_URL`; missing fields
-fall back to those variables, then production defaults. Generated API-version,
-retry, stream, header, query and body options pass through unchanged.
-`WithAPIKeyFunc` supplies a session bearer token directly, without key exchange.
+Generated API-version, retry, stream, header, query and body options pass through
+unchanged. `WithAPIKeyFunc` supplies a session bearer token directly, without key
+exchange.
 
 The token cache is keyed on `(controlURL, apiKey)`, so multiple `NewIslo` calls with the same key share one cached token.
 

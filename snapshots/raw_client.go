@@ -49,7 +49,7 @@ func (r *RawClient) ListSnapshots(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := baseURL + "/snapshots/"
 	queryParams, err := internal.QueryValues(request)
@@ -106,7 +106,7 @@ func (r *RawClient) CreateSnapshot(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := baseURL + "/snapshots/"
 	headers := internal.MergeHeaders(
@@ -158,7 +158,7 @@ func (r *RawClient) GetSnapshot(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/snapshots/%v",
@@ -211,7 +211,7 @@ func (r *RawClient) DeleteSnapshot(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/snapshots/%v",

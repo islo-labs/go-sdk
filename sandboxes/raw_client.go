@@ -51,7 +51,7 @@ func (r *RawClient) ListSandboxes(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := baseURL + "/sandboxes"
 	queryParams, err := internal.QueryValues(request)
@@ -108,7 +108,7 @@ func (r *RawClient) CreateSandbox(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := baseURL + "/sandboxes"
 	headers := internal.MergeHeaders(
@@ -160,7 +160,7 @@ func (r *RawClient) GetSandboxByID(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/-/by-id/%v",
@@ -213,7 +213,7 @@ func (r *RawClient) GetSandbox(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v",
@@ -266,7 +266,7 @@ func (r *RawClient) DeleteSandbox(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v",
@@ -317,7 +317,7 @@ func (r *RawClient) SandboxCreationEvents(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/events",
@@ -368,7 +368,7 @@ func (r *RawClient) ExecInSandbox(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/exec",
@@ -423,7 +423,7 @@ func (r *RawClient) ExecInSandboxStream(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/exec/stream",
@@ -476,7 +476,7 @@ func (r *RawClient) GetExecResult(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/exec/%v",
@@ -530,7 +530,7 @@ func (r *RawClient) DownloadFile(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/files",
@@ -590,7 +590,7 @@ func (r *RawClient) UploadFile(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/files",
@@ -660,7 +660,7 @@ func (r *RawClient) DownloadArchive(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/files-archive",
@@ -718,7 +718,7 @@ func (r *RawClient) UploadArchive(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/files-archive",
@@ -788,7 +788,7 @@ func (r *RawClient) PauseSandbox(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/pause",
@@ -841,7 +841,7 @@ func (r *RawClient) ResumeSandbox(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/resume",
@@ -894,7 +894,7 @@ func (r *RawClient) ListSessions(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/sessions",
@@ -947,7 +947,7 @@ func (r *RawClient) CreateSession(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/sessions",
@@ -1002,7 +1002,7 @@ func (r *RawClient) KillSession(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/sessions/%v",
@@ -1054,7 +1054,7 @@ func (r *RawClient) StopSandbox(
 			r.options.Environment,
 			"Compute",
 		),
-		"https://ca.compute.islo.dev",
+		"https://compute.invalid",
 	)
 	endpointURL := internal.EncodeURL(
 		baseURL+"/sandboxes/%v/stop",
