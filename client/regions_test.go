@@ -2,7 +2,6 @@ package client
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"strings"
 	"sync"
@@ -77,7 +76,7 @@ func TestNewIslo_DiscoveryFailuresNeverReachCompute(t *testing.T) {
 				t.Fatalf("unexpected error: %v", err)
 			}
 			if calls != 1 {
-				t.Fatal(fmt.Sprintf("expected discovery only, got %d calls", calls))
+				t.Fatalf("expected discovery only, got %d calls", calls)
 			}
 		})
 	}
