@@ -36,7 +36,7 @@ func (r *RawClient) ListViews(
 	ctx context.Context,
 	request *gosdk.ListViewsRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*gosdk.ListPageViewResponse], error) {
+) (*core.Response[*gosdk.ListPageViewListItem], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -63,7 +63,7 @@ func (r *RawClient) ListViews(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *gosdk.ListPageViewResponse
+	var response *gosdk.ListPageViewListItem
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -82,7 +82,7 @@ func (r *RawClient) ListViews(
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*gosdk.ListPageViewResponse]{
+	return &core.Response[*gosdk.ListPageViewListItem]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,
@@ -458,6 +458,61 @@ func (r *RawClient) ViewContent(
 		return nil, err
 	}
 	return &core.Response[*gosdk.ViewContent]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) PinView(
+	ctx context.Context,
+	request *gosdk.ViewPinUpdate,
+	opts ...option.RequestOption,
+) (*core.Response[*gosdk.ViewPinResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		internal.ResolveEnvironmentBaseURL(
+			options.Environment,
+			"Control",
+		),
+		r.baseURL,
+		internal.ResolveEnvironmentBaseURL(
+			r.options.Environment,
+			"Control",
+		),
+		"https://api.islo.dev",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/views/%v/pin",
+		request.View,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	headers.Add("Content-Type", "application/json")
+	var response *gosdk.ViewPinResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPatch,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Request:         request,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(gosdk.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*gosdk.ViewPinResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

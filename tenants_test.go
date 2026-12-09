@@ -1119,6 +1119,14 @@ func TestSettersComputeRegionResponse(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetGatewayURL", func(t *testing.T) {
+		obj := &ComputeRegionResponse{}
+		var fernTestValueGatewayURL *string
+		obj.SetGatewayURL(fernTestValueGatewayURL)
+		assert.Equal(t, fernTestValueGatewayURL, obj.GatewayURL)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetIsDefault", func(t *testing.T) {
 		obj := &ComputeRegionResponse{}
 		var fernTestValueIsDefault *bool
@@ -1175,6 +1183,39 @@ func TestGettersComputeRegionResponse(t *testing.T) {
 			}
 		}()
 		_ = obj.GetApiUrl() // Should return zero value
+	})
+
+	t.Run("GetGatewayURL", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ComputeRegionResponse{}
+		var expected *string
+		obj.GatewayURL = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetGatewayURL(), "getter should return the property value")
+	})
+
+	t.Run("GetGatewayURL_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ComputeRegionResponse{}
+		obj.GatewayURL = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetGatewayURL(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetGatewayURL_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ComputeRegionResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetGatewayURL() // Should return zero value
 	})
 
 	t.Run("GetIsDefault", func(t *testing.T) {
@@ -1290,6 +1331,37 @@ func TestSettersMarkExplicitComputeRegionResponse(t *testing.T) {
 
 		// Act
 		obj.SetApiUrl(fernTestValueApiUrl)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetGatewayURL_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ComputeRegionResponse{}
+		var fernTestValueGatewayURL *string
+
+		// Act
+		obj.SetGatewayURL(fernTestValueGatewayURL)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

@@ -496,16 +496,19 @@ func (c ClaimableIdentityProvider) Ptr() *ClaimableIdentityProvider {
 }
 
 var (
-	computeRegionResponseFieldApiUrl    = big.NewInt(1 << 0)
-	computeRegionResponseFieldIsDefault = big.NewInt(1 << 1)
-	computeRegionResponseFieldKey       = big.NewInt(1 << 2)
-	computeRegionResponseFieldLabel     = big.NewInt(1 << 3)
-	computeRegionResponseFieldWsURL     = big.NewInt(1 << 4)
+	computeRegionResponseFieldApiUrl     = big.NewInt(1 << 0)
+	computeRegionResponseFieldGatewayURL = big.NewInt(1 << 1)
+	computeRegionResponseFieldIsDefault  = big.NewInt(1 << 2)
+	computeRegionResponseFieldKey        = big.NewInt(1 << 3)
+	computeRegionResponseFieldLabel      = big.NewInt(1 << 4)
+	computeRegionResponseFieldWsURL      = big.NewInt(1 << 5)
 )
 
 type ComputeRegionResponse struct {
 	// Base HTTPS URL for the region's compute API.
 	ApiUrl string `json:"api_url" url:"api_url"`
+	// Base HTTPS URL of the region's gateway for browser-proxy calls; empty when the region uses the default gateway.
+	GatewayURL *string `json:"gateway_url,omitempty" url:"gateway_url,omitempty"`
 	// Whether this is the tenant's default compute region.
 	IsDefault *bool `json:"is_default,omitempty" url:"is_default,omitempty"`
 	// Stable region key used when creating sandboxes.
@@ -527,6 +530,13 @@ func (c *ComputeRegionResponse) GetApiUrl() string {
 		return ""
 	}
 	return c.ApiUrl
+}
+
+func (c *ComputeRegionResponse) GetGatewayURL() *string {
+	if c == nil {
+		return nil
+	}
+	return c.GatewayURL
 }
 
 func (c *ComputeRegionResponse) GetIsDefault() *bool {
@@ -578,6 +588,13 @@ func (c *ComputeRegionResponse) require(field *big.Int) {
 func (c *ComputeRegionResponse) SetApiUrl(apiUrl string) {
 	c.ApiUrl = apiUrl
 	c.require(computeRegionResponseFieldApiUrl)
+}
+
+// SetGatewayURL sets the GatewayURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ComputeRegionResponse) SetGatewayURL(gatewayURL *string) {
+	c.GatewayURL = gatewayURL
+	c.require(computeRegionResponseFieldGatewayURL)
 }
 
 // SetIsDefault sets the IsDefault field and marks it as non-optional;

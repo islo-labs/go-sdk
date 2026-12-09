@@ -132,12 +132,8 @@ func TestIntegrationsConfirmAtlassianForgePairCodeWithWireMock(
 		option.WithBaseURL(WireMockBaseURL),
 		option.WithAPIKey("test-token"),
 	)
-	request := &gosdk.JiraPairCodeRequest{
-		Code: "code",
-	}
-	_, invocationErr := client.Integrations.ConfirmAtlassianForgePairCode(
+	invocationErr := client.Integrations.ConfirmAtlassianForgePairCode(
 		context.TODO(),
-		request,
 		option.WithHTTPHeader(
 			http.Header{"X-Test-Id": []string{"TestIntegrationsConfirmAtlassianForgePairCodeWithWireMock"}},
 		),
@@ -158,12 +154,8 @@ func TestIntegrationsPreviewAtlassianForgePairCodeWithWireMock(
 		option.WithBaseURL(WireMockBaseURL),
 		option.WithAPIKey("test-token"),
 	)
-	request := &gosdk.JiraPairCodeRequest{
-		Code: "code",
-	}
-	_, invocationErr := client.Integrations.PreviewAtlassianForgePairCode(
+	invocationErr := client.Integrations.PreviewAtlassianForgePairCode(
 		context.TODO(),
-		request,
 		option.WithHTTPHeader(
 			http.Header{"X-Test-Id": []string{"TestIntegrationsPreviewAtlassianForgePairCodeWithWireMock"}},
 		),
@@ -171,6 +163,80 @@ func TestIntegrationsPreviewAtlassianForgePairCodeWithWireMock(
 
 	require.NoError(t, invocationErr, "Client method call should succeed")
 	VerifyRequestCount(t, "TestIntegrationsPreviewAtlassianForgePairCodeWithWireMock", "POST", "/integrations/atlassian/forge/pair-preview", nil, 1)
+}
+
+func TestIntegrationsGenerateAtlassianForgePairingCodeWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	_, invocationErr := client.Integrations.GenerateAtlassianForgePairingCode(
+		context.TODO(),
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestIntegrationsGenerateAtlassianForgePairingCodeWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestIntegrationsGenerateAtlassianForgePairingCodeWithWireMock", "POST", "/integrations/atlassian/forge/pairing-codes", nil, 1)
+}
+
+func TestIntegrationsConfirmAtlassianForgePendingPairingWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &gosdk.JiraPendingRequest{
+		PairingID: "pairing_id",
+	}
+	_, invocationErr := client.Integrations.ConfirmAtlassianForgePendingPairing(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestIntegrationsConfirmAtlassianForgePendingPairingWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestIntegrationsConfirmAtlassianForgePendingPairingWithWireMock", "POST", "/integrations/atlassian/forge/pairings/confirm", nil, 1)
+}
+
+func TestIntegrationsPreviewAtlassianForgePendingPairingWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &gosdk.JiraPendingRequest{
+		PairingID: "pairing_id",
+	}
+	_, invocationErr := client.Integrations.PreviewAtlassianForgePendingPairing(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestIntegrationsPreviewAtlassianForgePendingPairingWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestIntegrationsPreviewAtlassianForgePendingPairingWithWireMock", "POST", "/integrations/atlassian/forge/pairings/preview", nil, 1)
 }
 
 func TestIntegrationsListAtlassianForgeSitesWithWireMock(

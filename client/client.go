@@ -7,12 +7,14 @@ import (
 
 	agents "github.com/islo-labs/go-sdk/agents"
 	byo "github.com/islo-labs/go-sdk/byo"
+	changes "github.com/islo-labs/go-sdk/changes"
 	cloudroles "github.com/islo-labs/go-sdk/cloudroles"
 	computeevents "github.com/islo-labs/go-sdk/computeevents"
 	containerregistries "github.com/islo-labs/go-sdk/containerregistries"
 	core "github.com/islo-labs/go-sdk/core"
 	credits "github.com/islo-labs/go-sdk/credits"
 	environments "github.com/islo-labs/go-sdk/environments"
+	events "github.com/islo-labs/go-sdk/events"
 	factories "github.com/islo-labs/go-sdk/factories"
 	factory "github.com/islo-labs/go-sdk/factory"
 	gatewayprofiles "github.com/islo-labs/go-sdk/gatewayprofiles"
@@ -43,6 +45,8 @@ type Client struct {
 	Environments        *environments.Client
 	Factories           *factories.Client
 	Agents              *agents.Client
+	Changes             *changes.Client
+	Events              *events.Client
 	Machines            *machines.Client
 	Factory             *factory.Client
 	GatewayProfiles     *gatewayprofiles.Client
@@ -82,6 +86,8 @@ func NewClient(opts ...option.RequestOption) *Client {
 		Environments:        environments.NewClient(options),
 		Factories:           factories.NewClient(options),
 		Agents:              agents.NewClient(options),
+		Changes:             changes.NewClient(options),
+		Events:              events.NewClient(options),
 		Machines:            machines.NewClient(options),
 		Factory:             factory.NewClient(options),
 		GatewayProfiles:     gatewayprofiles.NewClient(options),

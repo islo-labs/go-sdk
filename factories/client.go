@@ -1917,6 +1917,32 @@ func (c *Client) ListScopedFactoryLineRunEvents(
 
 // Example:
 //
+//	request := &gosdk.StopScopedFactoryChatReplyRequest{
+//	    FactoryID: "factory_id",
+//	    RunID: "run_id",
+//	}
+//	client.Factories.StopScopedFactoryChatReply(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) StopScopedFactoryChatReply(
+	ctx context.Context,
+	request *gosdk.StopScopedFactoryChatReplyRequest,
+	opts ...option.RequestOption,
+) (*gosdk.LineRunConversation, error) {
+	response, err := c.WithRawResponse.StopScopedFactoryChatReply(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
 //	request := &gosdk.GetMyFactoryLineRunMembershipRequest{
 //	    FactoryID: "factory_id",
 //	    RunID: "run_id",

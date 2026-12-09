@@ -95,19 +95,76 @@ func (c *Client) ConnectAtlassianForge(
 
 // Example:
 //
-//	request := &gosdk.JiraPairCodeRequest{
-//	    Code: "code",
-//	}
 //	client.Integrations.ConfirmAtlassianForgePairCode(
 //	    context.TODO(),
-//	    request,
 //	)
 func (c *Client) ConfirmAtlassianForgePairCode(
 	ctx context.Context,
-	request *gosdk.JiraPairCodeRequest,
+	opts ...option.RequestOption,
+) error {
+	_, err := c.WithRawResponse.ConfirmAtlassianForgePairCode(
+		ctx,
+		opts...,
+	)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// Example:
+//
+//	client.Integrations.PreviewAtlassianForgePairCode(
+//	    context.TODO(),
+//	)
+func (c *Client) PreviewAtlassianForgePairCode(
+	ctx context.Context,
+	opts ...option.RequestOption,
+) error {
+	_, err := c.WithRawResponse.PreviewAtlassianForgePairCode(
+		ctx,
+		opts...,
+	)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// Example:
+//
+//	client.Integrations.GenerateAtlassianForgePairingCode(
+//	    context.TODO(),
+//	)
+func (c *Client) GenerateAtlassianForgePairingCode(
+	ctx context.Context,
+	opts ...option.RequestOption,
+) (*gosdk.JiraGeneratedCodeResponse, error) {
+	response, err := c.WithRawResponse.GenerateAtlassianForgePairingCode(
+		ctx,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.JiraPendingRequest{
+//	    PairingID: "pairing_id",
+//	}
+//	client.Integrations.ConfirmAtlassianForgePendingPairing(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) ConfirmAtlassianForgePendingPairing(
+	ctx context.Context,
+	request *gosdk.JiraPendingRequest,
 	opts ...option.RequestOption,
 ) (*gosdk.JiraSiteResponse, error) {
-	response, err := c.WithRawResponse.ConfirmAtlassianForgePairCode(
+	response, err := c.WithRawResponse.ConfirmAtlassianForgePendingPairing(
 		ctx,
 		request,
 		opts...,
@@ -120,19 +177,19 @@ func (c *Client) ConfirmAtlassianForgePairCode(
 
 // Example:
 //
-//	request := &gosdk.JiraPairCodeRequest{
-//	    Code: "code",
+//	request := &gosdk.JiraPendingRequest{
+//	    PairingID: "pairing_id",
 //	}
-//	client.Integrations.PreviewAtlassianForgePairCode(
+//	client.Integrations.PreviewAtlassianForgePendingPairing(
 //	    context.TODO(),
 //	    request,
 //	)
-func (c *Client) PreviewAtlassianForgePairCode(
+func (c *Client) PreviewAtlassianForgePendingPairing(
 	ctx context.Context,
-	request *gosdk.JiraPairCodeRequest,
+	request *gosdk.JiraPendingRequest,
 	opts ...option.RequestOption,
-) (*gosdk.JiraPairPreviewResponse, error) {
-	response, err := c.WithRawResponse.PreviewAtlassianForgePairCode(
+) (*gosdk.JiraTenantPairPreviewResponse, error) {
+	response, err := c.WithRawResponse.PreviewAtlassianForgePendingPairing(
 		ctx,
 		request,
 		opts...,

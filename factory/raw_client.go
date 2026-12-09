@@ -532,6 +532,59 @@ func (r *RawClient) ListFactoryLineRunEvents(
 	}, nil
 }
 
+func (r *RawClient) StopFactoryChatReply(
+	ctx context.Context,
+	request *gosdk.StopFactoryChatReplyRequest,
+	opts ...option.RequestOption,
+) (*core.Response[*gosdk.LineRunConversation], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		internal.ResolveEnvironmentBaseURL(
+			options.Environment,
+			"Control",
+		),
+		r.baseURL,
+		internal.ResolveEnvironmentBaseURL(
+			r.options.Environment,
+			"Control",
+		),
+		"https://api.islo.dev",
+	)
+	endpointURL := internal.EncodeURL(
+		baseURL+"/factory/line-runs/%v/manager-turn/stop",
+		request.RunID,
+	)
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *gosdk.LineRunConversation
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(gosdk.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*gosdk.LineRunConversation]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
 func (r *RawClient) GetMyTenantLineRunMembership(
 	ctx context.Context,
 	request *gosdk.GetMyTenantLineRunMembershipRequest,

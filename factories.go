@@ -3537,6 +3537,42 @@ func (s *SteerScopedFactoryLineRunRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
+	stopScopedFactoryChatReplyRequestFieldFactoryID = big.NewInt(1 << 0)
+	stopScopedFactoryChatReplyRequestFieldRunID     = big.NewInt(1 << 1)
+)
+
+type StopScopedFactoryChatReplyRequest struct {
+	FactoryID string `json:"-" url:"-"`
+	RunID     string `json:"-" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (s *StopScopedFactoryChatReplyRequest) require(field *big.Int) {
+	next := new(big.Int)
+	if s.explicitFields != nil {
+		next.Set(s.explicitFields)
+	}
+	next.Or(next, field)
+	s.explicitFields = next
+}
+
+// SetFactoryID sets the FactoryID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *StopScopedFactoryChatReplyRequest) SetFactoryID(factoryID string) {
+	s.FactoryID = factoryID
+	s.require(stopScopedFactoryChatReplyRequestFieldFactoryID)
+}
+
+// SetRunID sets the RunID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *StopScopedFactoryChatReplyRequest) SetRunID(runID string) {
+	s.RunID = runID
+	s.require(stopScopedFactoryChatReplyRequestFieldRunID)
+}
+
+var (
 	stopScopedFactoryJobRunRequestFieldFactoryID = big.NewInt(1 << 0)
 	stopScopedFactoryJobRunRequestFieldName      = big.NewInt(1 << 1)
 	stopScopedFactoryJobRunRequestFieldRunID     = big.NewInt(1 << 2)

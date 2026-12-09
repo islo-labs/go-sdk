@@ -52,7 +52,7 @@ func (c *Client) ListViews(
 	ctx context.Context,
 	request *gosdk.ListViewsRequest,
 	opts ...option.RequestOption,
-) (*gosdk.ListPageViewResponse, error) {
+) (*gosdk.ListPageViewListItem, error) {
 	response, err := c.WithRawResponse.ListViews(
 		ctx,
 		request,
@@ -230,6 +230,32 @@ func (c *Client) ViewContent(
 	opts ...option.RequestOption,
 ) (*gosdk.ViewContent, error) {
 	response, err := c.WithRawResponse.ViewContent(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
+//	request := &gosdk.ViewPinUpdate{
+//	    View: "view",
+//	    Pinned: true,
+//	}
+//	client.Views.PinView(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) PinView(
+	ctx context.Context,
+	request *gosdk.ViewPinUpdate,
+	opts ...option.RequestOption,
+) (*gosdk.ViewPinResponse, error) {
+	response, err := c.WithRawResponse.PinView(
 		ctx,
 		request,
 		opts...,
