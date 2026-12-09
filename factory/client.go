@@ -276,6 +276,31 @@ func (c *Client) ListFactoryLineRunEvents(
 
 // Example:
 //
+//	request := &gosdk.StopFactoryChatReplyRequest{
+//	    RunID: "run_id",
+//	}
+//	client.Factory.StopFactoryChatReply(
+//	    context.TODO(),
+//	    request,
+//	)
+func (c *Client) StopFactoryChatReply(
+	ctx context.Context,
+	request *gosdk.StopFactoryChatReplyRequest,
+	opts ...option.RequestOption,
+) (*gosdk.LineRunConversation, error) {
+	response, err := c.WithRawResponse.StopFactoryChatReply(
+		ctx,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Example:
+//
 //	request := &gosdk.GetMyTenantLineRunMembershipRequest{
 //	    RunID: "run_id",
 //	}

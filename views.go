@@ -426,6 +426,63 @@ func (l *ListViewsRequest) SetSort(sort *string) {
 }
 
 var (
+	viewPinUpdateFieldView   = big.NewInt(1 << 0)
+	viewPinUpdateFieldPinned = big.NewInt(1 << 1)
+)
+
+type ViewPinUpdate struct {
+	View   string `json:"-" url:"-"`
+	Pinned bool   `json:"pinned" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (v *ViewPinUpdate) require(field *big.Int) {
+	next := new(big.Int)
+	if v.explicitFields != nil {
+		next.Set(v.explicitFields)
+	}
+	next.Or(next, field)
+	v.explicitFields = next
+}
+
+// SetView sets the View field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewPinUpdate) SetView(view string) {
+	v.View = view
+	v.require(viewPinUpdateFieldView)
+}
+
+// SetPinned sets the Pinned field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewPinUpdate) SetPinned(pinned bool) {
+	v.Pinned = pinned
+	v.require(viewPinUpdateFieldPinned)
+}
+
+func (v *ViewPinUpdate) UnmarshalJSON(data []byte) error {
+	type unmarshaler ViewPinUpdate
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*v = ViewPinUpdate(body)
+	return nil
+}
+
+func (v *ViewPinUpdate) MarshalJSON() ([]byte, error) {
+	type embed ViewPinUpdate
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*v),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, v.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	viewPublicationFieldView      = big.NewInt(1 << 0)
 	viewPublicationFieldBundle    = big.NewInt(1 << 1)
 	viewPublicationFieldDataAsOf  = big.NewInt(1 << 2)
@@ -642,18 +699,18 @@ func (v *ViewAPIRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
-	listPageViewResponseFieldItems      = big.NewInt(1 << 0)
-	listPageViewResponseFieldNextCursor = big.NewInt(1 << 1)
-	listPageViewResponseFieldTotal      = big.NewInt(1 << 2)
+	listPageViewListItemFieldItems      = big.NewInt(1 << 0)
+	listPageViewListItemFieldNextCursor = big.NewInt(1 << 1)
+	listPageViewListItemFieldTotal      = big.NewInt(1 << 2)
 )
 
-// listPageViewResponseRequiredNullableFields maps the wire names of ListPageViewResponse's required, nullable fields to their field bits.
-var listPageViewResponseRequiredNullableFields = map[string]*big.Int{
-	"next_cursor": listPageViewResponseFieldNextCursor,
+// listPageViewListItemRequiredNullableFields maps the wire names of ListPageViewListItem's required, nullable fields to their field bits.
+var listPageViewListItemRequiredNullableFields = map[string]*big.Int{
+	"next_cursor": listPageViewListItemFieldNextCursor,
 }
 
-type ListPageViewResponse struct {
-	Items      []*ViewResponse `json:"items" url:"items"`
+type ListPageViewListItem struct {
+	Items      []*ViewListItem `json:"items" url:"items"`
 	NextCursor *string         `json:"next_cursor,omitempty" url:"next_cursor,omitempty"`
 	Total      *int            `json:"total,omitempty" url:"total,omitempty"`
 
@@ -664,35 +721,35 @@ type ListPageViewResponse struct {
 	rawJSON         json.RawMessage
 }
 
-func (l *ListPageViewResponse) GetItems() []*ViewResponse {
+func (l *ListPageViewListItem) GetItems() []*ViewListItem {
 	if l == nil {
 		return nil
 	}
 	return l.Items
 }
 
-func (l *ListPageViewResponse) GetNextCursor() *string {
+func (l *ListPageViewListItem) GetNextCursor() *string {
 	if l == nil {
 		return nil
 	}
 	return l.NextCursor
 }
 
-func (l *ListPageViewResponse) GetTotal() *int {
+func (l *ListPageViewListItem) GetTotal() *int {
 	if l == nil {
 		return nil
 	}
 	return l.Total
 }
 
-func (l *ListPageViewResponse) GetExtraProperties() map[string]interface{} {
+func (l *ListPageViewListItem) GetExtraProperties() map[string]interface{} {
 	if l == nil {
 		return nil
 	}
 	return l.extraProperties
 }
 
-func (l *ListPageViewResponse) require(field *big.Int) {
+func (l *ListPageViewListItem) require(field *big.Int) {
 	next := new(big.Int)
 	if l.explicitFields != nil {
 		next.Set(l.explicitFields)
@@ -703,38 +760,38 @@ func (l *ListPageViewResponse) require(field *big.Int) {
 
 // SetItems sets the Items field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (l *ListPageViewResponse) SetItems(items []*ViewResponse) {
+func (l *ListPageViewListItem) SetItems(items []*ViewListItem) {
 	l.Items = items
-	l.require(listPageViewResponseFieldItems)
+	l.require(listPageViewListItemFieldItems)
 }
 
 // SetNextCursor sets the NextCursor field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (l *ListPageViewResponse) SetNextCursor(nextCursor *string) {
+func (l *ListPageViewListItem) SetNextCursor(nextCursor *string) {
 	l.NextCursor = nextCursor
-	l.require(listPageViewResponseFieldNextCursor)
+	l.require(listPageViewListItemFieldNextCursor)
 }
 
 // SetTotal sets the Total field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (l *ListPageViewResponse) SetTotal(total *int) {
+func (l *ListPageViewListItem) SetTotal(total *int) {
 	l.Total = total
-	l.require(listPageViewResponseFieldTotal)
+	l.require(listPageViewListItemFieldTotal)
 }
 
-func (l *ListPageViewResponse) UnmarshalJSON(data []byte) error {
-	type unmarshaler ListPageViewResponse
+func (l *ListPageViewListItem) UnmarshalJSON(data []byte) error {
+	type unmarshaler ListPageViewListItem
 	var value unmarshaler
 	if err := json.Unmarshal(data, &value); err != nil {
 		return err
 	}
-	*l = ListPageViewResponse(value)
+	*l = ListPageViewListItem(value)
 	extraProperties, err := internal.ExtractExtraProperties(data, *l)
 	if err != nil {
 		return err
 	}
 	l.extraProperties = extraProperties
-	presentFields, err := internal.ExplicitFieldsFromJSON(data, listPageViewResponseRequiredNullableFields)
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, listPageViewListItemRequiredNullableFields)
 	if err != nil {
 		return err
 	}
@@ -745,8 +802,8 @@ func (l *ListPageViewResponse) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (l *ListPageViewResponse) MarshalJSON() ([]byte, error) {
-	type embed ListPageViewResponse
+func (l *ListPageViewListItem) MarshalJSON() ([]byte, error) {
+	type embed ListPageViewListItem
 	var marshaler = struct {
 		embed
 	}{
@@ -756,7 +813,7 @@ func (l *ListPageViewResponse) MarshalJSON() ([]byte, error) {
 	return json.Marshal(explicitMarshaler)
 }
 
-func (l *ListPageViewResponse) String() string {
+func (l *ListPageViewListItem) String() string {
 	if l == nil {
 		return "<nil>"
 	}
@@ -2095,6 +2152,478 @@ func NewViewContractContractFromString(s string) (ViewContractContract, error) {
 
 func (v ViewContractContract) Ptr() *ViewContractContract {
 	return &v
+}
+
+var (
+	viewListItemFieldApprovedConfiguration = big.NewInt(1 << 0)
+	viewListItemFieldConfiguration         = big.NewInt(1 << 1)
+	viewListItemFieldDescription           = big.NewInt(1 << 2)
+	viewListItemFieldFailedRunID           = big.NewInt(1 << 3)
+	viewListItemFieldID                    = big.NewInt(1 << 4)
+	viewListItemFieldOriginChatID          = big.NewInt(1 << 5)
+	viewListItemFieldOwner                 = big.NewInt(1 << 6)
+	viewListItemFieldPinnedAt              = big.NewInt(1 << 7)
+	viewListItemFieldProfileRevision       = big.NewInt(1 << 8)
+	viewListItemFieldProfileScope          = big.NewInt(1 << 9)
+	viewListItemFieldProfileSummary        = big.NewInt(1 << 10)
+	viewListItemFieldPublication           = big.NewInt(1 << 11)
+	viewListItemFieldRevision              = big.NewInt(1 << 12)
+	viewListItemFieldSetupError            = big.NewInt(1 << 13)
+	viewListItemFieldSlug                  = big.NewInt(1 << 14)
+	viewListItemFieldStatus                = big.NewInt(1 << 15)
+	viewListItemFieldTitle                 = big.NewInt(1 << 16)
+)
+
+// viewListItemRequiredNullableFields maps the wire names of ViewListItem's required, nullable fields to their field bits.
+var viewListItemRequiredNullableFields = map[string]*big.Int{
+	"failed_run_id":    viewListItemFieldFailedRunID,
+	"origin_chat_id":   viewListItemFieldOriginChatID,
+	"profile_revision": viewListItemFieldProfileRevision,
+	"publication":      viewListItemFieldPublication,
+	"setup_error":      viewListItemFieldSetupError,
+}
+
+type ViewListItem struct {
+	ApprovedConfiguration *ViewConfiguration `json:"approved_configuration" url:"approved_configuration"`
+	Configuration         *ViewConfiguration `json:"configuration" url:"configuration"`
+	Description           string             `json:"description" url:"description"`
+	FailedRunID           *string            `json:"failed_run_id,omitempty" url:"failed_run_id,omitempty"`
+	ID                    string             `json:"id" url:"id"`
+	OriginChatID          *string            `json:"origin_chat_id,omitempty" url:"origin_chat_id,omitempty"`
+	Owner                 string             `json:"owner" url:"owner"`
+	PinnedAt              *time.Time         `json:"pinned_at,omitempty" url:"pinned_at,omitempty"`
+	ProfileRevision       *string            `json:"profile_revision,omitempty" url:"profile_revision,omitempty"`
+	ProfileScope          *string            `json:"profile_scope,omitempty" url:"profile_scope,omitempty"`
+	ProfileSummary        map[string]any     `json:"profile_summary,omitempty" url:"profile_summary,omitempty"`
+	Publication           *ViewReceipt       `json:"publication,omitempty" url:"publication,omitempty"`
+	Revision              int                `json:"revision" url:"revision"`
+	SetupError            *string            `json:"setup_error,omitempty" url:"setup_error,omitempty"`
+	Slug                  string             `json:"slug" url:"slug"`
+	Status                string             `json:"status" url:"status"`
+	Title                 string             `json:"title" url:"title"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (v *ViewListItem) GetApprovedConfiguration() *ViewConfiguration {
+	if v == nil {
+		return nil
+	}
+	return v.ApprovedConfiguration
+}
+
+func (v *ViewListItem) GetConfiguration() *ViewConfiguration {
+	if v == nil {
+		return nil
+	}
+	return v.Configuration
+}
+
+func (v *ViewListItem) GetDescription() string {
+	if v == nil {
+		return ""
+	}
+	return v.Description
+}
+
+func (v *ViewListItem) GetFailedRunID() *string {
+	if v == nil {
+		return nil
+	}
+	return v.FailedRunID
+}
+
+func (v *ViewListItem) GetID() string {
+	if v == nil {
+		return ""
+	}
+	return v.ID
+}
+
+func (v *ViewListItem) GetOriginChatID() *string {
+	if v == nil {
+		return nil
+	}
+	return v.OriginChatID
+}
+
+func (v *ViewListItem) GetOwner() string {
+	if v == nil {
+		return ""
+	}
+	return v.Owner
+}
+
+func (v *ViewListItem) GetPinnedAt() *time.Time {
+	if v == nil {
+		return nil
+	}
+	return v.PinnedAt
+}
+
+func (v *ViewListItem) GetProfileRevision() *string {
+	if v == nil {
+		return nil
+	}
+	return v.ProfileRevision
+}
+
+func (v *ViewListItem) GetProfileScope() *string {
+	if v == nil {
+		return nil
+	}
+	return v.ProfileScope
+}
+
+func (v *ViewListItem) GetProfileSummary() map[string]any {
+	if v == nil {
+		return nil
+	}
+	return v.ProfileSummary
+}
+
+func (v *ViewListItem) GetPublication() *ViewReceipt {
+	if v == nil {
+		return nil
+	}
+	return v.Publication
+}
+
+func (v *ViewListItem) GetRevision() int {
+	if v == nil {
+		return 0
+	}
+	return v.Revision
+}
+
+func (v *ViewListItem) GetSetupError() *string {
+	if v == nil {
+		return nil
+	}
+	return v.SetupError
+}
+
+func (v *ViewListItem) GetSlug() string {
+	if v == nil {
+		return ""
+	}
+	return v.Slug
+}
+
+func (v *ViewListItem) GetStatus() string {
+	if v == nil {
+		return ""
+	}
+	return v.Status
+}
+
+func (v *ViewListItem) GetTitle() string {
+	if v == nil {
+		return ""
+	}
+	return v.Title
+}
+
+func (v *ViewListItem) GetExtraProperties() map[string]interface{} {
+	if v == nil {
+		return nil
+	}
+	return v.extraProperties
+}
+
+func (v *ViewListItem) require(field *big.Int) {
+	next := new(big.Int)
+	if v.explicitFields != nil {
+		next.Set(v.explicitFields)
+	}
+	next.Or(next, field)
+	v.explicitFields = next
+}
+
+// SetApprovedConfiguration sets the ApprovedConfiguration field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetApprovedConfiguration(approvedConfiguration *ViewConfiguration) {
+	v.ApprovedConfiguration = approvedConfiguration
+	v.require(viewListItemFieldApprovedConfiguration)
+}
+
+// SetConfiguration sets the Configuration field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetConfiguration(configuration *ViewConfiguration) {
+	v.Configuration = configuration
+	v.require(viewListItemFieldConfiguration)
+}
+
+// SetDescription sets the Description field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetDescription(description string) {
+	v.Description = description
+	v.require(viewListItemFieldDescription)
+}
+
+// SetFailedRunID sets the FailedRunID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetFailedRunID(failedRunID *string) {
+	v.FailedRunID = failedRunID
+	v.require(viewListItemFieldFailedRunID)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetID(id string) {
+	v.ID = id
+	v.require(viewListItemFieldID)
+}
+
+// SetOriginChatID sets the OriginChatID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetOriginChatID(originChatID *string) {
+	v.OriginChatID = originChatID
+	v.require(viewListItemFieldOriginChatID)
+}
+
+// SetOwner sets the Owner field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetOwner(owner string) {
+	v.Owner = owner
+	v.require(viewListItemFieldOwner)
+}
+
+// SetPinnedAt sets the PinnedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetPinnedAt(pinnedAt *time.Time) {
+	v.PinnedAt = pinnedAt
+	v.require(viewListItemFieldPinnedAt)
+}
+
+// SetProfileRevision sets the ProfileRevision field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetProfileRevision(profileRevision *string) {
+	v.ProfileRevision = profileRevision
+	v.require(viewListItemFieldProfileRevision)
+}
+
+// SetProfileScope sets the ProfileScope field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetProfileScope(profileScope *string) {
+	v.ProfileScope = profileScope
+	v.require(viewListItemFieldProfileScope)
+}
+
+// SetProfileSummary sets the ProfileSummary field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetProfileSummary(profileSummary map[string]any) {
+	v.ProfileSummary = profileSummary
+	v.require(viewListItemFieldProfileSummary)
+}
+
+// SetPublication sets the Publication field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetPublication(publication *ViewReceipt) {
+	v.Publication = publication
+	v.require(viewListItemFieldPublication)
+}
+
+// SetRevision sets the Revision field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetRevision(revision int) {
+	v.Revision = revision
+	v.require(viewListItemFieldRevision)
+}
+
+// SetSetupError sets the SetupError field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetSetupError(setupError *string) {
+	v.SetupError = setupError
+	v.require(viewListItemFieldSetupError)
+}
+
+// SetSlug sets the Slug field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetSlug(slug string) {
+	v.Slug = slug
+	v.require(viewListItemFieldSlug)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetStatus(status string) {
+	v.Status = status
+	v.require(viewListItemFieldStatus)
+}
+
+// SetTitle sets the Title field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewListItem) SetTitle(title string) {
+	v.Title = title
+	v.require(viewListItemFieldTitle)
+}
+
+func (v *ViewListItem) UnmarshalJSON(data []byte) error {
+	type embed ViewListItem
+	var unmarshaler = struct {
+		embed
+		PinnedAt *internal.DateTime `json:"pinned_at,omitempty"`
+	}{
+		embed: embed(*v),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*v = ViewListItem(unmarshaler.embed)
+	v.PinnedAt = unmarshaler.PinnedAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *v)
+	if err != nil {
+		return err
+	}
+	v.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, viewListItemRequiredNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		v.require(presentFields)
+	}
+	v.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (v *ViewListItem) MarshalJSON() ([]byte, error) {
+	type embed ViewListItem
+	var marshaler = struct {
+		embed
+		PinnedAt *internal.DateTime `json:"pinned_at,omitempty"`
+	}{
+		embed:    embed(*v),
+		PinnedAt: internal.NewOptionalDateTime(v.PinnedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, v.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (v *ViewListItem) String() string {
+	if v == nil {
+		return "<nil>"
+	}
+	if len(v.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(v.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(v); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", v)
+}
+
+var (
+	viewPinResponseFieldPinnedAt = big.NewInt(1 << 0)
+)
+
+// viewPinResponseRequiredNullableFields maps the wire names of ViewPinResponse's required, nullable fields to their field bits.
+var viewPinResponseRequiredNullableFields = map[string]*big.Int{
+	"pinned_at": viewPinResponseFieldPinnedAt,
+}
+
+type ViewPinResponse struct {
+	PinnedAt *time.Time `json:"pinned_at,omitempty" url:"pinned_at,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (v *ViewPinResponse) GetPinnedAt() *time.Time {
+	if v == nil {
+		return nil
+	}
+	return v.PinnedAt
+}
+
+func (v *ViewPinResponse) GetExtraProperties() map[string]interface{} {
+	if v == nil {
+		return nil
+	}
+	return v.extraProperties
+}
+
+func (v *ViewPinResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if v.explicitFields != nil {
+		next.Set(v.explicitFields)
+	}
+	next.Or(next, field)
+	v.explicitFields = next
+}
+
+// SetPinnedAt sets the PinnedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *ViewPinResponse) SetPinnedAt(pinnedAt *time.Time) {
+	v.PinnedAt = pinnedAt
+	v.require(viewPinResponseFieldPinnedAt)
+}
+
+func (v *ViewPinResponse) UnmarshalJSON(data []byte) error {
+	type embed ViewPinResponse
+	var unmarshaler = struct {
+		embed
+		PinnedAt *internal.DateTime `json:"pinned_at,omitempty"`
+	}{
+		embed: embed(*v),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*v = ViewPinResponse(unmarshaler.embed)
+	v.PinnedAt = unmarshaler.PinnedAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *v)
+	if err != nil {
+		return err
+	}
+	v.extraProperties = extraProperties
+	presentFields, err := internal.ExplicitFieldsFromJSON(data, viewPinResponseRequiredNullableFields)
+	if err != nil {
+		return err
+	}
+	if presentFields != nil {
+		v.require(presentFields)
+	}
+	v.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (v *ViewPinResponse) MarshalJSON() ([]byte, error) {
+	type embed ViewPinResponse
+	var marshaler = struct {
+		embed
+		PinnedAt *internal.DateTime `json:"pinned_at,omitempty"`
+	}{
+		embed:    embed(*v),
+		PinnedAt: internal.NewOptionalDateTime(v.PinnedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, v.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (v *ViewPinResponse) String() string {
+	if v == nil {
+		return "<nil>"
+	}
+	if len(v.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(v.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(v); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", v)
 }
 
 var (

@@ -1622,6 +1622,33 @@ func TestFactoriesListScopedFactoryLineRunEventsWithWireMock(
 	VerifyRequestCount(t, "TestFactoriesListScopedFactoryLineRunEventsWithWireMock", "GET", "/factories/factory_id/line-runs/run_id/events", nil, 1)
 }
 
+func TestFactoriesStopScopedFactoryChatReplyWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &gosdk.StopScopedFactoryChatReplyRequest{
+		FactoryID: "factory_id",
+		RunID:     "run_id",
+	}
+	_, invocationErr := client.Factories.StopScopedFactoryChatReply(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestFactoriesStopScopedFactoryChatReplyWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestFactoriesStopScopedFactoryChatReplyWithWireMock", "POST", "/factories/factory_id/line-runs/run_id/manager-turn/stop", nil, 1)
+}
+
 func TestFactoriesGetMyFactoryLineRunMembershipWithWireMock(
 	t *testing.T,
 ) {

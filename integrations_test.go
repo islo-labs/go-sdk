@@ -4492,22 +4492,30 @@ func TestSettersMarkExplicitJiraForgeConnectResponse(t *testing.T) {
 
 }
 
-func TestSettersJiraPairCodeRequest(t *testing.T) {
+func TestSettersJiraGeneratedCodeResponse(t *testing.T) {
 	t.Run("SetCode", func(t *testing.T) {
-		obj := &JiraPairCodeRequest{}
+		obj := &JiraGeneratedCodeResponse{}
 		var fernTestValueCode string
 		obj.SetCode(fernTestValueCode)
 		assert.Equal(t, fernTestValueCode, obj.Code)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetExpiresIn", func(t *testing.T) {
+		obj := &JiraGeneratedCodeResponse{}
+		var fernTestValueExpiresIn int
+		obj.SetExpiresIn(fernTestValueExpiresIn)
+		assert.Equal(t, fernTestValueExpiresIn, obj.ExpiresIn)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
-func TestGettersJiraPairCodeRequest(t *testing.T) {
+func TestGettersJiraGeneratedCodeResponse(t *testing.T) {
 	t.Run("GetCode", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
-		obj := &JiraPairCodeRequest{}
+		obj := &JiraGeneratedCodeResponse{}
 		var expected string
 		obj.Code = expected
 
@@ -4517,7 +4525,7 @@ func TestGettersJiraPairCodeRequest(t *testing.T) {
 
 	t.Run("GetCode_NilReceiver", func(t *testing.T) {
 		t.Parallel()
-		var obj *JiraPairCodeRequest
+		var obj *JiraGeneratedCodeResponse
 		// Should not panic - getters should handle nil receiver gracefully
 		defer func() {
 			if r := recover(); r != nil {
@@ -4527,13 +4535,36 @@ func TestGettersJiraPairCodeRequest(t *testing.T) {
 		_ = obj.GetCode() // Should return zero value
 	})
 
+	t.Run("GetExpiresIn", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &JiraGeneratedCodeResponse{}
+		var expected int
+		obj.ExpiresIn = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetExpiresIn(), "getter should return the property value")
+	})
+
+	t.Run("GetExpiresIn_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *JiraGeneratedCodeResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetExpiresIn() // Should return zero value
+	})
+
 }
 
-func TestSettersMarkExplicitJiraPairCodeRequest(t *testing.T) {
+func TestSettersMarkExplicitJiraGeneratedCodeResponse(t *testing.T) {
 	t.Run("SetCode_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
-		obj := &JiraPairCodeRequest{}
+		obj := &JiraGeneratedCodeResponse{}
 		var fernTestValueCode string
 
 		// Act
@@ -4561,85 +4592,14 @@ func TestSettersMarkExplicitJiraPairCodeRequest(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
-}
-
-func TestSettersJiraPairPreviewResponse(t *testing.T) {
-	t.Run("SetHostname", func(t *testing.T) {
-		obj := &JiraPairPreviewResponse{}
-		var fernTestValueHostname string
-		obj.SetHostname(fernTestValueHostname)
-		assert.Equal(t, fernTestValueHostname, obj.Hostname)
-		assert.NotNil(t, obj.explicitFields)
-	})
-
-	t.Run("SetState", func(t *testing.T) {
-		obj := &JiraPairPreviewResponse{}
-		var fernTestValueState JiraPairCodeState
-		obj.SetState(fernTestValueState)
-		assert.Equal(t, fernTestValueState, obj.State)
-		assert.NotNil(t, obj.explicitFields)
-	})
-
-}
-
-func TestGettersJiraPairPreviewResponse(t *testing.T) {
-	t.Run("GetHostname", func(t *testing.T) {
+	t.Run("SetExpiresIn_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
-		obj := &JiraPairPreviewResponse{}
-		var expected string
-		obj.Hostname = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetHostname(), "getter should return the property value")
-	})
-
-	t.Run("GetHostname_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *JiraPairPreviewResponse
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetHostname() // Should return zero value
-	})
-
-	t.Run("GetState", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &JiraPairPreviewResponse{}
-		var expected JiraPairCodeState
-		obj.State = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetState(), "getter should return the property value")
-	})
-
-	t.Run("GetState_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *JiraPairPreviewResponse
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetState() // Should return zero value
-	})
-
-}
-
-func TestSettersMarkExplicitJiraPairPreviewResponse(t *testing.T) {
-	t.Run("SetHostname_MarksExplicit", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &JiraPairPreviewResponse{}
-		var fernTestValueHostname string
+		obj := &JiraGeneratedCodeResponse{}
+		var fernTestValueExpiresIn int
 
 		// Act
-		obj.SetHostname(fernTestValueHostname)
+		obj.SetExpiresIn(fernTestValueExpiresIn)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -4663,14 +4623,54 @@ func TestSettersMarkExplicitJiraPairPreviewResponse(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
-	t.Run("SetState_MarksExplicit", func(t *testing.T) {
+}
+
+func TestSettersJiraPendingRequest(t *testing.T) {
+	t.Run("SetPairingID", func(t *testing.T) {
+		obj := &JiraPendingRequest{}
+		var fernTestValuePairingID string
+		obj.SetPairingID(fernTestValuePairingID)
+		assert.Equal(t, fernTestValuePairingID, obj.PairingID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersJiraPendingRequest(t *testing.T) {
+	t.Run("GetPairingID", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
-		obj := &JiraPairPreviewResponse{}
-		var fernTestValueState JiraPairCodeState
+		obj := &JiraPendingRequest{}
+		var expected string
+		obj.PairingID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetPairingID(), "getter should return the property value")
+	})
+
+	t.Run("GetPairingID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *JiraPendingRequest
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetPairingID() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitJiraPendingRequest(t *testing.T) {
+	t.Run("SetPairingID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &JiraPendingRequest{}
+		var fernTestValuePairingID string
 
 		// Act
-		obj.SetState(fernTestValueState)
+		obj.SetPairingID(fernTestValuePairingID)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -5071,6 +5071,201 @@ func TestSettersMarkExplicitJiraSiteResponse(t *testing.T) {
 
 		// Act
 		obj.SetState(fernTestValueState)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
+func TestSettersJiraTenantPairPreviewResponse(t *testing.T) {
+	t.Run("SetHostname", func(t *testing.T) {
+		obj := &JiraTenantPairPreviewResponse{}
+		var fernTestValueHostname string
+		obj.SetHostname(fernTestValueHostname)
+		assert.Equal(t, fernTestValueHostname, obj.Hostname)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetState", func(t *testing.T) {
+		obj := &JiraTenantPairPreviewResponse{}
+		var fernTestValueState JiraPairCodeState
+		obj.SetState(fernTestValueState)
+		assert.Equal(t, fernTestValueState, obj.State)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetWorkspaceName", func(t *testing.T) {
+		obj := &JiraTenantPairPreviewResponse{}
+		var fernTestValueWorkspaceName string
+		obj.SetWorkspaceName(fernTestValueWorkspaceName)
+		assert.Equal(t, fernTestValueWorkspaceName, obj.WorkspaceName)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersJiraTenantPairPreviewResponse(t *testing.T) {
+	t.Run("GetHostname", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &JiraTenantPairPreviewResponse{}
+		var expected string
+		obj.Hostname = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetHostname(), "getter should return the property value")
+	})
+
+	t.Run("GetHostname_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *JiraTenantPairPreviewResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetHostname() // Should return zero value
+	})
+
+	t.Run("GetState", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &JiraTenantPairPreviewResponse{}
+		var expected JiraPairCodeState
+		obj.State = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetState(), "getter should return the property value")
+	})
+
+	t.Run("GetState_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *JiraTenantPairPreviewResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetState() // Should return zero value
+	})
+
+	t.Run("GetWorkspaceName", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &JiraTenantPairPreviewResponse{}
+		var expected string
+		obj.WorkspaceName = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetWorkspaceName(), "getter should return the property value")
+	})
+
+	t.Run("GetWorkspaceName_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *JiraTenantPairPreviewResponse
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetWorkspaceName() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitJiraTenantPairPreviewResponse(t *testing.T) {
+	t.Run("SetHostname_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &JiraTenantPairPreviewResponse{}
+		var fernTestValueHostname string
+
+		// Act
+		obj.SetHostname(fernTestValueHostname)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetState_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &JiraTenantPairPreviewResponse{}
+		var fernTestValueState JiraPairCodeState
+
+		// Act
+		obj.SetState(fernTestValueState)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetWorkspaceName_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &JiraTenantPairPreviewResponse{}
+		var fernTestValueWorkspaceName string
+
+		// Act
+		obj.SetWorkspaceName(fernTestValueWorkspaceName)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -11371,11 +11566,11 @@ func TestJSONMarshalingJiraForgeConnectResponse(t *testing.T) {
 	})
 }
 
-func TestJSONMarshalingJiraPairCodeRequest(t *testing.T) {
+func TestJSONMarshalingJiraGeneratedCodeResponse(t *testing.T) {
 	t.Run("MarshalUnmarshal", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
-		obj := &JiraPairCodeRequest{}
+		obj := &JiraGeneratedCodeResponse{}
 
 		// Act - Marshal to JSON
 		data, err := json.Marshal(obj)
@@ -11384,31 +11579,31 @@ func TestJSONMarshalingJiraPairCodeRequest(t *testing.T) {
 		assert.NotEmpty(t, data, "marshaled data should not be empty")
 
 		// Unmarshal back and verify round-trip
-		var unmarshaled JiraPairCodeRequest
+		var unmarshaled JiraGeneratedCodeResponse
 		err = json.Unmarshal(data, &unmarshaled)
 		assert.NoError(t, err, "round-trip unmarshal should succeed")
 	})
 
 	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
 		t.Parallel()
-		var obj JiraPairCodeRequest
+		var obj JiraGeneratedCodeResponse
 		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
 		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
 	})
 
 	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
 		t.Parallel()
-		var obj JiraPairCodeRequest
+		var obj JiraGeneratedCodeResponse
 		err := json.Unmarshal([]byte(`{}`), &obj)
 		assert.NoError(t, err, "unmarshaling empty object should succeed")
 	})
 }
 
-func TestJSONMarshalingJiraPairPreviewResponse(t *testing.T) {
+func TestJSONMarshalingJiraPendingRequest(t *testing.T) {
 	t.Run("MarshalUnmarshal", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
-		obj := &JiraPairPreviewResponse{}
+		obj := &JiraPendingRequest{}
 
 		// Act - Marshal to JSON
 		data, err := json.Marshal(obj)
@@ -11417,21 +11612,21 @@ func TestJSONMarshalingJiraPairPreviewResponse(t *testing.T) {
 		assert.NotEmpty(t, data, "marshaled data should not be empty")
 
 		// Unmarshal back and verify round-trip
-		var unmarshaled JiraPairPreviewResponse
+		var unmarshaled JiraPendingRequest
 		err = json.Unmarshal(data, &unmarshaled)
 		assert.NoError(t, err, "round-trip unmarshal should succeed")
 	})
 
 	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
 		t.Parallel()
-		var obj JiraPairPreviewResponse
+		var obj JiraPendingRequest
 		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
 		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
 	})
 
 	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
 		t.Parallel()
-		var obj JiraPairPreviewResponse
+		var obj JiraPendingRequest
 		err := json.Unmarshal([]byte(`{}`), &obj)
 		assert.NoError(t, err, "unmarshaling empty object should succeed")
 	})
@@ -11498,6 +11693,39 @@ func TestJSONMarshalingJiraSiteResponse(t *testing.T) {
 	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
 		t.Parallel()
 		var obj JiraSiteResponse
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
+func TestJSONMarshalingJiraTenantPairPreviewResponse(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &JiraTenantPairPreviewResponse{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled JiraTenantPairPreviewResponse
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj JiraTenantPairPreviewResponse
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj JiraTenantPairPreviewResponse
 		err := json.Unmarshal([]byte(`{}`), &obj)
 		assert.NoError(t, err, "unmarshaling empty object should succeed")
 	})
@@ -12454,33 +12682,33 @@ func TestStringJiraForgeConnectResponse(t *testing.T) {
 	})
 }
 
-func TestStringJiraPairCodeRequest(t *testing.T) {
+func TestStringJiraGeneratedCodeResponse(t *testing.T) {
 	t.Run("StringMethod", func(t *testing.T) {
 		t.Parallel()
-		obj := &JiraPairCodeRequest{}
+		obj := &JiraGeneratedCodeResponse{}
 		result := obj.String()
 		assert.NotEmpty(t, result, "String() should return a non-empty representation")
 	})
 
 	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
 		t.Parallel()
-		var obj *JiraPairCodeRequest
+		var obj *JiraGeneratedCodeResponse
 		result := obj.String()
 		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
 	})
 }
 
-func TestStringJiraPairPreviewResponse(t *testing.T) {
+func TestStringJiraPendingRequest(t *testing.T) {
 	t.Run("StringMethod", func(t *testing.T) {
 		t.Parallel()
-		obj := &JiraPairPreviewResponse{}
+		obj := &JiraPendingRequest{}
 		result := obj.String()
 		assert.NotEmpty(t, result, "String() should return a non-empty representation")
 	})
 
 	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
 		t.Parallel()
-		var obj *JiraPairPreviewResponse
+		var obj *JiraPendingRequest
 		result := obj.String()
 		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
 	})
@@ -12513,6 +12741,22 @@ func TestStringJiraSiteResponse(t *testing.T) {
 	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *JiraSiteResponse
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
+func TestStringJiraTenantPairPreviewResponse(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &JiraTenantPairPreviewResponse{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *JiraTenantPairPreviewResponse
 		result := obj.String()
 		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
 	})
@@ -13159,10 +13403,10 @@ func TestExtraPropertiesJiraForgeConnectResponse(t *testing.T) {
 	})
 }
 
-func TestExtraPropertiesJiraPairCodeRequest(t *testing.T) {
+func TestExtraPropertiesJiraGeneratedCodeResponse(t *testing.T) {
 	t.Run("GetExtraProperties", func(t *testing.T) {
 		t.Parallel()
-		obj := &JiraPairCodeRequest{}
+		obj := &JiraGeneratedCodeResponse{}
 		// Should not panic when calling GetExtraProperties()
 		defer func() {
 			if r := recover(); r != nil {
@@ -13176,16 +13420,16 @@ func TestExtraPropertiesJiraPairCodeRequest(t *testing.T) {
 
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
-		var obj *JiraPairCodeRequest
+		var obj *JiraGeneratedCodeResponse
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})
 }
 
-func TestExtraPropertiesJiraPairPreviewResponse(t *testing.T) {
+func TestExtraPropertiesJiraPendingRequest(t *testing.T) {
 	t.Run("GetExtraProperties", func(t *testing.T) {
 		t.Parallel()
-		obj := &JiraPairPreviewResponse{}
+		obj := &JiraPendingRequest{}
 		// Should not panic when calling GetExtraProperties()
 		defer func() {
 			if r := recover(); r != nil {
@@ -13199,7 +13443,7 @@ func TestExtraPropertiesJiraPairPreviewResponse(t *testing.T) {
 
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
-		var obj *JiraPairPreviewResponse
+		var obj *JiraPendingRequest
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})
@@ -13246,6 +13490,29 @@ func TestExtraPropertiesJiraSiteResponse(t *testing.T) {
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *JiraSiteResponse
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesJiraTenantPairPreviewResponse(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &JiraTenantPairPreviewResponse{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *JiraTenantPairPreviewResponse
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})

@@ -4899,6 +4899,61 @@ client.Factories.ListScopedFactoryLineRunEvents(
 </dl>
 </details>
 
+<details><summary><code>client.Factories.StopScopedFactoryChatReply(FactoryID, RunID) -> *gosdk.LineRunConversation</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &gosdk.StopScopedFactoryChatReplyRequest{
+    FactoryID: "factory_id",
+    RunID: "run_id",
+}
+client.Factories.StopScopedFactoryChatReply(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**factoryID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**runID:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.Factories.GetMyFactoryLineRunMembership(FactoryID, RunID) -> *gosdk.CollaboratorMembership</code></summary>
 <dl>
 <dd>
@@ -7650,6 +7705,165 @@ client.Agents.GetTenantAgentChatInputs(
 </dl>
 </details>
 
+## Changes
+<details><summary><code>client.Changes.UpdateFactoryChangePhase(FactoryID, ChangeID, request) -> *gosdk.FactoryChangeState</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &gosdk.ChangePhaseUpdate{
+    FactoryID: "factory_id",
+    ChangeID: "change_id",
+    ExpectedPhase: gosdk.ChangePhaseProposed,
+    IdempotencyKey: "idempotency_key",
+    Phase: gosdk.ChangePhaseProposed,
+}
+client.Changes.UpdateFactoryChangePhase(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**factoryID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**changeID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**expectedPhase:** `*gosdk.ChangePhase` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**idempotencyKey:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**phase:** `*gosdk.ChangePhase` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Events
+<details><summary><code>client.Events.EmitFactoryEvent(FactoryID, request) -> *gosdk.IsloCloudEventOutput</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &gosdk.EventEmitRequest{
+    FactoryID: "factory_id",
+    Data: map[string]any{
+        "key": "value",
+    },
+    IdempotencyKey: "idempotency_key",
+    Type: "type",
+}
+client.Events.EmitFactoryEvent(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**factoryID:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**data:** `map[string]any` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**idempotencyKey:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**type_:** `string` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Machines
 <details><summary><code>client.Machines.ListFactoryMachines(Factory) -> *gosdk.ListPageMachineResponse</code></summary>
 <dl>
@@ -8946,6 +9160,52 @@ client.Factory.ListFactoryLineRunEvents(
 <dd>
 
 **eventTypes:** `[]string` — Restrict the timeline to these event types
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Factory.StopFactoryChatReply(RunID) -> *gosdk.LineRunConversation</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &gosdk.StopFactoryChatReplyRequest{
+    RunID: "run_id",
+}
+client.Factory.StopFactoryChatReply(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**runID:** `string` 
     
 </dd>
 </dl>
@@ -10995,7 +11255,7 @@ client.Integrations.ConnectAtlassianForge(
 </dl>
 </details>
 
-<details><summary><code>client.Integrations.ConfirmAtlassianForgePairCode(request) -> *gosdk.JiraSiteResponse</code></summary>
+<details><summary><code>client.Integrations.ConfirmAtlassianForgePairCode() -> error</code></summary>
 <dl>
 <dd>
 
@@ -11008,10 +11268,91 @@ client.Integrations.ConnectAtlassianForge(
 <dd>
 
 ```go
-request := &gosdk.JiraPairCodeRequest{
-    Code: "code",
-}
 client.Integrations.ConfirmAtlassianForgePairCode(
+    context.TODO(),
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Integrations.PreviewAtlassianForgePairCode() -> error</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+client.Integrations.PreviewAtlassianForgePairCode(
+    context.TODO(),
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Integrations.GenerateAtlassianForgePairingCode() -> *gosdk.JiraGeneratedCodeResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+client.Integrations.GenerateAtlassianForgePairingCode(
+    context.TODO(),
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Integrations.ConfirmAtlassianForgePendingPairing(request) -> *gosdk.JiraSiteResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &gosdk.JiraPendingRequest{
+    PairingID: "pairing_id",
+}
+client.Integrations.ConfirmAtlassianForgePendingPairing(
     context.TODO(),
     request,
 )
@@ -11029,7 +11370,7 @@ client.Integrations.ConfirmAtlassianForgePairCode(
 <dl>
 <dd>
 
-**request:** `*gosdk.JiraPairCodeRequest` 
+**request:** `*gosdk.JiraPendingRequest` 
     
 </dd>
 </dl>
@@ -11041,7 +11382,7 @@ client.Integrations.ConfirmAtlassianForgePairCode(
 </dl>
 </details>
 
-<details><summary><code>client.Integrations.PreviewAtlassianForgePairCode(request) -> *gosdk.JiraPairPreviewResponse</code></summary>
+<details><summary><code>client.Integrations.PreviewAtlassianForgePendingPairing(request) -> *gosdk.JiraTenantPairPreviewResponse</code></summary>
 <dl>
 <dd>
 
@@ -11054,10 +11395,10 @@ client.Integrations.ConfirmAtlassianForgePairCode(
 <dd>
 
 ```go
-request := &gosdk.JiraPairCodeRequest{
-    Code: "code",
+request := &gosdk.JiraPendingRequest{
+    PairingID: "pairing_id",
 }
-client.Integrations.PreviewAtlassianForgePairCode(
+client.Integrations.PreviewAtlassianForgePendingPairing(
     context.TODO(),
     request,
 )
@@ -11075,7 +11416,7 @@ client.Integrations.PreviewAtlassianForgePairCode(
 <dl>
 <dd>
 
-**request:** `*gosdk.JiraPairCodeRequest` 
+**request:** `*gosdk.JiraPendingRequest` 
     
 </dd>
 </dl>
@@ -14962,7 +15303,7 @@ client.Tenants.ListTenantUserIdentifiers(
 </details>
 
 ## Views
-<details><summary><code>client.Views.ListViews() -> *gosdk.ListPageViewResponse</code></summary>
+<details><summary><code>client.Views.ListViews() -> *gosdk.ListPageViewListItem</code></summary>
 <dl>
 <dd>
 
@@ -15417,6 +15758,61 @@ client.Views.ViewContent(
 <dd>
 
 **revision:** `int` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Views.PinView(View, request) -> *gosdk.ViewPinResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &gosdk.ViewPinUpdate{
+    View: "view",
+    Pinned: true,
+}
+client.Views.PinView(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**view:** `string` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pinned:** `bool` 
     
 </dd>
 </dl>

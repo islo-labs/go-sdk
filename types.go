@@ -3032,17 +3032,19 @@ func (c *ChatAttachmentReference) String() string {
 var (
 	chatLineRunFieldCompletedAt      = big.NewInt(1 << 0)
 	chatLineRunFieldCreatedAt        = big.NewInt(1 << 1)
-	chatLineRunFieldFactoryKey       = big.NewInt(1 << 2)
-	chatLineRunFieldName             = big.NewInt(1 << 3)
-	chatLineRunFieldRunID            = big.NewInt(1 << 4)
-	chatLineRunFieldStartedAt        = big.NewInt(1 << 5)
-	chatLineRunFieldStatus           = big.NewInt(1 << 6)
-	chatLineRunFieldWaitingForAnswer = big.NewInt(1 << 7)
+	chatLineRunFieldErrorSummary     = big.NewInt(1 << 2)
+	chatLineRunFieldFactoryKey       = big.NewInt(1 << 3)
+	chatLineRunFieldName             = big.NewInt(1 << 4)
+	chatLineRunFieldRunID            = big.NewInt(1 << 5)
+	chatLineRunFieldStartedAt        = big.NewInt(1 << 6)
+	chatLineRunFieldStatus           = big.NewInt(1 << 7)
+	chatLineRunFieldWaitingForAnswer = big.NewInt(1 << 8)
 )
 
 type ChatLineRun struct {
 	CompletedAt      *time.Time `json:"completed_at,omitempty" url:"completed_at,omitempty"`
 	CreatedAt        time.Time  `json:"created_at" url:"created_at"`
+	ErrorSummary     *string    `json:"error_summary,omitempty" url:"error_summary,omitempty"`
 	FactoryKey       string     `json:"factory_key" url:"factory_key"`
 	Name             string     `json:"name" url:"name"`
 	RunID            string     `json:"run_id" url:"run_id"`
@@ -3069,6 +3071,13 @@ func (c *ChatLineRun) GetCreatedAt() time.Time {
 		return time.Time{}
 	}
 	return c.CreatedAt
+}
+
+func (c *ChatLineRun) GetErrorSummary() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ErrorSummary
 }
 
 func (c *ChatLineRun) GetFactoryKey() string {
@@ -3141,6 +3150,13 @@ func (c *ChatLineRun) SetCompletedAt(completedAt *time.Time) {
 func (c *ChatLineRun) SetCreatedAt(createdAt time.Time) {
 	c.CreatedAt = createdAt
 	c.require(chatLineRunFieldCreatedAt)
+}
+
+// SetErrorSummary sets the ErrorSummary field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChatLineRun) SetErrorSummary(errorSummary *string) {
+	c.ErrorSummary = errorSummary
+	c.require(chatLineRunFieldErrorSummary)
 }
 
 // SetFactoryKey sets the FactoryKey field and marks it as non-optional;
@@ -6366,6 +6382,864 @@ func (e *ErrorResponse) String() string {
 }
 
 var (
+	eventDeclarationFieldSchema = big.NewInt(1 << 0)
+)
+
+type EventDeclaration struct {
+	Schema map[string]any `json:"schema" url:"schema"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (e *EventDeclaration) GetSchema() map[string]any {
+	if e == nil {
+		return nil
+	}
+	return e.Schema
+}
+
+func (e *EventDeclaration) GetExtraProperties() map[string]interface{} {
+	if e == nil {
+		return nil
+	}
+	return e.extraProperties
+}
+
+func (e *EventDeclaration) require(field *big.Int) {
+	next := new(big.Int)
+	if e.explicitFields != nil {
+		next.Set(e.explicitFields)
+	}
+	next.Or(next, field)
+	e.explicitFields = next
+}
+
+// SetSchema sets the Schema field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventDeclaration) SetSchema(schema map[string]any) {
+	e.Schema = schema
+	e.require(eventDeclarationFieldSchema)
+}
+
+func (e *EventDeclaration) UnmarshalJSON(data []byte) error {
+	type unmarshaler EventDeclaration
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*e = EventDeclaration(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *e)
+	if err != nil {
+		return err
+	}
+	e.extraProperties = extraProperties
+	e.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (e *EventDeclaration) MarshalJSON() ([]byte, error) {
+	type embed EventDeclaration
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*e),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, e.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (e *EventDeclaration) String() string {
+	if e == nil {
+		return "<nil>"
+	}
+	if len(e.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(e.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(e); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", e)
+}
+
+var (
+	eventMatchInputFieldAllRepositories = big.NewInt(1 << 0)
+	eventMatchInputFieldChange          = big.NewInt(1 << 1)
+	eventMatchInputFieldCurrentHead     = big.NewInt(1 << 2)
+	eventMatchInputFieldEvent           = big.NewInt(1 << 3)
+	eventMatchInputFieldFilters         = big.NewInt(1 << 4)
+)
+
+type EventMatchInput struct {
+	AllRepositories *bool                 `json:"all_repositories,omitempty" url:"all_repositories,omitempty"`
+	Change          *bool                 `json:"change,omitempty" url:"change,omitempty"`
+	CurrentHead     *bool                 `json:"current_head,omitempty" url:"current_head,omitempty"`
+	Event           string                `json:"event" url:"event"`
+	Filters         []*LineConditionInput `json:"filters,omitempty" url:"filters,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (e *EventMatchInput) GetAllRepositories() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.AllRepositories
+}
+
+func (e *EventMatchInput) GetChange() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.Change
+}
+
+func (e *EventMatchInput) GetCurrentHead() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.CurrentHead
+}
+
+func (e *EventMatchInput) GetEvent() string {
+	if e == nil {
+		return ""
+	}
+	return e.Event
+}
+
+func (e *EventMatchInput) GetFilters() []*LineConditionInput {
+	if e == nil {
+		return nil
+	}
+	return e.Filters
+}
+
+func (e *EventMatchInput) GetExtraProperties() map[string]interface{} {
+	if e == nil {
+		return nil
+	}
+	return e.extraProperties
+}
+
+func (e *EventMatchInput) require(field *big.Int) {
+	next := new(big.Int)
+	if e.explicitFields != nil {
+		next.Set(e.explicitFields)
+	}
+	next.Or(next, field)
+	e.explicitFields = next
+}
+
+// SetAllRepositories sets the AllRepositories field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventMatchInput) SetAllRepositories(allRepositories *bool) {
+	e.AllRepositories = allRepositories
+	e.require(eventMatchInputFieldAllRepositories)
+}
+
+// SetChange sets the Change field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventMatchInput) SetChange(change *bool) {
+	e.Change = change
+	e.require(eventMatchInputFieldChange)
+}
+
+// SetCurrentHead sets the CurrentHead field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventMatchInput) SetCurrentHead(currentHead *bool) {
+	e.CurrentHead = currentHead
+	e.require(eventMatchInputFieldCurrentHead)
+}
+
+// SetEvent sets the Event field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventMatchInput) SetEvent(event string) {
+	e.Event = event
+	e.require(eventMatchInputFieldEvent)
+}
+
+// SetFilters sets the Filters field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventMatchInput) SetFilters(filters []*LineConditionInput) {
+	e.Filters = filters
+	e.require(eventMatchInputFieldFilters)
+}
+
+func (e *EventMatchInput) UnmarshalJSON(data []byte) error {
+	type unmarshaler EventMatchInput
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*e = EventMatchInput(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *e)
+	if err != nil {
+		return err
+	}
+	e.extraProperties = extraProperties
+	e.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (e *EventMatchInput) MarshalJSON() ([]byte, error) {
+	type embed EventMatchInput
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*e),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, e.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (e *EventMatchInput) String() string {
+	if e == nil {
+		return "<nil>"
+	}
+	if len(e.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(e.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(e); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", e)
+}
+
+var (
+	eventMatchOutputFieldAllRepositories = big.NewInt(1 << 0)
+	eventMatchOutputFieldChange          = big.NewInt(1 << 1)
+	eventMatchOutputFieldCurrentHead     = big.NewInt(1 << 2)
+	eventMatchOutputFieldEvent           = big.NewInt(1 << 3)
+	eventMatchOutputFieldFilters         = big.NewInt(1 << 4)
+)
+
+type EventMatchOutput struct {
+	AllRepositories *bool                  `json:"all_repositories,omitempty" url:"all_repositories,omitempty"`
+	Change          *bool                  `json:"change,omitempty" url:"change,omitempty"`
+	CurrentHead     *bool                  `json:"current_head,omitempty" url:"current_head,omitempty"`
+	Event           string                 `json:"event" url:"event"`
+	Filters         []*LineConditionOutput `json:"filters,omitempty" url:"filters,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (e *EventMatchOutput) GetAllRepositories() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.AllRepositories
+}
+
+func (e *EventMatchOutput) GetChange() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.Change
+}
+
+func (e *EventMatchOutput) GetCurrentHead() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.CurrentHead
+}
+
+func (e *EventMatchOutput) GetEvent() string {
+	if e == nil {
+		return ""
+	}
+	return e.Event
+}
+
+func (e *EventMatchOutput) GetFilters() []*LineConditionOutput {
+	if e == nil {
+		return nil
+	}
+	return e.Filters
+}
+
+func (e *EventMatchOutput) GetExtraProperties() map[string]interface{} {
+	if e == nil {
+		return nil
+	}
+	return e.extraProperties
+}
+
+func (e *EventMatchOutput) require(field *big.Int) {
+	next := new(big.Int)
+	if e.explicitFields != nil {
+		next.Set(e.explicitFields)
+	}
+	next.Or(next, field)
+	e.explicitFields = next
+}
+
+// SetAllRepositories sets the AllRepositories field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventMatchOutput) SetAllRepositories(allRepositories *bool) {
+	e.AllRepositories = allRepositories
+	e.require(eventMatchOutputFieldAllRepositories)
+}
+
+// SetChange sets the Change field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventMatchOutput) SetChange(change *bool) {
+	e.Change = change
+	e.require(eventMatchOutputFieldChange)
+}
+
+// SetCurrentHead sets the CurrentHead field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventMatchOutput) SetCurrentHead(currentHead *bool) {
+	e.CurrentHead = currentHead
+	e.require(eventMatchOutputFieldCurrentHead)
+}
+
+// SetEvent sets the Event field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventMatchOutput) SetEvent(event string) {
+	e.Event = event
+	e.require(eventMatchOutputFieldEvent)
+}
+
+// SetFilters sets the Filters field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventMatchOutput) SetFilters(filters []*LineConditionOutput) {
+	e.Filters = filters
+	e.require(eventMatchOutputFieldFilters)
+}
+
+func (e *EventMatchOutput) UnmarshalJSON(data []byte) error {
+	type unmarshaler EventMatchOutput
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*e = EventMatchOutput(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *e)
+	if err != nil {
+		return err
+	}
+	e.extraProperties = extraProperties
+	e.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (e *EventMatchOutput) MarshalJSON() ([]byte, error) {
+	type embed EventMatchOutput
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*e),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, e.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (e *EventMatchOutput) String() string {
+	if e == nil {
+		return "<nil>"
+	}
+	if len(e.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(e.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(e); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", e)
+}
+
+var (
+	eventSignalInputFieldAllRepositories = big.NewInt(1 << 0)
+	eventSignalInputFieldChange          = big.NewInt(1 << 1)
+	eventSignalInputFieldCoalesceSeconds = big.NewInt(1 << 2)
+	eventSignalInputFieldCurrentHead     = big.NewInt(1 << 3)
+	eventSignalInputFieldDelivery        = big.NewInt(1 << 4)
+	eventSignalInputFieldEvent           = big.NewInt(1 << 5)
+	eventSignalInputFieldFilters         = big.NewInt(1 << 6)
+	eventSignalInputFieldLatestWins      = big.NewInt(1 << 7)
+	eventSignalInputFieldStage           = big.NewInt(1 << 8)
+)
+
+type EventSignalInput struct {
+	AllRepositories *bool                     `json:"all_repositories,omitempty" url:"all_repositories,omitempty"`
+	Change          *bool                     `json:"change,omitempty" url:"change,omitempty"`
+	CoalesceSeconds *int                      `json:"coalesce_seconds,omitempty" url:"coalesce_seconds,omitempty"`
+	CurrentHead     *bool                     `json:"current_head,omitempty" url:"current_head,omitempty"`
+	Delivery        *EventSignalInputDelivery `json:"delivery,omitempty" url:"delivery,omitempty"`
+	Event           string                    `json:"event" url:"event"`
+	Filters         []*LineConditionInput     `json:"filters,omitempty" url:"filters,omitempty"`
+	LatestWins      *bool                     `json:"latest_wins,omitempty" url:"latest_wins,omitempty"`
+	Stage           string                    `json:"stage" url:"stage"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (e *EventSignalInput) GetAllRepositories() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.AllRepositories
+}
+
+func (e *EventSignalInput) GetChange() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.Change
+}
+
+func (e *EventSignalInput) GetCoalesceSeconds() *int {
+	if e == nil {
+		return nil
+	}
+	return e.CoalesceSeconds
+}
+
+func (e *EventSignalInput) GetCurrentHead() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.CurrentHead
+}
+
+func (e *EventSignalInput) GetDelivery() *EventSignalInputDelivery {
+	if e == nil {
+		return nil
+	}
+	return e.Delivery
+}
+
+func (e *EventSignalInput) GetEvent() string {
+	if e == nil {
+		return ""
+	}
+	return e.Event
+}
+
+func (e *EventSignalInput) GetFilters() []*LineConditionInput {
+	if e == nil {
+		return nil
+	}
+	return e.Filters
+}
+
+func (e *EventSignalInput) GetLatestWins() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.LatestWins
+}
+
+func (e *EventSignalInput) GetStage() string {
+	if e == nil {
+		return ""
+	}
+	return e.Stage
+}
+
+func (e *EventSignalInput) GetExtraProperties() map[string]interface{} {
+	if e == nil {
+		return nil
+	}
+	return e.extraProperties
+}
+
+func (e *EventSignalInput) require(field *big.Int) {
+	next := new(big.Int)
+	if e.explicitFields != nil {
+		next.Set(e.explicitFields)
+	}
+	next.Or(next, field)
+	e.explicitFields = next
+}
+
+// SetAllRepositories sets the AllRepositories field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalInput) SetAllRepositories(allRepositories *bool) {
+	e.AllRepositories = allRepositories
+	e.require(eventSignalInputFieldAllRepositories)
+}
+
+// SetChange sets the Change field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalInput) SetChange(change *bool) {
+	e.Change = change
+	e.require(eventSignalInputFieldChange)
+}
+
+// SetCoalesceSeconds sets the CoalesceSeconds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalInput) SetCoalesceSeconds(coalesceSeconds *int) {
+	e.CoalesceSeconds = coalesceSeconds
+	e.require(eventSignalInputFieldCoalesceSeconds)
+}
+
+// SetCurrentHead sets the CurrentHead field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalInput) SetCurrentHead(currentHead *bool) {
+	e.CurrentHead = currentHead
+	e.require(eventSignalInputFieldCurrentHead)
+}
+
+// SetDelivery sets the Delivery field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalInput) SetDelivery(delivery *EventSignalInputDelivery) {
+	e.Delivery = delivery
+	e.require(eventSignalInputFieldDelivery)
+}
+
+// SetEvent sets the Event field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalInput) SetEvent(event string) {
+	e.Event = event
+	e.require(eventSignalInputFieldEvent)
+}
+
+// SetFilters sets the Filters field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalInput) SetFilters(filters []*LineConditionInput) {
+	e.Filters = filters
+	e.require(eventSignalInputFieldFilters)
+}
+
+// SetLatestWins sets the LatestWins field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalInput) SetLatestWins(latestWins *bool) {
+	e.LatestWins = latestWins
+	e.require(eventSignalInputFieldLatestWins)
+}
+
+// SetStage sets the Stage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalInput) SetStage(stage string) {
+	e.Stage = stage
+	e.require(eventSignalInputFieldStage)
+}
+
+func (e *EventSignalInput) UnmarshalJSON(data []byte) error {
+	type unmarshaler EventSignalInput
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*e = EventSignalInput(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *e)
+	if err != nil {
+		return err
+	}
+	e.extraProperties = extraProperties
+	e.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (e *EventSignalInput) MarshalJSON() ([]byte, error) {
+	type embed EventSignalInput
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*e),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, e.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (e *EventSignalInput) String() string {
+	if e == nil {
+		return "<nil>"
+	}
+	if len(e.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(e.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(e); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", e)
+}
+
+type EventSignalInputDelivery string
+
+const (
+	EventSignalInputDeliveryInterrupt EventSignalInputDelivery = "interrupt"
+	EventSignalInputDeliveryQueue     EventSignalInputDelivery = "queue"
+)
+
+func NewEventSignalInputDeliveryFromString(s string) (EventSignalInputDelivery, error) {
+	switch s {
+	case "interrupt":
+		return EventSignalInputDeliveryInterrupt, nil
+	case "queue":
+		return EventSignalInputDeliveryQueue, nil
+	}
+	var t EventSignalInputDelivery
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (e EventSignalInputDelivery) Ptr() *EventSignalInputDelivery {
+	return &e
+}
+
+var (
+	eventSignalOutputFieldAllRepositories = big.NewInt(1 << 0)
+	eventSignalOutputFieldChange          = big.NewInt(1 << 1)
+	eventSignalOutputFieldCoalesceSeconds = big.NewInt(1 << 2)
+	eventSignalOutputFieldCurrentHead     = big.NewInt(1 << 3)
+	eventSignalOutputFieldDelivery        = big.NewInt(1 << 4)
+	eventSignalOutputFieldEvent           = big.NewInt(1 << 5)
+	eventSignalOutputFieldFilters         = big.NewInt(1 << 6)
+	eventSignalOutputFieldLatestWins      = big.NewInt(1 << 7)
+	eventSignalOutputFieldStage           = big.NewInt(1 << 8)
+)
+
+type EventSignalOutput struct {
+	AllRepositories *bool                      `json:"all_repositories,omitempty" url:"all_repositories,omitempty"`
+	Change          *bool                      `json:"change,omitempty" url:"change,omitempty"`
+	CoalesceSeconds *int                       `json:"coalesce_seconds,omitempty" url:"coalesce_seconds,omitempty"`
+	CurrentHead     *bool                      `json:"current_head,omitempty" url:"current_head,omitempty"`
+	Delivery        *EventSignalOutputDelivery `json:"delivery,omitempty" url:"delivery,omitempty"`
+	Event           string                     `json:"event" url:"event"`
+	Filters         []*LineConditionOutput     `json:"filters,omitempty" url:"filters,omitempty"`
+	LatestWins      *bool                      `json:"latest_wins,omitempty" url:"latest_wins,omitempty"`
+	Stage           string                     `json:"stage" url:"stage"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (e *EventSignalOutput) GetAllRepositories() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.AllRepositories
+}
+
+func (e *EventSignalOutput) GetChange() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.Change
+}
+
+func (e *EventSignalOutput) GetCoalesceSeconds() *int {
+	if e == nil {
+		return nil
+	}
+	return e.CoalesceSeconds
+}
+
+func (e *EventSignalOutput) GetCurrentHead() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.CurrentHead
+}
+
+func (e *EventSignalOutput) GetDelivery() *EventSignalOutputDelivery {
+	if e == nil {
+		return nil
+	}
+	return e.Delivery
+}
+
+func (e *EventSignalOutput) GetEvent() string {
+	if e == nil {
+		return ""
+	}
+	return e.Event
+}
+
+func (e *EventSignalOutput) GetFilters() []*LineConditionOutput {
+	if e == nil {
+		return nil
+	}
+	return e.Filters
+}
+
+func (e *EventSignalOutput) GetLatestWins() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.LatestWins
+}
+
+func (e *EventSignalOutput) GetStage() string {
+	if e == nil {
+		return ""
+	}
+	return e.Stage
+}
+
+func (e *EventSignalOutput) GetExtraProperties() map[string]interface{} {
+	if e == nil {
+		return nil
+	}
+	return e.extraProperties
+}
+
+func (e *EventSignalOutput) require(field *big.Int) {
+	next := new(big.Int)
+	if e.explicitFields != nil {
+		next.Set(e.explicitFields)
+	}
+	next.Or(next, field)
+	e.explicitFields = next
+}
+
+// SetAllRepositories sets the AllRepositories field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalOutput) SetAllRepositories(allRepositories *bool) {
+	e.AllRepositories = allRepositories
+	e.require(eventSignalOutputFieldAllRepositories)
+}
+
+// SetChange sets the Change field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalOutput) SetChange(change *bool) {
+	e.Change = change
+	e.require(eventSignalOutputFieldChange)
+}
+
+// SetCoalesceSeconds sets the CoalesceSeconds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalOutput) SetCoalesceSeconds(coalesceSeconds *int) {
+	e.CoalesceSeconds = coalesceSeconds
+	e.require(eventSignalOutputFieldCoalesceSeconds)
+}
+
+// SetCurrentHead sets the CurrentHead field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalOutput) SetCurrentHead(currentHead *bool) {
+	e.CurrentHead = currentHead
+	e.require(eventSignalOutputFieldCurrentHead)
+}
+
+// SetDelivery sets the Delivery field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalOutput) SetDelivery(delivery *EventSignalOutputDelivery) {
+	e.Delivery = delivery
+	e.require(eventSignalOutputFieldDelivery)
+}
+
+// SetEvent sets the Event field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalOutput) SetEvent(event string) {
+	e.Event = event
+	e.require(eventSignalOutputFieldEvent)
+}
+
+// SetFilters sets the Filters field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalOutput) SetFilters(filters []*LineConditionOutput) {
+	e.Filters = filters
+	e.require(eventSignalOutputFieldFilters)
+}
+
+// SetLatestWins sets the LatestWins field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalOutput) SetLatestWins(latestWins *bool) {
+	e.LatestWins = latestWins
+	e.require(eventSignalOutputFieldLatestWins)
+}
+
+// SetStage sets the Stage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventSignalOutput) SetStage(stage string) {
+	e.Stage = stage
+	e.require(eventSignalOutputFieldStage)
+}
+
+func (e *EventSignalOutput) UnmarshalJSON(data []byte) error {
+	type unmarshaler EventSignalOutput
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*e = EventSignalOutput(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *e)
+	if err != nil {
+		return err
+	}
+	e.extraProperties = extraProperties
+	e.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (e *EventSignalOutput) MarshalJSON() ([]byte, error) {
+	type embed EventSignalOutput
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*e),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, e.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (e *EventSignalOutput) String() string {
+	if e == nil {
+		return "<nil>"
+	}
+	if len(e.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(e.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(e); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", e)
+}
+
+type EventSignalOutputDelivery string
+
+const (
+	EventSignalOutputDeliveryInterrupt EventSignalOutputDelivery = "interrupt"
+	EventSignalOutputDeliveryQueue     EventSignalOutputDelivery = "queue"
+)
+
+func NewEventSignalOutputDeliveryFromString(s string) (EventSignalOutputDelivery, error) {
+	switch s {
+	case "interrupt":
+		return EventSignalOutputDeliveryInterrupt, nil
+	case "queue":
+		return EventSignalOutputDeliveryQueue, nil
+	}
+	var t EventSignalOutputDelivery
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (e EventSignalOutputDelivery) Ptr() *EventSignalOutputDelivery {
+	return &e
+}
+
+var (
 	eventTriggerSectionInputFieldEvent    = big.NewInt(1 << 0)
 	eventTriggerSectionInputFieldFilters  = big.NewInt(1 << 1)
 	eventTriggerSectionInputFieldID       = big.NewInt(1 << 2)
@@ -6375,7 +7249,7 @@ var (
 )
 
 type EventTriggerSectionInput struct {
-	Event    EventTriggerSectionInputEvent  `json:"event" url:"event"`
+	Event    string                         `json:"event" url:"event"`
 	Filters  []*LineConditionInput          `json:"filters,omitempty" url:"filters,omitempty"`
 	ID       *string                        `json:"id,omitempty" url:"id,omitempty"`
 	Lines    []string                       `json:"lines,omitempty" url:"lines,omitempty"`
@@ -6389,7 +7263,7 @@ type EventTriggerSectionInput struct {
 	rawJSON         json.RawMessage
 }
 
-func (e *EventTriggerSectionInput) GetEvent() EventTriggerSectionInputEvent {
+func (e *EventTriggerSectionInput) GetEvent() string {
 	if e == nil {
 		return ""
 	}
@@ -6449,7 +7323,7 @@ func (e *EventTriggerSectionInput) require(field *big.Int) {
 
 // SetEvent sets the Event field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (e *EventTriggerSectionInput) SetEvent(event EventTriggerSectionInputEvent) {
+func (e *EventTriggerSectionInput) SetEvent(event string) {
 	e.Event = event
 	e.require(eventTriggerSectionInputFieldEvent)
 }
@@ -6531,34 +7405,6 @@ func (e *EventTriggerSectionInput) String() string {
 	return fmt.Sprintf("%#v", e)
 }
 
-type EventTriggerSectionInputEvent string
-
-const (
-	EventTriggerSectionInputEventIsloLineRunStarted       EventTriggerSectionInputEvent = "islo.line_run.started"
-	EventTriggerSectionInputEventIsloLineRunFinished      EventTriggerSectionInputEvent = "islo.line_run.finished"
-	EventTriggerSectionInputEventIsloLineRunStageStarted  EventTriggerSectionInputEvent = "islo.line_run.stage_started"
-	EventTriggerSectionInputEventIsloLineRunStageFinished EventTriggerSectionInputEvent = "islo.line_run.stage_finished"
-)
-
-func NewEventTriggerSectionInputEventFromString(s string) (EventTriggerSectionInputEvent, error) {
-	switch s {
-	case "islo.line_run.started":
-		return EventTriggerSectionInputEventIsloLineRunStarted, nil
-	case "islo.line_run.finished":
-		return EventTriggerSectionInputEventIsloLineRunFinished, nil
-	case "islo.line_run.stage_started":
-		return EventTriggerSectionInputEventIsloLineRunStageStarted, nil
-	case "islo.line_run.stage_finished":
-		return EventTriggerSectionInputEventIsloLineRunStageFinished, nil
-	}
-	var t EventTriggerSectionInputEvent
-	return "", fmt.Errorf("%s is not a valid %T", s, t)
-}
-
-func (e EventTriggerSectionInputEvent) Ptr() *EventTriggerSectionInputEvent {
-	return &e
-}
-
 var (
 	eventTriggerSectionOutputFieldEvent    = big.NewInt(1 << 0)
 	eventTriggerSectionOutputFieldFilters  = big.NewInt(1 << 1)
@@ -6569,7 +7415,7 @@ var (
 )
 
 type EventTriggerSectionOutput struct {
-	Event    EventTriggerSectionOutputEvent `json:"event" url:"event"`
+	Event    string                         `json:"event" url:"event"`
 	Filters  []*LineConditionOutput         `json:"filters,omitempty" url:"filters,omitempty"`
 	ID       *string                        `json:"id,omitempty" url:"id,omitempty"`
 	Lines    []string                       `json:"lines,omitempty" url:"lines,omitempty"`
@@ -6583,7 +7429,7 @@ type EventTriggerSectionOutput struct {
 	rawJSON         json.RawMessage
 }
 
-func (e *EventTriggerSectionOutput) GetEvent() EventTriggerSectionOutputEvent {
+func (e *EventTriggerSectionOutput) GetEvent() string {
 	if e == nil {
 		return ""
 	}
@@ -6643,7 +7489,7 @@ func (e *EventTriggerSectionOutput) require(field *big.Int) {
 
 // SetEvent sets the Event field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (e *EventTriggerSectionOutput) SetEvent(event EventTriggerSectionOutputEvent) {
+func (e *EventTriggerSectionOutput) SetEvent(event string) {
 	e.Event = event
 	e.require(eventTriggerSectionOutputFieldEvent)
 }
@@ -6725,31 +7571,272 @@ func (e *EventTriggerSectionOutput) String() string {
 	return fmt.Sprintf("%#v", e)
 }
 
-type EventTriggerSectionOutputEvent string
-
-const (
-	EventTriggerSectionOutputEventIsloLineRunStarted       EventTriggerSectionOutputEvent = "islo.line_run.started"
-	EventTriggerSectionOutputEventIsloLineRunFinished      EventTriggerSectionOutputEvent = "islo.line_run.finished"
-	EventTriggerSectionOutputEventIsloLineRunStageStarted  EventTriggerSectionOutputEvent = "islo.line_run.stage_started"
-	EventTriggerSectionOutputEventIsloLineRunStageFinished EventTriggerSectionOutputEvent = "islo.line_run.stage_finished"
+var (
+	eventWaitSummaryFieldChangeID    = big.NewInt(1 << 0)
+	eventWaitSummaryFieldCurrentHead = big.NewInt(1 << 1)
+	eventWaitSummaryFieldEvent       = big.NewInt(1 << 2)
+	eventWaitSummaryFieldEventIDs    = big.NewInt(1 << 3)
+	eventWaitSummaryFieldExpected    = big.NewInt(1 << 4)
+	eventWaitSummaryFieldExpiresAt   = big.NewInt(1 << 5)
+	eventWaitSummaryFieldID          = big.NewInt(1 << 6)
+	eventWaitSummaryFieldReceived    = big.NewInt(1 << 7)
+	eventWaitSummaryFieldStage       = big.NewInt(1 << 8)
+	eventWaitSummaryFieldStatus      = big.NewInt(1 << 9)
 )
 
-func NewEventTriggerSectionOutputEventFromString(s string) (EventTriggerSectionOutputEvent, error) {
-	switch s {
-	case "islo.line_run.started":
-		return EventTriggerSectionOutputEventIsloLineRunStarted, nil
-	case "islo.line_run.finished":
-		return EventTriggerSectionOutputEventIsloLineRunFinished, nil
-	case "islo.line_run.stage_started":
-		return EventTriggerSectionOutputEventIsloLineRunStageStarted, nil
-	case "islo.line_run.stage_finished":
-		return EventTriggerSectionOutputEventIsloLineRunStageFinished, nil
+type EventWaitSummary struct {
+	ChangeID    *string                `json:"change_id,omitempty" url:"change_id,omitempty"`
+	CurrentHead *bool                  `json:"current_head,omitempty" url:"current_head,omitempty"`
+	Event       string                 `json:"event" url:"event"`
+	EventIDs    []string               `json:"event_ids,omitempty" url:"event_ids,omitempty"`
+	Expected    *int                   `json:"expected,omitempty" url:"expected,omitempty"`
+	ExpiresAt   time.Time              `json:"expires_at" url:"expires_at"`
+	ID          string                 `json:"id" url:"id"`
+	Received    *int                   `json:"received,omitempty" url:"received,omitempty"`
+	Stage       string                 `json:"stage" url:"stage"`
+	Status      EventWaitSummaryStatus `json:"status" url:"status"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (e *EventWaitSummary) GetChangeID() *string {
+	if e == nil {
+		return nil
 	}
-	var t EventTriggerSectionOutputEvent
+	return e.ChangeID
+}
+
+func (e *EventWaitSummary) GetCurrentHead() *bool {
+	if e == nil {
+		return nil
+	}
+	return e.CurrentHead
+}
+
+func (e *EventWaitSummary) GetEvent() string {
+	if e == nil {
+		return ""
+	}
+	return e.Event
+}
+
+func (e *EventWaitSummary) GetEventIDs() []string {
+	if e == nil {
+		return nil
+	}
+	return e.EventIDs
+}
+
+func (e *EventWaitSummary) GetExpected() *int {
+	if e == nil {
+		return nil
+	}
+	return e.Expected
+}
+
+func (e *EventWaitSummary) GetExpiresAt() time.Time {
+	if e == nil {
+		return time.Time{}
+	}
+	return e.ExpiresAt
+}
+
+func (e *EventWaitSummary) GetID() string {
+	if e == nil {
+		return ""
+	}
+	return e.ID
+}
+
+func (e *EventWaitSummary) GetReceived() *int {
+	if e == nil {
+		return nil
+	}
+	return e.Received
+}
+
+func (e *EventWaitSummary) GetStage() string {
+	if e == nil {
+		return ""
+	}
+	return e.Stage
+}
+
+func (e *EventWaitSummary) GetStatus() EventWaitSummaryStatus {
+	if e == nil {
+		return ""
+	}
+	return e.Status
+}
+
+func (e *EventWaitSummary) GetExtraProperties() map[string]interface{} {
+	if e == nil {
+		return nil
+	}
+	return e.extraProperties
+}
+
+func (e *EventWaitSummary) require(field *big.Int) {
+	next := new(big.Int)
+	if e.explicitFields != nil {
+		next.Set(e.explicitFields)
+	}
+	next.Or(next, field)
+	e.explicitFields = next
+}
+
+// SetChangeID sets the ChangeID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventWaitSummary) SetChangeID(changeID *string) {
+	e.ChangeID = changeID
+	e.require(eventWaitSummaryFieldChangeID)
+}
+
+// SetCurrentHead sets the CurrentHead field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventWaitSummary) SetCurrentHead(currentHead *bool) {
+	e.CurrentHead = currentHead
+	e.require(eventWaitSummaryFieldCurrentHead)
+}
+
+// SetEvent sets the Event field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventWaitSummary) SetEvent(event string) {
+	e.Event = event
+	e.require(eventWaitSummaryFieldEvent)
+}
+
+// SetEventIDs sets the EventIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventWaitSummary) SetEventIDs(eventIDs []string) {
+	e.EventIDs = eventIDs
+	e.require(eventWaitSummaryFieldEventIDs)
+}
+
+// SetExpected sets the Expected field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventWaitSummary) SetExpected(expected *int) {
+	e.Expected = expected
+	e.require(eventWaitSummaryFieldExpected)
+}
+
+// SetExpiresAt sets the ExpiresAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventWaitSummary) SetExpiresAt(expiresAt time.Time) {
+	e.ExpiresAt = expiresAt
+	e.require(eventWaitSummaryFieldExpiresAt)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventWaitSummary) SetID(id string) {
+	e.ID = id
+	e.require(eventWaitSummaryFieldID)
+}
+
+// SetReceived sets the Received field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventWaitSummary) SetReceived(received *int) {
+	e.Received = received
+	e.require(eventWaitSummaryFieldReceived)
+}
+
+// SetStage sets the Stage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventWaitSummary) SetStage(stage string) {
+	e.Stage = stage
+	e.require(eventWaitSummaryFieldStage)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *EventWaitSummary) SetStatus(status EventWaitSummaryStatus) {
+	e.Status = status
+	e.require(eventWaitSummaryFieldStatus)
+}
+
+func (e *EventWaitSummary) UnmarshalJSON(data []byte) error {
+	type embed EventWaitSummary
+	var unmarshaler = struct {
+		embed
+		ExpiresAt *internal.DateTime `json:"expires_at"`
+	}{
+		embed: embed(*e),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*e = EventWaitSummary(unmarshaler.embed)
+	e.ExpiresAt = unmarshaler.ExpiresAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *e)
+	if err != nil {
+		return err
+	}
+	e.extraProperties = extraProperties
+	e.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (e *EventWaitSummary) MarshalJSON() ([]byte, error) {
+	type embed EventWaitSummary
+	var marshaler = struct {
+		embed
+		ExpiresAt *internal.DateTime `json:"expires_at"`
+	}{
+		embed:     embed(*e),
+		ExpiresAt: internal.NewDateTime(e.ExpiresAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, e.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (e *EventWaitSummary) String() string {
+	if e == nil {
+		return "<nil>"
+	}
+	if len(e.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(e.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(e); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", e)
+}
+
+type EventWaitSummaryStatus string
+
+const (
+	EventWaitSummaryStatusWaiting   EventWaitSummaryStatus = "waiting"
+	EventWaitSummaryStatusReady     EventWaitSummaryStatus = "ready"
+	EventWaitSummaryStatusExpired   EventWaitSummaryStatus = "expired"
+	EventWaitSummaryStatusCancelled EventWaitSummaryStatus = "cancelled"
+	EventWaitSummaryStatusConsumed  EventWaitSummaryStatus = "consumed"
+)
+
+func NewEventWaitSummaryStatusFromString(s string) (EventWaitSummaryStatus, error) {
+	switch s {
+	case "waiting":
+		return EventWaitSummaryStatusWaiting, nil
+	case "ready":
+		return EventWaitSummaryStatusReady, nil
+	case "expired":
+		return EventWaitSummaryStatusExpired, nil
+	case "cancelled":
+		return EventWaitSummaryStatusCancelled, nil
+	case "consumed":
+		return EventWaitSummaryStatusConsumed, nil
+	}
+	var t EventWaitSummaryStatus
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
 }
 
-func (e EventTriggerSectionOutputEvent) Ptr() *EventTriggerSectionOutputEvent {
+func (e EventWaitSummaryStatus) Ptr() *EventWaitSummaryStatus {
 	return &e
 }
 
@@ -9338,18 +10425,16 @@ func (j *JiraExternalRef) String() string {
 }
 
 var (
-	jiraSiteSelectorFieldActors          = big.NewInt(1 << 0)
-	jiraSiteSelectorFieldCloudID         = big.NewInt(1 << 1)
-	jiraSiteSelectorFieldIssueTypes      = big.NewInt(1 << 2)
-	jiraSiteSelectorFieldKind            = big.NewInt(1 << 3)
-	jiraSiteSelectorFieldLabelsAdded     = big.NewInt(1 << 4)
-	jiraSiteSelectorFieldProjects        = big.NewInt(1 << 5)
-	jiraSiteSelectorFieldStatusChangedTo = big.NewInt(1 << 6)
-	jiraSiteSelectorFieldStatuses        = big.NewInt(1 << 7)
+	jiraSiteSelectorFieldCloudID         = big.NewInt(1 << 0)
+	jiraSiteSelectorFieldIssueTypes      = big.NewInt(1 << 1)
+	jiraSiteSelectorFieldKind            = big.NewInt(1 << 2)
+	jiraSiteSelectorFieldLabelsAdded     = big.NewInt(1 << 3)
+	jiraSiteSelectorFieldProjects        = big.NewInt(1 << 4)
+	jiraSiteSelectorFieldStatusChangedTo = big.NewInt(1 << 5)
+	jiraSiteSelectorFieldStatuses        = big.NewInt(1 << 6)
 )
 
 type JiraSiteSelector struct {
-	Actors          []string              `json:"actors,omitempty" url:"actors,omitempty"`
 	CloudID         *string               `json:"cloud_id,omitempty" url:"cloud_id,omitempty"`
 	IssueTypes      []string              `json:"issue_types,omitempty" url:"issue_types,omitempty"`
 	Kind            *JiraSiteSelectorKind `json:"kind,omitempty" url:"kind,omitempty"`
@@ -9363,13 +10448,6 @@ type JiraSiteSelector struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
-}
-
-func (j *JiraSiteSelector) GetActors() []string {
-	if j == nil {
-		return nil
-	}
-	return j.Actors
 }
 
 func (j *JiraSiteSelector) GetCloudID() *string {
@@ -9435,13 +10513,6 @@ func (j *JiraSiteSelector) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	j.explicitFields = next
-}
-
-// SetActors sets the Actors field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (j *JiraSiteSelector) SetActors(actors []string) {
-	j.Actors = actors
-	j.require(jiraSiteSelectorFieldActors)
 }
 
 // SetCloudID sets the CloudID field and marks it as non-optional;
@@ -9797,15 +10868,17 @@ func (j *JobListItem) String() string {
 
 // Full job.toml manifest (TOML or JSON authoring; stored as JSON).
 var (
-	jobManifestInputFieldJob          = big.NewInt(1 << 0)
-	jobManifestInputFieldOutputs      = big.NewInt(1 << 1)
-	jobManifestInputFieldRun          = big.NewInt(1 << 2)
-	jobManifestInputFieldSchedule     = big.NewInt(1 << 3)
-	jobManifestInputFieldVerification = big.NewInt(1 << 4)
+	jobManifestInputFieldEmits        = big.NewInt(1 << 0)
+	jobManifestInputFieldJob          = big.NewInt(1 << 1)
+	jobManifestInputFieldOutputs      = big.NewInt(1 << 2)
+	jobManifestInputFieldRun          = big.NewInt(1 << 3)
+	jobManifestInputFieldSchedule     = big.NewInt(1 << 4)
+	jobManifestInputFieldVerification = big.NewInt(1 << 5)
 )
 
 type JobManifestInput struct {
-	Job *JobSection `json:"job" url:"job"`
+	Emits map[string]*EventDeclaration `json:"emits,omitempty" url:"emits,omitempty"`
+	Job   *JobSection                  `json:"job" url:"job"`
 	// Public job output contract for the job and downstream lines.
 	Outputs      map[string]*JobOutputSpec `json:"outputs,omitempty" url:"outputs,omitempty"`
 	Run          *RunSectionInput          `json:"run" url:"run"`
@@ -9817,6 +10890,13 @@ type JobManifestInput struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (j *JobManifestInput) GetEmits() map[string]*EventDeclaration {
+	if j == nil {
+		return nil
+	}
+	return j.Emits
 }
 
 func (j *JobManifestInput) GetJob() *JobSection {
@@ -9868,6 +10948,13 @@ func (j *JobManifestInput) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	j.explicitFields = next
+}
+
+// SetEmits sets the Emits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JobManifestInput) SetEmits(emits map[string]*EventDeclaration) {
+	j.Emits = emits
+	j.require(jobManifestInputFieldEmits)
 }
 
 // SetJob sets the Job field and marks it as non-optional;
@@ -9949,15 +11036,17 @@ func (j *JobManifestInput) String() string {
 
 // Full job.toml manifest (TOML or JSON authoring; stored as JSON).
 var (
-	jobManifestOutputFieldJob          = big.NewInt(1 << 0)
-	jobManifestOutputFieldOutputs      = big.NewInt(1 << 1)
-	jobManifestOutputFieldRun          = big.NewInt(1 << 2)
-	jobManifestOutputFieldSchedule     = big.NewInt(1 << 3)
-	jobManifestOutputFieldVerification = big.NewInt(1 << 4)
+	jobManifestOutputFieldEmits        = big.NewInt(1 << 0)
+	jobManifestOutputFieldJob          = big.NewInt(1 << 1)
+	jobManifestOutputFieldOutputs      = big.NewInt(1 << 2)
+	jobManifestOutputFieldRun          = big.NewInt(1 << 3)
+	jobManifestOutputFieldSchedule     = big.NewInt(1 << 4)
+	jobManifestOutputFieldVerification = big.NewInt(1 << 5)
 )
 
 type JobManifestOutput struct {
-	Job *JobSection `json:"job" url:"job"`
+	Emits map[string]*EventDeclaration `json:"emits,omitempty" url:"emits,omitempty"`
+	Job   *JobSection                  `json:"job" url:"job"`
 	// Public job output contract for the job and downstream lines.
 	Outputs      map[string]*JobOutputSpec `json:"outputs,omitempty" url:"outputs,omitempty"`
 	Run          *RunSectionOutput         `json:"run" url:"run"`
@@ -9969,6 +11058,13 @@ type JobManifestOutput struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (j *JobManifestOutput) GetEmits() map[string]*EventDeclaration {
+	if j == nil {
+		return nil
+	}
+	return j.Emits
 }
 
 func (j *JobManifestOutput) GetJob() *JobSection {
@@ -10020,6 +11116,13 @@ func (j *JobManifestOutput) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	j.explicitFields = next
+}
+
+// SetEmits sets the Emits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JobManifestOutput) SetEmits(emits map[string]*EventDeclaration) {
+	j.Emits = emits
+	j.require(jobManifestOutputFieldEmits)
 }
 
 // SetJob sets the Job field and marks it as non-optional;
@@ -14904,14 +16007,16 @@ func (k *KnowledgeVersionResponse) String() string {
 
 var (
 	latestLineRunSummaryFieldCreatedAt        = big.NewInt(1 << 0)
-	latestLineRunSummaryFieldLineID           = big.NewInt(1 << 1)
-	latestLineRunSummaryFieldLineName         = big.NewInt(1 << 2)
-	latestLineRunSummaryFieldStatus           = big.NewInt(1 << 3)
-	latestLineRunSummaryFieldWaitingForAnswer = big.NewInt(1 << 4)
+	latestLineRunSummaryFieldErrorSummary     = big.NewInt(1 << 1)
+	latestLineRunSummaryFieldLineID           = big.NewInt(1 << 2)
+	latestLineRunSummaryFieldLineName         = big.NewInt(1 << 3)
+	latestLineRunSummaryFieldStatus           = big.NewInt(1 << 4)
+	latestLineRunSummaryFieldWaitingForAnswer = big.NewInt(1 << 5)
 )
 
 type LatestLineRunSummary struct {
 	CreatedAt        time.Time `json:"created_at" url:"created_at"`
+	ErrorSummary     *string   `json:"error_summary,omitempty" url:"error_summary,omitempty"`
 	LineID           string    `json:"line_id" url:"line_id"`
 	LineName         string    `json:"line_name" url:"line_name"`
 	Status           string    `json:"status" url:"status"`
@@ -14929,6 +16034,13 @@ func (l *LatestLineRunSummary) GetCreatedAt() time.Time {
 		return time.Time{}
 	}
 	return l.CreatedAt
+}
+
+func (l *LatestLineRunSummary) GetErrorSummary() *string {
+	if l == nil {
+		return nil
+	}
+	return l.ErrorSummary
 }
 
 func (l *LatestLineRunSummary) GetLineID() string {
@@ -14980,6 +16092,13 @@ func (l *LatestLineRunSummary) require(field *big.Int) {
 func (l *LatestLineRunSummary) SetCreatedAt(createdAt time.Time) {
 	l.CreatedAt = createdAt
 	l.require(latestLineRunSummaryFieldCreatedAt)
+}
+
+// SetErrorSummary sets the ErrorSummary field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LatestLineRunSummary) SetErrorSummary(errorSummary *string) {
+	l.ErrorSummary = errorSummary
+	l.require(latestLineRunSummaryFieldErrorSummary)
 }
 
 // SetLineID sets the LineID field and marks it as non-optional;
@@ -17304,10 +18423,11 @@ var (
 	lineManifestInputFieldManager              = big.NewInt(1 << 3)
 	lineManifestInputFieldRequiredMachineLevel = big.NewInt(1 << 4)
 	lineManifestInputFieldRunAs                = big.NewInt(1 << 5)
-	lineManifestInputFieldStages               = big.NewInt(1 << 6)
-	lineManifestInputFieldTransitions          = big.NewInt(1 << 7)
-	lineManifestInputFieldTrigger              = big.NewInt(1 << 8)
-	lineManifestInputFieldTriggers             = big.NewInt(1 << 9)
+	lineManifestInputFieldSignals              = big.NewInt(1 << 6)
+	lineManifestInputFieldStages               = big.NewInt(1 << 7)
+	lineManifestInputFieldTransitions          = big.NewInt(1 << 8)
+	lineManifestInputFieldTrigger              = big.NewInt(1 << 9)
+	lineManifestInputFieldTriggers             = big.NewInt(1 << 10)
 )
 
 type LineManifestInput struct {
@@ -17318,6 +18438,7 @@ type LineManifestInput struct {
 	RequiredMachineLevel *LineManifestInputRequiredMachineLevel `json:"required_machine_level,omitempty" url:"required_machine_level,omitempty"`
 	// Member UUID for automatic runs; omitted means tenant context. Only an authenticated member may select themselves. Manual human runs use the initiating member.
 	RunAs       *string                             `json:"run_as,omitempty" url:"run_as,omitempty"`
+	Signals     []*EventSignalInput                 `json:"signals,omitempty" url:"signals,omitempty"`
 	Stages      []*LineStage                        `json:"stages" url:"stages"`
 	Transitions []*LineManifestInputTransitionsItem `json:"transitions,omitempty" url:"transitions,omitempty"`
 	Trigger     *LineManifestInputTrigger           `json:"trigger,omitempty" url:"trigger,omitempty"`
@@ -17370,6 +18491,13 @@ func (l *LineManifestInput) GetRunAs() *string {
 		return nil
 	}
 	return l.RunAs
+}
+
+func (l *LineManifestInput) GetSignals() []*EventSignalInput {
+	if l == nil {
+		return nil
+	}
+	return l.Signals
 }
 
 func (l *LineManifestInput) GetStages() []*LineStage {
@@ -17456,6 +18584,13 @@ func (l *LineManifestInput) SetRequiredMachineLevel(requiredMachineLevel *LineMa
 func (l *LineManifestInput) SetRunAs(runAs *string) {
 	l.RunAs = runAs
 	l.require(lineManifestInputFieldRunAs)
+}
+
+// SetSignals sets the Signals field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineManifestInput) SetSignals(signals []*EventSignalInput) {
+	l.Signals = signals
+	l.require(lineManifestInputFieldSignals)
 }
 
 // SetStages sets the Stages field and marks it as non-optional;
@@ -17557,6 +18692,7 @@ type LineManifestInputTransitionsItem struct {
 	Type        string
 	Agentic     *AgenticTransitionInput
 	Conditional *ConditionalTransitionInput
+	Wait        *WaitTransitionInput
 
 	rawJSON json.RawMessage
 }
@@ -17580,6 +18716,13 @@ func (l *LineManifestInputTransitionsItem) GetConditional() *ConditionalTransiti
 		return nil
 	}
 	return l.Conditional
+}
+
+func (l *LineManifestInputTransitionsItem) GetWait() *WaitTransitionInput {
+	if l == nil {
+		return nil
+	}
+	return l.Wait
 }
 
 func (l *LineManifestInputTransitionsItem) UnmarshalJSON(data []byte) error {
@@ -17606,6 +18749,12 @@ func (l *LineManifestInputTransitionsItem) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		l.Conditional = value
+	case "wait":
+		value := new(WaitTransitionInput)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		l.Wait = value
 	}
 	l.rawJSON = json.RawMessage(data)
 	return nil
@@ -17621,6 +18770,9 @@ func (l LineManifestInputTransitionsItem) MarshalJSON() ([]byte, error) {
 	if l.Conditional != nil {
 		return internal.MarshalJSONWithExtraProperty(l.Conditional, "type", "conditional")
 	}
+	if l.Wait != nil {
+		return internal.MarshalJSONWithExtraProperty(l.Wait, "type", "wait")
+	}
 	if len(l.rawJSON) > 0 {
 		return l.rawJSON, nil
 	}
@@ -17630,6 +18782,7 @@ func (l LineManifestInputTransitionsItem) MarshalJSON() ([]byte, error) {
 type LineManifestInputTransitionsItemVisitor interface {
 	VisitAgentic(*AgenticTransitionInput) error
 	VisitConditional(*ConditionalTransitionInput) error
+	VisitWait(*WaitTransitionInput) error
 }
 
 func (l *LineManifestInputTransitionsItem) Accept(visitor LineManifestInputTransitionsItemVisitor) error {
@@ -17638,6 +18791,9 @@ func (l *LineManifestInputTransitionsItem) Accept(visitor LineManifestInputTrans
 	}
 	if l.Conditional != nil {
 		return visitor.VisitConditional(l.Conditional)
+	}
+	if l.Wait != nil {
+		return visitor.VisitWait(l.Wait)
 	}
 	return fmt.Errorf("type %T does not define a non-empty union type", l)
 }
@@ -17652,6 +18808,9 @@ func (l *LineManifestInputTransitionsItem) validate() error {
 	}
 	if l.Conditional != nil {
 		fields = append(fields, "conditional")
+	}
+	if l.Wait != nil {
+		fields = append(fields, "wait")
 	}
 	if len(fields) == 0 {
 		if l.Type != "" {
@@ -18083,10 +19242,11 @@ var (
 	lineManifestOutputFieldManager              = big.NewInt(1 << 3)
 	lineManifestOutputFieldRequiredMachineLevel = big.NewInt(1 << 4)
 	lineManifestOutputFieldRunAs                = big.NewInt(1 << 5)
-	lineManifestOutputFieldStages               = big.NewInt(1 << 6)
-	lineManifestOutputFieldTransitions          = big.NewInt(1 << 7)
-	lineManifestOutputFieldTrigger              = big.NewInt(1 << 8)
-	lineManifestOutputFieldTriggers             = big.NewInt(1 << 9)
+	lineManifestOutputFieldSignals              = big.NewInt(1 << 6)
+	lineManifestOutputFieldStages               = big.NewInt(1 << 7)
+	lineManifestOutputFieldTransitions          = big.NewInt(1 << 8)
+	lineManifestOutputFieldTrigger              = big.NewInt(1 << 9)
+	lineManifestOutputFieldTriggers             = big.NewInt(1 << 10)
 )
 
 type LineManifestOutput struct {
@@ -18097,6 +19257,7 @@ type LineManifestOutput struct {
 	RequiredMachineLevel *LineManifestOutputRequiredMachineLevel `json:"required_machine_level,omitempty" url:"required_machine_level,omitempty"`
 	// Member UUID for automatic runs; omitted means tenant context. Only an authenticated member may select themselves. Manual human runs use the initiating member.
 	RunAs       *string                              `json:"run_as,omitempty" url:"run_as,omitempty"`
+	Signals     []*EventSignalOutput                 `json:"signals,omitempty" url:"signals,omitempty"`
 	Stages      []*LineStage                         `json:"stages" url:"stages"`
 	Transitions []*LineManifestOutputTransitionsItem `json:"transitions,omitempty" url:"transitions,omitempty"`
 	Trigger     *LineManifestOutputTrigger           `json:"trigger,omitempty" url:"trigger,omitempty"`
@@ -18149,6 +19310,13 @@ func (l *LineManifestOutput) GetRunAs() *string {
 		return nil
 	}
 	return l.RunAs
+}
+
+func (l *LineManifestOutput) GetSignals() []*EventSignalOutput {
+	if l == nil {
+		return nil
+	}
+	return l.Signals
 }
 
 func (l *LineManifestOutput) GetStages() []*LineStage {
@@ -18235,6 +19403,13 @@ func (l *LineManifestOutput) SetRequiredMachineLevel(requiredMachineLevel *LineM
 func (l *LineManifestOutput) SetRunAs(runAs *string) {
 	l.RunAs = runAs
 	l.require(lineManifestOutputFieldRunAs)
+}
+
+// SetSignals sets the Signals field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineManifestOutput) SetSignals(signals []*EventSignalOutput) {
+	l.Signals = signals
+	l.require(lineManifestOutputFieldSignals)
 }
 
 // SetStages sets the Stages field and marks it as non-optional;
@@ -18336,6 +19511,7 @@ type LineManifestOutputTransitionsItem struct {
 	Type        string
 	Agentic     *AgenticTransitionOutput
 	Conditional *ConditionalTransitionOutput
+	Wait        *WaitTransitionOutput
 
 	rawJSON json.RawMessage
 }
@@ -18359,6 +19535,13 @@ func (l *LineManifestOutputTransitionsItem) GetConditional() *ConditionalTransit
 		return nil
 	}
 	return l.Conditional
+}
+
+func (l *LineManifestOutputTransitionsItem) GetWait() *WaitTransitionOutput {
+	if l == nil {
+		return nil
+	}
+	return l.Wait
 }
 
 func (l *LineManifestOutputTransitionsItem) UnmarshalJSON(data []byte) error {
@@ -18385,6 +19568,12 @@ func (l *LineManifestOutputTransitionsItem) UnmarshalJSON(data []byte) error {
 			return err
 		}
 		l.Conditional = value
+	case "wait":
+		value := new(WaitTransitionOutput)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		l.Wait = value
 	}
 	l.rawJSON = json.RawMessage(data)
 	return nil
@@ -18400,6 +19589,9 @@ func (l LineManifestOutputTransitionsItem) MarshalJSON() ([]byte, error) {
 	if l.Conditional != nil {
 		return internal.MarshalJSONWithExtraProperty(l.Conditional, "type", "conditional")
 	}
+	if l.Wait != nil {
+		return internal.MarshalJSONWithExtraProperty(l.Wait, "type", "wait")
+	}
 	if len(l.rawJSON) > 0 {
 		return l.rawJSON, nil
 	}
@@ -18409,6 +19601,7 @@ func (l LineManifestOutputTransitionsItem) MarshalJSON() ([]byte, error) {
 type LineManifestOutputTransitionsItemVisitor interface {
 	VisitAgentic(*AgenticTransitionOutput) error
 	VisitConditional(*ConditionalTransitionOutput) error
+	VisitWait(*WaitTransitionOutput) error
 }
 
 func (l *LineManifestOutputTransitionsItem) Accept(visitor LineManifestOutputTransitionsItemVisitor) error {
@@ -18417,6 +19610,9 @@ func (l *LineManifestOutputTransitionsItem) Accept(visitor LineManifestOutputTra
 	}
 	if l.Conditional != nil {
 		return visitor.VisitConditional(l.Conditional)
+	}
+	if l.Wait != nil {
+		return visitor.VisitWait(l.Wait)
 	}
 	return fmt.Errorf("type %T does not define a non-empty union type", l)
 }
@@ -18431,6 +19627,9 @@ func (l *LineManifestOutputTransitionsItem) validate() error {
 	}
 	if l.Conditional != nil {
 		fields = append(fields, "conditional")
+	}
+	if l.Wait != nil {
+		fields = append(fields, "wait")
 	}
 	if len(fields) == 0 {
 		if l.Type != "" {
@@ -19807,21 +21006,30 @@ func (l *LineRunAskRequest) String() string {
 }
 
 var (
-	lineRunControlRequestFieldReason           = big.NewInt(1 << 0)
-	lineRunControlRequestFieldSkipCurrentStage = big.NewInt(1 << 1)
-	lineRunControlRequestFieldStageName        = big.NewInt(1 << 2)
+	lineRunControlRequestFieldOutcome          = big.NewInt(1 << 0)
+	lineRunControlRequestFieldReason           = big.NewInt(1 << 1)
+	lineRunControlRequestFieldSkipCurrentStage = big.NewInt(1 << 2)
+	lineRunControlRequestFieldStageName        = big.NewInt(1 << 3)
 )
 
 type LineRunControlRequest struct {
-	Reason           *string `json:"reason,omitempty" url:"reason,omitempty"`
-	SkipCurrentStage *bool   `json:"skip_current_stage,omitempty" url:"skip_current_stage,omitempty"`
-	StageName        *string `json:"stage_name,omitempty" url:"stage_name,omitempty"`
+	Outcome          *LineRunControlRequestOutcome `json:"outcome,omitempty" url:"outcome,omitempty"`
+	Reason           *string                       `json:"reason,omitempty" url:"reason,omitempty"`
+	SkipCurrentStage *bool                         `json:"skip_current_stage,omitempty" url:"skip_current_stage,omitempty"`
+	StageName        *string                       `json:"stage_name,omitempty" url:"stage_name,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (l *LineRunControlRequest) GetOutcome() *LineRunControlRequestOutcome {
+	if l == nil {
+		return nil
+	}
+	return l.Outcome
 }
 
 func (l *LineRunControlRequest) GetReason() *string {
@@ -19859,6 +21067,13 @@ func (l *LineRunControlRequest) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	l.explicitFields = next
+}
+
+// SetOutcome sets the Outcome field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunControlRequest) SetOutcome(outcome *LineRunControlRequestOutcome) {
+	l.Outcome = outcome
+	l.require(lineRunControlRequestFieldOutcome)
 }
 
 // SetReason sets the Reason field and marks it as non-optional;
@@ -19922,6 +21137,37 @@ func (l *LineRunControlRequest) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", l)
+}
+
+type LineRunControlRequestOutcome string
+
+const (
+	LineRunControlRequestOutcomeStopped      LineRunControlRequestOutcome = "stopped"
+	LineRunControlRequestOutcomeBlocked      LineRunControlRequestOutcome = "blocked"
+	LineRunControlRequestOutcomePartial      LineRunControlRequestOutcome = "partial"
+	LineRunControlRequestOutcomeRejected     LineRunControlRequestOutcome = "rejected"
+	LineRunControlRequestOutcomeInconclusive LineRunControlRequestOutcome = "inconclusive"
+)
+
+func NewLineRunControlRequestOutcomeFromString(s string) (LineRunControlRequestOutcome, error) {
+	switch s {
+	case "stopped":
+		return LineRunControlRequestOutcomeStopped, nil
+	case "blocked":
+		return LineRunControlRequestOutcomeBlocked, nil
+	case "partial":
+		return LineRunControlRequestOutcomePartial, nil
+	case "rejected":
+		return LineRunControlRequestOutcomeRejected, nil
+	case "inconclusive":
+		return LineRunControlRequestOutcomeInconclusive, nil
+	}
+	var t LineRunControlRequestOutcome
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l LineRunControlRequestOutcome) Ptr() *LineRunControlRequestOutcome {
+	return &l
 }
 
 // A line run as an ordered conversation.
@@ -21703,49 +22949,56 @@ var (
 	lineRunDetailFieldActiveSeconds              = big.NewInt(1 << 0)
 	lineRunDetailFieldArtifactCount              = big.NewInt(1 << 1)
 	lineRunDetailFieldArtifacts                  = big.NewInt(1 << 2)
-	lineRunDetailFieldBudgetUsedUsd              = big.NewInt(1 << 3)
-	lineRunDetailFieldChatSettings               = big.NewInt(1 << 4)
-	lineRunDetailFieldCompletedAt                = big.NewInt(1 << 5)
-	lineRunDetailFieldComputeCostCents           = big.NewInt(1 << 6)
-	lineRunDetailFieldCostRatedAt                = big.NewInt(1 << 7)
-	lineRunDetailFieldCreatedAt                  = big.NewInt(1 << 8)
-	lineRunDetailFieldErrorMessage               = big.NewInt(1 << 9)
-	lineRunDetailFieldFactoryID                  = big.NewInt(1 << 10)
-	lineRunDetailFieldFactoryName                = big.NewInt(1 << 11)
-	lineRunDetailFieldFailure                    = big.NewInt(1 << 12)
-	lineRunDetailFieldID                         = big.NewInt(1 << 13)
-	lineRunDetailFieldInferenceCostCents         = big.NewInt(1 << 14)
-	lineRunDetailFieldIterationCount             = big.NewInt(1 << 15)
-	lineRunDetailFieldLimits                     = big.NewInt(1 << 16)
-	lineRunDetailFieldLineName                   = big.NewInt(1 << 17)
-	lineRunDetailFieldLineVersion                = big.NewInt(1 << 18)
-	lineRunDetailFieldLineVersionID              = big.NewInt(1 << 19)
-	lineRunDetailFieldName                       = big.NewInt(1 << 20)
-	lineRunDetailFieldOpenQuestion               = big.NewInt(1 << 21)
-	lineRunDetailFieldParkKind                   = big.NewInt(1 << 22)
-	lineRunDetailFieldParkedAt                   = big.NewInt(1 << 23)
-	lineRunDetailFieldQuotaParkedSeconds         = big.NewInt(1 << 24)
-	lineRunDetailFieldQuotaResetAt               = big.NewInt(1 << 25)
-	lineRunDetailFieldQuotaRetryAt               = big.NewInt(1 << 26)
-	lineRunDetailFieldRegion                     = big.NewInt(1 << 27)
-	lineRunDetailFieldResultPayload              = big.NewInt(1 << 28)
-	lineRunDetailFieldRetry                      = big.NewInt(1 << 29)
-	lineRunDetailFieldRunAs                      = big.NewInt(1 << 30)
-	lineRunDetailFieldRunParams                  = big.NewInt(1 << 31)
-	lineRunDetailFieldStages                     = big.NewInt(1 << 32)
-	lineRunDetailFieldStartedAt                  = big.NewInt(1 << 33)
-	lineRunDetailFieldStatus                     = big.NewInt(1 << 34)
-	lineRunDetailFieldStop                       = big.NewInt(1 << 35)
-	lineRunDetailFieldSubscriptionSessions       = big.NewInt(1 << 36)
-	lineRunDetailFieldSubscriptionUsage          = big.NewInt(1 << 37)
-	lineRunDetailFieldSubscriptionWindowTimeline = big.NewInt(1 << 38)
-	lineRunDetailFieldTotalCostCents             = big.NewInt(1 << 39)
-	lineRunDetailFieldTrigger                    = big.NewInt(1 << 40)
-	lineRunDetailFieldTriggeredByActor           = big.NewInt(1 << 41)
-	lineRunDetailFieldUsageResetAt               = big.NewInt(1 << 42)
-	lineRunDetailFieldWaitingForAnswer           = big.NewInt(1 << 43)
-	lineRunDetailFieldWaitingMachine             = big.NewInt(1 << 44)
-	lineRunDetailFieldWorkflowRunID              = big.NewInt(1 << 45)
+	lineRunDetailFieldAttention                  = big.NewInt(1 << 3)
+	lineRunDetailFieldBudgetUsedUsd              = big.NewInt(1 << 4)
+	lineRunDetailFieldChangeID                   = big.NewInt(1 << 5)
+	lineRunDetailFieldChatSettings               = big.NewInt(1 << 6)
+	lineRunDetailFieldCompletedAt                = big.NewInt(1 << 7)
+	lineRunDetailFieldComputeCostCents           = big.NewInt(1 << 8)
+	lineRunDetailFieldCostRatedAt                = big.NewInt(1 << 9)
+	lineRunDetailFieldCreatedAt                  = big.NewInt(1 << 10)
+	lineRunDetailFieldError                      = big.NewInt(1 << 11)
+	lineRunDetailFieldErrorMessage               = big.NewInt(1 << 12)
+	lineRunDetailFieldErrorSummary               = big.NewInt(1 << 13)
+	lineRunDetailFieldEventWaits                 = big.NewInt(1 << 14)
+	lineRunDetailFieldFactoryID                  = big.NewInt(1 << 15)
+	lineRunDetailFieldFactoryName                = big.NewInt(1 << 16)
+	lineRunDetailFieldFailure                    = big.NewInt(1 << 17)
+	lineRunDetailFieldID                         = big.NewInt(1 << 18)
+	lineRunDetailFieldInferenceCostCents         = big.NewInt(1 << 19)
+	lineRunDetailFieldIterationCount             = big.NewInt(1 << 20)
+	lineRunDetailFieldLimits                     = big.NewInt(1 << 21)
+	lineRunDetailFieldLineName                   = big.NewInt(1 << 22)
+	lineRunDetailFieldLineVersion                = big.NewInt(1 << 23)
+	lineRunDetailFieldLineVersionID              = big.NewInt(1 << 24)
+	lineRunDetailFieldName                       = big.NewInt(1 << 25)
+	lineRunDetailFieldOpenQuestion               = big.NewInt(1 << 26)
+	lineRunDetailFieldOutcome                    = big.NewInt(1 << 27)
+	lineRunDetailFieldParkKind                   = big.NewInt(1 << 28)
+	lineRunDetailFieldParkedAt                   = big.NewInt(1 << 29)
+	lineRunDetailFieldQuotaParkedSeconds         = big.NewInt(1 << 30)
+	lineRunDetailFieldQuotaResetAt               = big.NewInt(1 << 31)
+	lineRunDetailFieldQuotaRetryAt               = big.NewInt(1 << 32)
+	lineRunDetailFieldRegion                     = big.NewInt(1 << 33)
+	lineRunDetailFieldResultPayload              = big.NewInt(1 << 34)
+	lineRunDetailFieldRetry                      = big.NewInt(1 << 35)
+	lineRunDetailFieldRunAs                      = big.NewInt(1 << 36)
+	lineRunDetailFieldRunParams                  = big.NewInt(1 << 37)
+	lineRunDetailFieldStages                     = big.NewInt(1 << 38)
+	lineRunDetailFieldStartedAt                  = big.NewInt(1 << 39)
+	lineRunDetailFieldStatus                     = big.NewInt(1 << 40)
+	lineRunDetailFieldStop                       = big.NewInt(1 << 41)
+	lineRunDetailFieldStopReason                 = big.NewInt(1 << 42)
+	lineRunDetailFieldSubscriptionSessions       = big.NewInt(1 << 43)
+	lineRunDetailFieldSubscriptionUsage          = big.NewInt(1 << 44)
+	lineRunDetailFieldSubscriptionWindowTimeline = big.NewInt(1 << 45)
+	lineRunDetailFieldTotalCostCents             = big.NewInt(1 << 46)
+	lineRunDetailFieldTrigger                    = big.NewInt(1 << 47)
+	lineRunDetailFieldTriggeredByActor           = big.NewInt(1 << 48)
+	lineRunDetailFieldUsageResetAt               = big.NewInt(1 << 49)
+	lineRunDetailFieldWaitingForAnswer           = big.NewInt(1 << 50)
+	lineRunDetailFieldWaitingMachine             = big.NewInt(1 << 51)
+	lineRunDetailFieldWorkflowRunID              = big.NewInt(1 << 52)
 )
 
 // lineRunDetailRequiredNullableFields maps the wire names of LineRunDetail's required, nullable fields to their field bits.
@@ -21760,13 +23013,18 @@ type LineRunDetail struct {
 	ActiveSeconds              *float64                           `json:"active_seconds,omitempty" url:"active_seconds,omitempty"`
 	ArtifactCount              *int                               `json:"artifact_count,omitempty" url:"artifact_count,omitempty"`
 	Artifacts                  []*ArtifactSummary                 `json:"artifacts,omitempty" url:"artifacts,omitempty"`
+	Attention                  *LineRunDetailAttention            `json:"attention,omitempty" url:"attention,omitempty"`
 	BudgetUsedUsd              *string                            `json:"budget_used_usd,omitempty" url:"budget_used_usd,omitempty"`
+	ChangeID                   *string                            `json:"change_id,omitempty" url:"change_id,omitempty"`
 	ChatSettings               *TenantChatSettings                `json:"chat_settings,omitempty" url:"chat_settings,omitempty"`
 	CompletedAt                *time.Time                         `json:"completed_at,omitempty" url:"completed_at,omitempty"`
 	ComputeCostCents           *int                               `json:"compute_cost_cents,omitempty" url:"compute_cost_cents,omitempty"`
 	CostRatedAt                *time.Time                         `json:"cost_rated_at,omitempty" url:"cost_rated_at,omitempty"`
 	CreatedAt                  time.Time                          `json:"created_at" url:"created_at"`
+	Error                      *LineRunError                      `json:"error,omitempty" url:"error,omitempty"`
 	ErrorMessage               *string                            `json:"error_message,omitempty" url:"error_message,omitempty"`
+	ErrorSummary               *string                            `json:"error_summary,omitempty" url:"error_summary,omitempty"`
+	EventWaits                 []*EventWaitSummary                `json:"event_waits,omitempty" url:"event_waits,omitempty"`
 	FactoryID                  *string                            `json:"factory_id,omitempty" url:"factory_id,omitempty"`
 	FactoryName                *string                            `json:"factory_name,omitempty" url:"factory_name,omitempty"`
 	Failure                    *LineRunFailure                    `json:"failure,omitempty" url:"failure,omitempty"`
@@ -21779,6 +23037,7 @@ type LineRunDetail struct {
 	LineVersionID              *string                            `json:"line_version_id,omitempty" url:"line_version_id,omitempty"`
 	Name                       string                             `json:"name" url:"name"`
 	OpenQuestion               *LineRunOpenQuestion               `json:"open_question,omitempty" url:"open_question,omitempty"`
+	Outcome                    *string                            `json:"outcome,omitempty" url:"outcome,omitempty"`
 	ParkKind                   *string                            `json:"park_kind,omitempty" url:"park_kind,omitempty"`
 	ParkedAt                   *time.Time                         `json:"parked_at,omitempty" url:"parked_at,omitempty"`
 	QuotaParkedSeconds         *int                               `json:"quota_parked_seconds,omitempty" url:"quota_parked_seconds,omitempty"`
@@ -21793,6 +23052,7 @@ type LineRunDetail struct {
 	StartedAt                  *time.Time                         `json:"started_at,omitempty" url:"started_at,omitempty"`
 	Status                     string                             `json:"status" url:"status"`
 	Stop                       *LineRunStop                       `json:"stop,omitempty" url:"stop,omitempty"`
+	StopReason                 *string                            `json:"stop_reason,omitempty" url:"stop_reason,omitempty"`
 	SubscriptionSessions       []*SubscriptionSessionSummary      `json:"subscription_sessions,omitempty" url:"subscription_sessions,omitempty"`
 	SubscriptionUsage          *SubscriptionUsageSummary          `json:"subscription_usage,omitempty" url:"subscription_usage,omitempty"`
 	SubscriptionWindowTimeline []*SubscriptionWindowPayload       `json:"subscription_window_timeline,omitempty" url:"subscription_window_timeline,omitempty"`
@@ -21832,11 +23092,25 @@ func (l *LineRunDetail) GetArtifacts() []*ArtifactSummary {
 	return l.Artifacts
 }
 
+func (l *LineRunDetail) GetAttention() *LineRunDetailAttention {
+	if l == nil {
+		return nil
+	}
+	return l.Attention
+}
+
 func (l *LineRunDetail) GetBudgetUsedUsd() *string {
 	if l == nil {
 		return nil
 	}
 	return l.BudgetUsedUsd
+}
+
+func (l *LineRunDetail) GetChangeID() *string {
+	if l == nil {
+		return nil
+	}
+	return l.ChangeID
 }
 
 func (l *LineRunDetail) GetChatSettings() *TenantChatSettings {
@@ -21874,11 +23148,32 @@ func (l *LineRunDetail) GetCreatedAt() time.Time {
 	return l.CreatedAt
 }
 
+func (l *LineRunDetail) GetError() *LineRunError {
+	if l == nil {
+		return nil
+	}
+	return l.Error
+}
+
 func (l *LineRunDetail) GetErrorMessage() *string {
 	if l == nil {
 		return nil
 	}
 	return l.ErrorMessage
+}
+
+func (l *LineRunDetail) GetErrorSummary() *string {
+	if l == nil {
+		return nil
+	}
+	return l.ErrorSummary
+}
+
+func (l *LineRunDetail) GetEventWaits() []*EventWaitSummary {
+	if l == nil {
+		return nil
+	}
+	return l.EventWaits
 }
 
 func (l *LineRunDetail) GetFactoryID() *string {
@@ -21963,6 +23258,13 @@ func (l *LineRunDetail) GetOpenQuestion() *LineRunOpenQuestion {
 		return nil
 	}
 	return l.OpenQuestion
+}
+
+func (l *LineRunDetail) GetOutcome() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Outcome
 }
 
 func (l *LineRunDetail) GetParkKind() *string {
@@ -22061,6 +23363,13 @@ func (l *LineRunDetail) GetStop() *LineRunStop {
 		return nil
 	}
 	return l.Stop
+}
+
+func (l *LineRunDetail) GetStopReason() *string {
+	if l == nil {
+		return nil
+	}
+	return l.StopReason
 }
 
 func (l *LineRunDetail) GetSubscriptionSessions() []*SubscriptionSessionSummary {
@@ -22170,11 +23479,25 @@ func (l *LineRunDetail) SetArtifacts(artifacts []*ArtifactSummary) {
 	l.require(lineRunDetailFieldArtifacts)
 }
 
+// SetAttention sets the Attention field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunDetail) SetAttention(attention *LineRunDetailAttention) {
+	l.Attention = attention
+	l.require(lineRunDetailFieldAttention)
+}
+
 // SetBudgetUsedUsd sets the BudgetUsedUsd field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (l *LineRunDetail) SetBudgetUsedUsd(budgetUsedUsd *string) {
 	l.BudgetUsedUsd = budgetUsedUsd
 	l.require(lineRunDetailFieldBudgetUsedUsd)
+}
+
+// SetChangeID sets the ChangeID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunDetail) SetChangeID(changeID *string) {
+	l.ChangeID = changeID
+	l.require(lineRunDetailFieldChangeID)
 }
 
 // SetChatSettings sets the ChatSettings field and marks it as non-optional;
@@ -22212,11 +23535,32 @@ func (l *LineRunDetail) SetCreatedAt(createdAt time.Time) {
 	l.require(lineRunDetailFieldCreatedAt)
 }
 
+// SetError sets the Error field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunDetail) SetError(error_ *LineRunError) {
+	l.Error = error_
+	l.require(lineRunDetailFieldError)
+}
+
 // SetErrorMessage sets the ErrorMessage field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (l *LineRunDetail) SetErrorMessage(errorMessage *string) {
 	l.ErrorMessage = errorMessage
 	l.require(lineRunDetailFieldErrorMessage)
+}
+
+// SetErrorSummary sets the ErrorSummary field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunDetail) SetErrorSummary(errorSummary *string) {
+	l.ErrorSummary = errorSummary
+	l.require(lineRunDetailFieldErrorSummary)
+}
+
+// SetEventWaits sets the EventWaits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunDetail) SetEventWaits(eventWaits []*EventWaitSummary) {
+	l.EventWaits = eventWaits
+	l.require(lineRunDetailFieldEventWaits)
 }
 
 // SetFactoryID sets the FactoryID field and marks it as non-optional;
@@ -22301,6 +23645,13 @@ func (l *LineRunDetail) SetName(name string) {
 func (l *LineRunDetail) SetOpenQuestion(openQuestion *LineRunOpenQuestion) {
 	l.OpenQuestion = openQuestion
 	l.require(lineRunDetailFieldOpenQuestion)
+}
+
+// SetOutcome sets the Outcome field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunDetail) SetOutcome(outcome *string) {
+	l.Outcome = outcome
+	l.require(lineRunDetailFieldOutcome)
 }
 
 // SetParkKind sets the ParkKind field and marks it as non-optional;
@@ -22399,6 +23750,13 @@ func (l *LineRunDetail) SetStatus(status string) {
 func (l *LineRunDetail) SetStop(stop *LineRunStop) {
 	l.Stop = stop
 	l.require(lineRunDetailFieldStop)
+}
+
+// SetStopReason sets the StopReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunDetail) SetStopReason(stopReason *string) {
+	l.StopReason = stopReason
+	l.require(lineRunDetailFieldStopReason)
 }
 
 // SetSubscriptionSessions sets the SubscriptionSessions field and marks it as non-optional;
@@ -22542,6 +23900,149 @@ func (l *LineRunDetail) MarshalJSON() ([]byte, error) {
 }
 
 func (l *LineRunDetail) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+type LineRunDetailAttention string
+
+const (
+	LineRunDetailAttentionQuestion LineRunDetailAttention = "question"
+	LineRunDetailAttentionRunning  LineRunDetailAttention = "running"
+	LineRunDetailAttentionIdle     LineRunDetailAttention = "idle"
+)
+
+func NewLineRunDetailAttentionFromString(s string) (LineRunDetailAttention, error) {
+	switch s {
+	case "question":
+		return LineRunDetailAttentionQuestion, nil
+	case "running":
+		return LineRunDetailAttentionRunning, nil
+	case "idle":
+		return LineRunDetailAttentionIdle, nil
+	}
+	var t LineRunDetailAttention
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l LineRunDetailAttention) Ptr() *LineRunDetailAttention {
+	return &l
+}
+
+var (
+	lineRunErrorFieldCode    = big.NewInt(1 << 0)
+	lineRunErrorFieldDomain  = big.NewInt(1 << 1)
+	lineRunErrorFieldMessage = big.NewInt(1 << 2)
+)
+
+type LineRunError struct {
+	Code    FactoryFailureCode   `json:"code" url:"code"`
+	Domain  FactoryFailureDomain `json:"domain" url:"domain"`
+	Message string               `json:"message" url:"message"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *LineRunError) GetCode() FactoryFailureCode {
+	if l == nil {
+		return ""
+	}
+	return l.Code
+}
+
+func (l *LineRunError) GetDomain() FactoryFailureDomain {
+	if l == nil {
+		return ""
+	}
+	return l.Domain
+}
+
+func (l *LineRunError) GetMessage() string {
+	if l == nil {
+		return ""
+	}
+	return l.Message
+}
+
+func (l *LineRunError) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *LineRunError) require(field *big.Int) {
+	next := new(big.Int)
+	if l.explicitFields != nil {
+		next.Set(l.explicitFields)
+	}
+	next.Or(next, field)
+	l.explicitFields = next
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunError) SetCode(code FactoryFailureCode) {
+	l.Code = code
+	l.require(lineRunErrorFieldCode)
+}
+
+// SetDomain sets the Domain field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunError) SetDomain(domain FactoryFailureDomain) {
+	l.Domain = domain
+	l.require(lineRunErrorFieldDomain)
+}
+
+// SetMessage sets the Message field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunError) SetMessage(message string) {
+	l.Message = message
+	l.require(lineRunErrorFieldMessage)
+}
+
+func (l *LineRunError) UnmarshalJSON(data []byte) error {
+	type unmarshaler LineRunError
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = LineRunError(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *LineRunError) MarshalJSON() ([]byte, error) {
+	type embed LineRunError
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *LineRunError) String() string {
 	if l == nil {
 		return "<nil>"
 	}
@@ -25319,44 +26820,53 @@ func (l LineRunStopActorKind) Ptr() *LineRunStopActorKind {
 var (
 	lineRunSummaryFieldArtifactCount      = big.NewInt(1 << 0)
 	lineRunSummaryFieldArtifacts          = big.NewInt(1 << 1)
-	lineRunSummaryFieldCompletedAt        = big.NewInt(1 << 2)
-	lineRunSummaryFieldComputeCostCents   = big.NewInt(1 << 3)
-	lineRunSummaryFieldCostRatedAt        = big.NewInt(1 << 4)
-	lineRunSummaryFieldCreatedAt          = big.NewInt(1 << 5)
-	lineRunSummaryFieldErrorMessage       = big.NewInt(1 << 6)
-	lineRunSummaryFieldFactoryID          = big.NewInt(1 << 7)
-	lineRunSummaryFieldFactoryName        = big.NewInt(1 << 8)
-	lineRunSummaryFieldFailure            = big.NewInt(1 << 9)
-	lineRunSummaryFieldID                 = big.NewInt(1 << 10)
-	lineRunSummaryFieldInferenceCostCents = big.NewInt(1 << 11)
-	lineRunSummaryFieldLineName           = big.NewInt(1 << 12)
-	lineRunSummaryFieldLineVersionID      = big.NewInt(1 << 13)
-	lineRunSummaryFieldManagerTurns       = big.NewInt(1 << 14)
-	lineRunSummaryFieldName               = big.NewInt(1 << 15)
-	lineRunSummaryFieldOpenQuestion       = big.NewInt(1 << 16)
-	lineRunSummaryFieldOwners             = big.NewInt(1 << 17)
-	lineRunSummaryFieldRegion             = big.NewInt(1 << 18)
-	lineRunSummaryFieldRunAs              = big.NewInt(1 << 19)
-	lineRunSummaryFieldRunParams          = big.NewInt(1 << 20)
-	lineRunSummaryFieldStages             = big.NewInt(1 << 21)
-	lineRunSummaryFieldStartedAt          = big.NewInt(1 << 22)
-	lineRunSummaryFieldStatus             = big.NewInt(1 << 23)
-	lineRunSummaryFieldStop               = big.NewInt(1 << 24)
-	lineRunSummaryFieldTotalCostCents     = big.NewInt(1 << 25)
-	lineRunSummaryFieldTrigger            = big.NewInt(1 << 26)
-	lineRunSummaryFieldTriggeredByActor   = big.NewInt(1 << 27)
-	lineRunSummaryFieldWaitingForAnswer   = big.NewInt(1 << 28)
-	lineRunSummaryFieldWaitingMachine     = big.NewInt(1 << 29)
+	lineRunSummaryFieldAttention          = big.NewInt(1 << 2)
+	lineRunSummaryFieldCompletedAt        = big.NewInt(1 << 3)
+	lineRunSummaryFieldComputeCostCents   = big.NewInt(1 << 4)
+	lineRunSummaryFieldCostRatedAt        = big.NewInt(1 << 5)
+	lineRunSummaryFieldCreatedAt          = big.NewInt(1 << 6)
+	lineRunSummaryFieldError              = big.NewInt(1 << 7)
+	lineRunSummaryFieldErrorMessage       = big.NewInt(1 << 8)
+	lineRunSummaryFieldErrorSummary       = big.NewInt(1 << 9)
+	lineRunSummaryFieldFactoryID          = big.NewInt(1 << 10)
+	lineRunSummaryFieldFactoryName        = big.NewInt(1 << 11)
+	lineRunSummaryFieldFailure            = big.NewInt(1 << 12)
+	lineRunSummaryFieldID                 = big.NewInt(1 << 13)
+	lineRunSummaryFieldInferenceCostCents = big.NewInt(1 << 14)
+	lineRunSummaryFieldLineName           = big.NewInt(1 << 15)
+	lineRunSummaryFieldLineVersionID      = big.NewInt(1 << 16)
+	lineRunSummaryFieldManagerTurns       = big.NewInt(1 << 17)
+	lineRunSummaryFieldName               = big.NewInt(1 << 18)
+	lineRunSummaryFieldOpenQuestion       = big.NewInt(1 << 19)
+	lineRunSummaryFieldOutcome            = big.NewInt(1 << 20)
+	lineRunSummaryFieldOwners             = big.NewInt(1 << 21)
+	lineRunSummaryFieldParkKind           = big.NewInt(1 << 22)
+	lineRunSummaryFieldRegion             = big.NewInt(1 << 23)
+	lineRunSummaryFieldRunAs              = big.NewInt(1 << 24)
+	lineRunSummaryFieldRunParams          = big.NewInt(1 << 25)
+	lineRunSummaryFieldStages             = big.NewInt(1 << 26)
+	lineRunSummaryFieldStartedAt          = big.NewInt(1 << 27)
+	lineRunSummaryFieldStatus             = big.NewInt(1 << 28)
+	lineRunSummaryFieldStop               = big.NewInt(1 << 29)
+	lineRunSummaryFieldStopReason         = big.NewInt(1 << 30)
+	lineRunSummaryFieldTotalCostCents     = big.NewInt(1 << 31)
+	lineRunSummaryFieldTrigger            = big.NewInt(1 << 32)
+	lineRunSummaryFieldTriggeredByActor   = big.NewInt(1 << 33)
+	lineRunSummaryFieldWaitingForAnswer   = big.NewInt(1 << 34)
+	lineRunSummaryFieldWaitingMachine     = big.NewInt(1 << 35)
 )
 
 type LineRunSummary struct {
 	ArtifactCount      *int                               `json:"artifact_count,omitempty" url:"artifact_count,omitempty"`
 	Artifacts          []*ArtifactSummary                 `json:"artifacts,omitempty" url:"artifacts,omitempty"`
+	Attention          *LineRunSummaryAttention           `json:"attention,omitempty" url:"attention,omitempty"`
 	CompletedAt        *time.Time                         `json:"completed_at,omitempty" url:"completed_at,omitempty"`
 	ComputeCostCents   *int                               `json:"compute_cost_cents,omitempty" url:"compute_cost_cents,omitempty"`
 	CostRatedAt        *time.Time                         `json:"cost_rated_at,omitempty" url:"cost_rated_at,omitempty"`
 	CreatedAt          time.Time                          `json:"created_at" url:"created_at"`
+	Error              *LineRunError                      `json:"error,omitempty" url:"error,omitempty"`
 	ErrorMessage       *string                            `json:"error_message,omitempty" url:"error_message,omitempty"`
+	ErrorSummary       *string                            `json:"error_summary,omitempty" url:"error_summary,omitempty"`
 	FactoryID          *string                            `json:"factory_id,omitempty" url:"factory_id,omitempty"`
 	FactoryName        *string                            `json:"factory_name,omitempty" url:"factory_name,omitempty"`
 	Failure            *LineRunFailure                    `json:"failure,omitempty" url:"failure,omitempty"`
@@ -25367,7 +26877,9 @@ type LineRunSummary struct {
 	ManagerTurns       []*ManagerTurnSummary              `json:"manager_turns,omitempty" url:"manager_turns,omitempty"`
 	Name               string                             `json:"name" url:"name"`
 	OpenQuestion       *LineRunOpenQuestion               `json:"open_question,omitempty" url:"open_question,omitempty"`
+	Outcome            *string                            `json:"outcome,omitempty" url:"outcome,omitempty"`
 	Owners             []*RunCollaborator                 `json:"owners,omitempty" url:"owners,omitempty"`
+	ParkKind           *string                            `json:"park_kind,omitempty" url:"park_kind,omitempty"`
 	Region             *string                            `json:"region,omitempty" url:"region,omitempty"`
 	RunAs              *UserRef                           `json:"run_as,omitempty" url:"run_as,omitempty"`
 	RunParams          map[string]any                     `json:"run_params,omitempty" url:"run_params,omitempty"`
@@ -25375,6 +26887,7 @@ type LineRunSummary struct {
 	StartedAt          *time.Time                         `json:"started_at,omitempty" url:"started_at,omitempty"`
 	Status             string                             `json:"status" url:"status"`
 	Stop               *LineRunStop                       `json:"stop,omitempty" url:"stop,omitempty"`
+	StopReason         *string                            `json:"stop_reason,omitempty" url:"stop_reason,omitempty"`
 	TotalCostCents     *int                               `json:"total_cost_cents,omitempty" url:"total_cost_cents,omitempty"`
 	Trigger            *SrcLinesSchemasRunsTriggerSummary `json:"trigger" url:"trigger"`
 	TriggeredByActor   *LineRunActor                      `json:"triggered_by_actor,omitempty" url:"triggered_by_actor,omitempty"`
@@ -25400,6 +26913,13 @@ func (l *LineRunSummary) GetArtifacts() []*ArtifactSummary {
 		return nil
 	}
 	return l.Artifacts
+}
+
+func (l *LineRunSummary) GetAttention() *LineRunSummaryAttention {
+	if l == nil {
+		return nil
+	}
+	return l.Attention
 }
 
 func (l *LineRunSummary) GetCompletedAt() *time.Time {
@@ -25430,11 +26950,25 @@ func (l *LineRunSummary) GetCreatedAt() time.Time {
 	return l.CreatedAt
 }
 
+func (l *LineRunSummary) GetError() *LineRunError {
+	if l == nil {
+		return nil
+	}
+	return l.Error
+}
+
 func (l *LineRunSummary) GetErrorMessage() *string {
 	if l == nil {
 		return nil
 	}
 	return l.ErrorMessage
+}
+
+func (l *LineRunSummary) GetErrorSummary() *string {
+	if l == nil {
+		return nil
+	}
+	return l.ErrorSummary
 }
 
 func (l *LineRunSummary) GetFactoryID() *string {
@@ -25507,11 +27041,25 @@ func (l *LineRunSummary) GetOpenQuestion() *LineRunOpenQuestion {
 	return l.OpenQuestion
 }
 
+func (l *LineRunSummary) GetOutcome() *string {
+	if l == nil {
+		return nil
+	}
+	return l.Outcome
+}
+
 func (l *LineRunSummary) GetOwners() []*RunCollaborator {
 	if l == nil {
 		return nil
 	}
 	return l.Owners
+}
+
+func (l *LineRunSummary) GetParkKind() *string {
+	if l == nil {
+		return nil
+	}
+	return l.ParkKind
 }
 
 func (l *LineRunSummary) GetRegion() *string {
@@ -25561,6 +27109,13 @@ func (l *LineRunSummary) GetStop() *LineRunStop {
 		return nil
 	}
 	return l.Stop
+}
+
+func (l *LineRunSummary) GetStopReason() *string {
+	if l == nil {
+		return nil
+	}
+	return l.StopReason
 }
 
 func (l *LineRunSummary) GetTotalCostCents() *int {
@@ -25628,6 +27183,13 @@ func (l *LineRunSummary) SetArtifacts(artifacts []*ArtifactSummary) {
 	l.require(lineRunSummaryFieldArtifacts)
 }
 
+// SetAttention sets the Attention field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunSummary) SetAttention(attention *LineRunSummaryAttention) {
+	l.Attention = attention
+	l.require(lineRunSummaryFieldAttention)
+}
+
 // SetCompletedAt sets the CompletedAt field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (l *LineRunSummary) SetCompletedAt(completedAt *time.Time) {
@@ -25656,11 +27218,25 @@ func (l *LineRunSummary) SetCreatedAt(createdAt time.Time) {
 	l.require(lineRunSummaryFieldCreatedAt)
 }
 
+// SetError sets the Error field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunSummary) SetError(error_ *LineRunError) {
+	l.Error = error_
+	l.require(lineRunSummaryFieldError)
+}
+
 // SetErrorMessage sets the ErrorMessage field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (l *LineRunSummary) SetErrorMessage(errorMessage *string) {
 	l.ErrorMessage = errorMessage
 	l.require(lineRunSummaryFieldErrorMessage)
+}
+
+// SetErrorSummary sets the ErrorSummary field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunSummary) SetErrorSummary(errorSummary *string) {
+	l.ErrorSummary = errorSummary
+	l.require(lineRunSummaryFieldErrorSummary)
 }
 
 // SetFactoryID sets the FactoryID field and marks it as non-optional;
@@ -25733,11 +27309,25 @@ func (l *LineRunSummary) SetOpenQuestion(openQuestion *LineRunOpenQuestion) {
 	l.require(lineRunSummaryFieldOpenQuestion)
 }
 
+// SetOutcome sets the Outcome field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunSummary) SetOutcome(outcome *string) {
+	l.Outcome = outcome
+	l.require(lineRunSummaryFieldOutcome)
+}
+
 // SetOwners sets the Owners field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (l *LineRunSummary) SetOwners(owners []*RunCollaborator) {
 	l.Owners = owners
 	l.require(lineRunSummaryFieldOwners)
+}
+
+// SetParkKind sets the ParkKind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunSummary) SetParkKind(parkKind *string) {
+	l.ParkKind = parkKind
+	l.require(lineRunSummaryFieldParkKind)
 }
 
 // SetRegion sets the Region field and marks it as non-optional;
@@ -25787,6 +27377,13 @@ func (l *LineRunSummary) SetStatus(status string) {
 func (l *LineRunSummary) SetStop(stop *LineRunStop) {
 	l.Stop = stop
 	l.require(lineRunSummaryFieldStop)
+}
+
+// SetStopReason sets the StopReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineRunSummary) SetStopReason(stopReason *string) {
+	l.StopReason = stopReason
+	l.require(lineRunSummaryFieldStopReason)
 }
 
 // SetTotalCostCents sets the TotalCostCents field and marks it as non-optional;
@@ -25884,6 +27481,31 @@ func (l *LineRunSummary) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", l)
+}
+
+type LineRunSummaryAttention string
+
+const (
+	LineRunSummaryAttentionQuestion LineRunSummaryAttention = "question"
+	LineRunSummaryAttentionRunning  LineRunSummaryAttention = "running"
+	LineRunSummaryAttentionIdle     LineRunSummaryAttention = "idle"
+)
+
+func NewLineRunSummaryAttentionFromString(s string) (LineRunSummaryAttention, error) {
+	switch s {
+	case "question":
+		return LineRunSummaryAttentionQuestion, nil
+	case "running":
+		return LineRunSummaryAttentionRunning, nil
+	case "idle":
+		return LineRunSummaryAttentionIdle, nil
+	}
+	var t LineRunSummaryAttention
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l LineRunSummaryAttention) Ptr() *LineRunSummaryAttention {
+	return &l
 }
 
 // The retained line version attached to a historical run.
@@ -26469,35 +28091,38 @@ var (
 	lineStageFieldConcurrency   = big.NewInt(1 << 1)
 	lineStageFieldDescription   = big.NewInt(1 << 2)
 	lineStageFieldEffort        = big.NewInt(1 << 3)
-	lineStageFieldFanout        = big.NewInt(1 << 4)
-	lineStageFieldHarness       = big.NewInt(1 << 5)
-	lineStageFieldID            = big.NewInt(1 << 6)
-	lineStageFieldJob           = big.NewInt(1 << 7)
-	lineStageFieldJobVersionID  = big.NewInt(1 << 8)
-	lineStageFieldMachine       = big.NewInt(1 << 9)
-	lineStageFieldMaxAttempts   = big.NewInt(1 << 10)
-	lineStageFieldMaxFanout     = big.NewInt(1 << 11)
-	lineStageFieldMcp           = big.NewInt(1 << 12)
-	lineStageFieldModel         = big.NewInt(1 << 13)
-	lineStageFieldModelProvider = big.NewInt(1 << 14)
-	lineStageFieldOutputs       = big.NewInt(1 << 15)
-	lineStageFieldParams        = big.NewInt(1 << 16)
-	lineStageFieldPrompt        = big.NewInt(1 << 17)
-	lineStageFieldSandboxName   = big.NewInt(1 << 18)
-	lineStageFieldSkills        = big.NewInt(1 << 19)
+	lineStageFieldEmits         = big.NewInt(1 << 4)
+	lineStageFieldFanout        = big.NewInt(1 << 5)
+	lineStageFieldHarness       = big.NewInt(1 << 6)
+	lineStageFieldID            = big.NewInt(1 << 7)
+	lineStageFieldJob           = big.NewInt(1 << 8)
+	lineStageFieldJobVersionID  = big.NewInt(1 << 9)
+	lineStageFieldMachine       = big.NewInt(1 << 10)
+	lineStageFieldMaxAttempts   = big.NewInt(1 << 11)
+	lineStageFieldMaxFanout     = big.NewInt(1 << 12)
+	lineStageFieldMcp           = big.NewInt(1 << 13)
+	lineStageFieldModel         = big.NewInt(1 << 14)
+	lineStageFieldModelProvider = big.NewInt(1 << 15)
+	lineStageFieldOutputs       = big.NewInt(1 << 16)
+	lineStageFieldParams        = big.NewInt(1 << 17)
+	lineStageFieldPrompt        = big.NewInt(1 << 18)
+	lineStageFieldSandboxName   = big.NewInt(1 << 19)
+	lineStageFieldSkills        = big.NewInt(1 << 20)
 )
 
 type LineStage struct {
-	Agent        *string           `json:"agent,omitempty" url:"agent,omitempty"`
-	Concurrency  *int              `json:"concurrency,omitempty" url:"concurrency,omitempty"`
-	Description  *string           `json:"description,omitempty" url:"description,omitempty"`
-	Effort       *LineStageEffort  `json:"effort,omitempty" url:"effort,omitempty"`
-	Fanout       *LineStageFanout  `json:"fanout,omitempty" url:"fanout,omitempty"`
-	Harness      *LineStageHarness `json:"harness,omitempty" url:"harness,omitempty"`
-	ID           string            `json:"id" url:"id"`
-	Job          *string           `json:"job,omitempty" url:"job,omitempty"`
-	JobVersionID *string           `json:"job_version_id,omitempty" url:"job_version_id,omitempty"`
-	Machine      *string           `json:"machine,omitempty" url:"machine,omitempty"`
+	Agent       *string          `json:"agent,omitempty" url:"agent,omitempty"`
+	Concurrency *int             `json:"concurrency,omitempty" url:"concurrency,omitempty"`
+	Description *string          `json:"description,omitempty" url:"description,omitempty"`
+	Effort      *LineStageEffort `json:"effort,omitempty" url:"effort,omitempty"`
+	// Agent-stage event declarations. Job-backed stages declare emits on the Job manifest instead.
+	Emits        map[string]*EventDeclaration `json:"emits,omitempty" url:"emits,omitempty"`
+	Fanout       *LineStageFanout             `json:"fanout,omitempty" url:"fanout,omitempty"`
+	Harness      *LineStageHarness            `json:"harness,omitempty" url:"harness,omitempty"`
+	ID           string                       `json:"id" url:"id"`
+	Job          *string                      `json:"job,omitempty" url:"job,omitempty"`
+	JobVersionID *string                      `json:"job_version_id,omitempty" url:"job_version_id,omitempty"`
+	Machine      *string                      `json:"machine,omitempty" url:"machine,omitempty"`
 	// Plain attempts the Line Manager gives a failing stage before it diagnoses and recovers. Defaults to 3.
 	MaxAttempts   *int                      `json:"max_attempts,omitempty" url:"max_attempts,omitempty"`
 	MaxFanout     *int                      `json:"max_fanout,omitempty" url:"max_fanout,omitempty"`
@@ -26544,6 +28169,13 @@ func (l *LineStage) GetEffort() *LineStageEffort {
 		return nil
 	}
 	return l.Effort
+}
+
+func (l *LineStage) GetEmits() map[string]*EventDeclaration {
+	if l == nil {
+		return nil
+	}
+	return l.Emits
 }
 
 func (l *LineStage) GetFanout() *LineStageFanout {
@@ -26700,6 +28332,13 @@ func (l *LineStage) SetDescription(description *string) {
 func (l *LineStage) SetEffort(effort *LineStageEffort) {
 	l.Effort = effort
 	l.require(lineStageFieldEffort)
+}
+
+// SetEmits sets the Emits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LineStage) SetEmits(emits map[string]*EventDeclaration) {
+	l.Emits = emits
+	l.require(lineStageFieldEmits)
 }
 
 // SetFanout sets the Fanout field and marks it as non-optional;
@@ -30749,15 +32388,17 @@ func (o OutputBindingType) Ptr() *OutputBindingType {
 }
 
 var (
-	pendingLineRunFieldFactoryKey       = big.NewInt(1 << 0)
-	pendingLineRunFieldName             = big.NewInt(1 << 1)
-	pendingLineRunFieldRunID            = big.NewInt(1 << 2)
-	pendingLineRunFieldStartedAt        = big.NewInt(1 << 3)
-	pendingLineRunFieldStatus           = big.NewInt(1 << 4)
-	pendingLineRunFieldWaitingForAnswer = big.NewInt(1 << 5)
+	pendingLineRunFieldErrorSummary     = big.NewInt(1 << 0)
+	pendingLineRunFieldFactoryKey       = big.NewInt(1 << 1)
+	pendingLineRunFieldName             = big.NewInt(1 << 2)
+	pendingLineRunFieldRunID            = big.NewInt(1 << 3)
+	pendingLineRunFieldStartedAt        = big.NewInt(1 << 4)
+	pendingLineRunFieldStatus           = big.NewInt(1 << 5)
+	pendingLineRunFieldWaitingForAnswer = big.NewInt(1 << 6)
 )
 
 type PendingLineRun struct {
+	ErrorSummary     *string    `json:"error_summary,omitempty" url:"error_summary,omitempty"`
 	FactoryKey       string     `json:"factory_key" url:"factory_key"`
 	Name             string     `json:"name" url:"name"`
 	RunID            string     `json:"run_id" url:"run_id"`
@@ -30770,6 +32411,13 @@ type PendingLineRun struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (p *PendingLineRun) GetErrorSummary() *string {
+	if p == nil {
+		return nil
+	}
+	return p.ErrorSummary
 }
 
 func (p *PendingLineRun) GetFactoryKey() string {
@@ -30828,6 +32476,13 @@ func (p *PendingLineRun) require(field *big.Int) {
 	}
 	next.Or(next, field)
 	p.explicitFields = next
+}
+
+// SetErrorSummary sets the ErrorSummary field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PendingLineRun) SetErrorSummary(errorSummary *string) {
+	p.ErrorSummary = errorSummary
+	p.require(pendingLineRunFieldErrorSummary)
 }
 
 // SetFactoryKey sets the FactoryKey field and marks it as non-optional;
@@ -43440,6 +45095,906 @@ func (v *VerificationSection) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", v)
+}
+
+var (
+	waitTransitionInputFieldEventParam = big.NewInt(1 << 0)
+	waitTransitionInputFieldFor        = big.NewInt(1 << 1)
+	waitTransitionInputFieldFrom       = big.NewInt(1 << 2)
+	waitTransitionInputFieldID         = big.NewInt(1 << 3)
+	waitTransitionInputFieldOnEvent    = big.NewInt(1 << 4)
+	waitTransitionInputFieldOnTimeout  = big.NewInt(1 << 5)
+	waitTransitionInputFieldParams     = big.NewInt(1 << 6)
+	waitTransitionInputFieldTimeout    = big.NewInt(1 << 7)
+	waitTransitionInputFieldWhen       = big.NewInt(1 << 8)
+)
+
+type WaitTransitionInput struct {
+	EventParam *string                                    `json:"event_param,omitempty" url:"event_param,omitempty"`
+	For        *EventMatchInput                           `json:"for" url:"for"`
+	From       string                                     `json:"from" url:"from"`
+	ID         string                                     `json:"id" url:"id"`
+	OnEvent    string                                     `json:"on_event" url:"on_event"`
+	OnTimeout  string                                     `json:"on_timeout" url:"on_timeout"`
+	Params     map[string]*WaitTransitionInputParamsValue `json:"params,omitempty" url:"params,omitempty"`
+	Timeout    *WaitTransitionInputTimeout                `json:"timeout" url:"timeout"`
+	When       *LineConditionInput                        `json:"when,omitempty" url:"when,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (w *WaitTransitionInput) GetEventParam() *string {
+	if w == nil {
+		return nil
+	}
+	return w.EventParam
+}
+
+func (w *WaitTransitionInput) GetFor() *EventMatchInput {
+	if w == nil {
+		return nil
+	}
+	return w.For
+}
+
+func (w *WaitTransitionInput) GetFrom() string {
+	if w == nil {
+		return ""
+	}
+	return w.From
+}
+
+func (w *WaitTransitionInput) GetID() string {
+	if w == nil {
+		return ""
+	}
+	return w.ID
+}
+
+func (w *WaitTransitionInput) GetOnEvent() string {
+	if w == nil {
+		return ""
+	}
+	return w.OnEvent
+}
+
+func (w *WaitTransitionInput) GetOnTimeout() string {
+	if w == nil {
+		return ""
+	}
+	return w.OnTimeout
+}
+
+func (w *WaitTransitionInput) GetParams() map[string]*WaitTransitionInputParamsValue {
+	if w == nil {
+		return nil
+	}
+	return w.Params
+}
+
+func (w *WaitTransitionInput) GetTimeout() *WaitTransitionInputTimeout {
+	if w == nil {
+		return nil
+	}
+	return w.Timeout
+}
+
+func (w *WaitTransitionInput) GetWhen() *LineConditionInput {
+	if w == nil {
+		return nil
+	}
+	return w.When
+}
+
+func (w *WaitTransitionInput) GetExtraProperties() map[string]interface{} {
+	if w == nil {
+		return nil
+	}
+	return w.extraProperties
+}
+
+func (w *WaitTransitionInput) require(field *big.Int) {
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
+	}
+	next.Or(next, field)
+	w.explicitFields = next
+}
+
+// SetEventParam sets the EventParam field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionInput) SetEventParam(eventParam *string) {
+	w.EventParam = eventParam
+	w.require(waitTransitionInputFieldEventParam)
+}
+
+// SetFor sets the For field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionInput) SetFor(for_ *EventMatchInput) {
+	w.For = for_
+	w.require(waitTransitionInputFieldFor)
+}
+
+// SetFrom sets the From field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionInput) SetFrom(from string) {
+	w.From = from
+	w.require(waitTransitionInputFieldFrom)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionInput) SetID(id string) {
+	w.ID = id
+	w.require(waitTransitionInputFieldID)
+}
+
+// SetOnEvent sets the OnEvent field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionInput) SetOnEvent(onEvent string) {
+	w.OnEvent = onEvent
+	w.require(waitTransitionInputFieldOnEvent)
+}
+
+// SetOnTimeout sets the OnTimeout field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionInput) SetOnTimeout(onTimeout string) {
+	w.OnTimeout = onTimeout
+	w.require(waitTransitionInputFieldOnTimeout)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionInput) SetParams(params map[string]*WaitTransitionInputParamsValue) {
+	w.Params = params
+	w.require(waitTransitionInputFieldParams)
+}
+
+// SetTimeout sets the Timeout field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionInput) SetTimeout(timeout *WaitTransitionInputTimeout) {
+	w.Timeout = timeout
+	w.require(waitTransitionInputFieldTimeout)
+}
+
+// SetWhen sets the When field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionInput) SetWhen(when *LineConditionInput) {
+	w.When = when
+	w.require(waitTransitionInputFieldWhen)
+}
+
+func (w *WaitTransitionInput) UnmarshalJSON(data []byte) error {
+	type unmarshaler WaitTransitionInput
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*w = WaitTransitionInput(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *w)
+	if err != nil {
+		return err
+	}
+	w.extraProperties = extraProperties
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w *WaitTransitionInput) MarshalJSON() ([]byte, error) {
+	type embed WaitTransitionInput
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*w),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (w *WaitTransitionInput) String() string {
+	if w == nil {
+		return "<nil>"
+	}
+	if len(w.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(w.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(w); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", w)
+}
+
+type WaitTransitionInputParamsValue struct {
+	Type    string
+	Failure *StageFailureBinding
+	Input   *InputBinding
+	Literal *LiteralBinding
+	Output  *OutputBinding
+
+	rawJSON json.RawMessage
+}
+
+func (w *WaitTransitionInputParamsValue) GetType() string {
+	if w == nil {
+		return ""
+	}
+	return w.Type
+}
+
+func (w *WaitTransitionInputParamsValue) GetFailure() *StageFailureBinding {
+	if w == nil {
+		return nil
+	}
+	return w.Failure
+}
+
+func (w *WaitTransitionInputParamsValue) GetInput() *InputBinding {
+	if w == nil {
+		return nil
+	}
+	return w.Input
+}
+
+func (w *WaitTransitionInputParamsValue) GetLiteral() *LiteralBinding {
+	if w == nil {
+		return nil
+	}
+	return w.Literal
+}
+
+func (w *WaitTransitionInputParamsValue) GetOutput() *OutputBinding {
+	if w == nil {
+		return nil
+	}
+	return w.Output
+}
+
+func (w *WaitTransitionInputParamsValue) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	w.Type = unmarshaler.Type
+	if unmarshaler.Type == "" {
+		return fmt.Errorf("%T did not include discriminant type", w)
+	}
+	switch unmarshaler.Type {
+	case "failure":
+		value := new(StageFailureBinding)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		w.Failure = value
+	case "input":
+		value := new(InputBinding)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		w.Input = value
+	case "literal":
+		value := new(LiteralBinding)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		w.Literal = value
+	case "output":
+		value := new(OutputBinding)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		w.Output = value
+	}
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w WaitTransitionInputParamsValue) MarshalJSON() ([]byte, error) {
+	if err := w.validate(); err != nil {
+		return nil, err
+	}
+	if w.Failure != nil {
+		return internal.MarshalJSONWithExtraProperty(w.Failure, "type", "failure")
+	}
+	if w.Input != nil {
+		return internal.MarshalJSONWithExtraProperty(w.Input, "type", "input")
+	}
+	if w.Literal != nil {
+		return internal.MarshalJSONWithExtraProperty(w.Literal, "type", "literal")
+	}
+	if w.Output != nil {
+		return internal.MarshalJSONWithExtraProperty(w.Output, "type", "output")
+	}
+	if len(w.rawJSON) > 0 {
+		return w.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", w)
+}
+
+type WaitTransitionInputParamsValueVisitor interface {
+	VisitFailure(*StageFailureBinding) error
+	VisitInput(*InputBinding) error
+	VisitLiteral(*LiteralBinding) error
+	VisitOutput(*OutputBinding) error
+}
+
+func (w *WaitTransitionInputParamsValue) Accept(visitor WaitTransitionInputParamsValueVisitor) error {
+	if w.Failure != nil {
+		return visitor.VisitFailure(w.Failure)
+	}
+	if w.Input != nil {
+		return visitor.VisitInput(w.Input)
+	}
+	if w.Literal != nil {
+		return visitor.VisitLiteral(w.Literal)
+	}
+	if w.Output != nil {
+		return visitor.VisitOutput(w.Output)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", w)
+}
+
+func (w *WaitTransitionInputParamsValue) validate() error {
+	if w == nil {
+		return fmt.Errorf("type %T is nil", w)
+	}
+	var fields []string
+	if w.Failure != nil {
+		fields = append(fields, "failure")
+	}
+	if w.Input != nil {
+		fields = append(fields, "input")
+	}
+	if w.Literal != nil {
+		fields = append(fields, "literal")
+	}
+	if w.Output != nil {
+		fields = append(fields, "output")
+	}
+	if len(fields) == 0 {
+		if w.Type != "" {
+			if len(w.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", w, w.Type)
+		}
+		return fmt.Errorf("type %T is empty", w)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", w, fields)
+	}
+	if w.Type != "" {
+		field := fields[0]
+		if w.Type != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				w,
+				w.Type,
+				w,
+			)
+		}
+	}
+	return nil
+}
+
+type WaitTransitionInputTimeout struct {
+	Integer int
+	String  string
+
+	typ string
+}
+
+func (w *WaitTransitionInputTimeout) GetInteger() int {
+	if w == nil {
+		return 0
+	}
+	return w.Integer
+}
+
+func (w *WaitTransitionInputTimeout) GetString() string {
+	if w == nil {
+		return ""
+	}
+	return w.String
+}
+
+func (w *WaitTransitionInputTimeout) UnmarshalJSON(data []byte) error {
+	var valueInteger int
+	if err := json.Unmarshal(data, &valueInteger); err == nil {
+		w.typ = "Integer"
+		w.Integer = valueInteger
+		return nil
+	}
+	var valueString string
+	if err := json.Unmarshal(data, &valueString); err == nil {
+		w.typ = "String"
+		w.String = valueString
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, w)
+}
+
+func (w WaitTransitionInputTimeout) MarshalJSON() ([]byte, error) {
+	if w.typ == "Integer" || w.Integer != 0 {
+		return json.Marshal(w.Integer)
+	}
+	if w.typ == "String" || w.String != "" {
+		return json.Marshal(w.String)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", w)
+}
+
+type WaitTransitionInputTimeoutVisitor interface {
+	VisitInteger(int) error
+	VisitString(string) error
+}
+
+func (w *WaitTransitionInputTimeout) Accept(visitor WaitTransitionInputTimeoutVisitor) error {
+	if w.typ == "Integer" || w.Integer != 0 {
+		return visitor.VisitInteger(w.Integer)
+	}
+	if w.typ == "String" || w.String != "" {
+		return visitor.VisitString(w.String)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", w)
+}
+
+var (
+	waitTransitionOutputFieldEventParam = big.NewInt(1 << 0)
+	waitTransitionOutputFieldFor        = big.NewInt(1 << 1)
+	waitTransitionOutputFieldFrom       = big.NewInt(1 << 2)
+	waitTransitionOutputFieldID         = big.NewInt(1 << 3)
+	waitTransitionOutputFieldOnEvent    = big.NewInt(1 << 4)
+	waitTransitionOutputFieldOnTimeout  = big.NewInt(1 << 5)
+	waitTransitionOutputFieldParams     = big.NewInt(1 << 6)
+	waitTransitionOutputFieldTimeout    = big.NewInt(1 << 7)
+	waitTransitionOutputFieldWhen       = big.NewInt(1 << 8)
+)
+
+type WaitTransitionOutput struct {
+	EventParam *string                                     `json:"event_param,omitempty" url:"event_param,omitempty"`
+	For        *EventMatchOutput                           `json:"for" url:"for"`
+	From       string                                      `json:"from" url:"from"`
+	ID         string                                      `json:"id" url:"id"`
+	OnEvent    string                                      `json:"on_event" url:"on_event"`
+	OnTimeout  string                                      `json:"on_timeout" url:"on_timeout"`
+	Params     map[string]*WaitTransitionOutputParamsValue `json:"params,omitempty" url:"params,omitempty"`
+	Timeout    *WaitTransitionOutputTimeout                `json:"timeout" url:"timeout"`
+	When       *LineConditionOutput                        `json:"when,omitempty" url:"when,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (w *WaitTransitionOutput) GetEventParam() *string {
+	if w == nil {
+		return nil
+	}
+	return w.EventParam
+}
+
+func (w *WaitTransitionOutput) GetFor() *EventMatchOutput {
+	if w == nil {
+		return nil
+	}
+	return w.For
+}
+
+func (w *WaitTransitionOutput) GetFrom() string {
+	if w == nil {
+		return ""
+	}
+	return w.From
+}
+
+func (w *WaitTransitionOutput) GetID() string {
+	if w == nil {
+		return ""
+	}
+	return w.ID
+}
+
+func (w *WaitTransitionOutput) GetOnEvent() string {
+	if w == nil {
+		return ""
+	}
+	return w.OnEvent
+}
+
+func (w *WaitTransitionOutput) GetOnTimeout() string {
+	if w == nil {
+		return ""
+	}
+	return w.OnTimeout
+}
+
+func (w *WaitTransitionOutput) GetParams() map[string]*WaitTransitionOutputParamsValue {
+	if w == nil {
+		return nil
+	}
+	return w.Params
+}
+
+func (w *WaitTransitionOutput) GetTimeout() *WaitTransitionOutputTimeout {
+	if w == nil {
+		return nil
+	}
+	return w.Timeout
+}
+
+func (w *WaitTransitionOutput) GetWhen() *LineConditionOutput {
+	if w == nil {
+		return nil
+	}
+	return w.When
+}
+
+func (w *WaitTransitionOutput) GetExtraProperties() map[string]interface{} {
+	if w == nil {
+		return nil
+	}
+	return w.extraProperties
+}
+
+func (w *WaitTransitionOutput) require(field *big.Int) {
+	next := new(big.Int)
+	if w.explicitFields != nil {
+		next.Set(w.explicitFields)
+	}
+	next.Or(next, field)
+	w.explicitFields = next
+}
+
+// SetEventParam sets the EventParam field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionOutput) SetEventParam(eventParam *string) {
+	w.EventParam = eventParam
+	w.require(waitTransitionOutputFieldEventParam)
+}
+
+// SetFor sets the For field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionOutput) SetFor(for_ *EventMatchOutput) {
+	w.For = for_
+	w.require(waitTransitionOutputFieldFor)
+}
+
+// SetFrom sets the From field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionOutput) SetFrom(from string) {
+	w.From = from
+	w.require(waitTransitionOutputFieldFrom)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionOutput) SetID(id string) {
+	w.ID = id
+	w.require(waitTransitionOutputFieldID)
+}
+
+// SetOnEvent sets the OnEvent field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionOutput) SetOnEvent(onEvent string) {
+	w.OnEvent = onEvent
+	w.require(waitTransitionOutputFieldOnEvent)
+}
+
+// SetOnTimeout sets the OnTimeout field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionOutput) SetOnTimeout(onTimeout string) {
+	w.OnTimeout = onTimeout
+	w.require(waitTransitionOutputFieldOnTimeout)
+}
+
+// SetParams sets the Params field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionOutput) SetParams(params map[string]*WaitTransitionOutputParamsValue) {
+	w.Params = params
+	w.require(waitTransitionOutputFieldParams)
+}
+
+// SetTimeout sets the Timeout field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionOutput) SetTimeout(timeout *WaitTransitionOutputTimeout) {
+	w.Timeout = timeout
+	w.require(waitTransitionOutputFieldTimeout)
+}
+
+// SetWhen sets the When field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WaitTransitionOutput) SetWhen(when *LineConditionOutput) {
+	w.When = when
+	w.require(waitTransitionOutputFieldWhen)
+}
+
+func (w *WaitTransitionOutput) UnmarshalJSON(data []byte) error {
+	type unmarshaler WaitTransitionOutput
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*w = WaitTransitionOutput(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *w)
+	if err != nil {
+		return err
+	}
+	w.extraProperties = extraProperties
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w *WaitTransitionOutput) MarshalJSON() ([]byte, error) {
+	type embed WaitTransitionOutput
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*w),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (w *WaitTransitionOutput) String() string {
+	if w == nil {
+		return "<nil>"
+	}
+	if len(w.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(w.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(w); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", w)
+}
+
+type WaitTransitionOutputParamsValue struct {
+	Type    string
+	Failure *StageFailureBinding
+	Input   *InputBinding
+	Literal *LiteralBinding
+	Output  *OutputBinding
+
+	rawJSON json.RawMessage
+}
+
+func (w *WaitTransitionOutputParamsValue) GetType() string {
+	if w == nil {
+		return ""
+	}
+	return w.Type
+}
+
+func (w *WaitTransitionOutputParamsValue) GetFailure() *StageFailureBinding {
+	if w == nil {
+		return nil
+	}
+	return w.Failure
+}
+
+func (w *WaitTransitionOutputParamsValue) GetInput() *InputBinding {
+	if w == nil {
+		return nil
+	}
+	return w.Input
+}
+
+func (w *WaitTransitionOutputParamsValue) GetLiteral() *LiteralBinding {
+	if w == nil {
+		return nil
+	}
+	return w.Literal
+}
+
+func (w *WaitTransitionOutputParamsValue) GetOutput() *OutputBinding {
+	if w == nil {
+		return nil
+	}
+	return w.Output
+}
+
+func (w *WaitTransitionOutputParamsValue) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Type string `json:"type"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	w.Type = unmarshaler.Type
+	if unmarshaler.Type == "" {
+		return fmt.Errorf("%T did not include discriminant type", w)
+	}
+	switch unmarshaler.Type {
+	case "failure":
+		value := new(StageFailureBinding)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		w.Failure = value
+	case "input":
+		value := new(InputBinding)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		w.Input = value
+	case "literal":
+		value := new(LiteralBinding)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		w.Literal = value
+	case "output":
+		value := new(OutputBinding)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		w.Output = value
+	}
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w WaitTransitionOutputParamsValue) MarshalJSON() ([]byte, error) {
+	if err := w.validate(); err != nil {
+		return nil, err
+	}
+	if w.Failure != nil {
+		return internal.MarshalJSONWithExtraProperty(w.Failure, "type", "failure")
+	}
+	if w.Input != nil {
+		return internal.MarshalJSONWithExtraProperty(w.Input, "type", "input")
+	}
+	if w.Literal != nil {
+		return internal.MarshalJSONWithExtraProperty(w.Literal, "type", "literal")
+	}
+	if w.Output != nil {
+		return internal.MarshalJSONWithExtraProperty(w.Output, "type", "output")
+	}
+	if len(w.rawJSON) > 0 {
+		return w.rawJSON, nil
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", w)
+}
+
+type WaitTransitionOutputParamsValueVisitor interface {
+	VisitFailure(*StageFailureBinding) error
+	VisitInput(*InputBinding) error
+	VisitLiteral(*LiteralBinding) error
+	VisitOutput(*OutputBinding) error
+}
+
+func (w *WaitTransitionOutputParamsValue) Accept(visitor WaitTransitionOutputParamsValueVisitor) error {
+	if w.Failure != nil {
+		return visitor.VisitFailure(w.Failure)
+	}
+	if w.Input != nil {
+		return visitor.VisitInput(w.Input)
+	}
+	if w.Literal != nil {
+		return visitor.VisitLiteral(w.Literal)
+	}
+	if w.Output != nil {
+		return visitor.VisitOutput(w.Output)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", w)
+}
+
+func (w *WaitTransitionOutputParamsValue) validate() error {
+	if w == nil {
+		return fmt.Errorf("type %T is nil", w)
+	}
+	var fields []string
+	if w.Failure != nil {
+		fields = append(fields, "failure")
+	}
+	if w.Input != nil {
+		fields = append(fields, "input")
+	}
+	if w.Literal != nil {
+		fields = append(fields, "literal")
+	}
+	if w.Output != nil {
+		fields = append(fields, "output")
+	}
+	if len(fields) == 0 {
+		if w.Type != "" {
+			if len(w.rawJSON) > 0 {
+				return nil
+			}
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", w, w.Type)
+		}
+		return fmt.Errorf("type %T is empty", w)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", w, fields)
+	}
+	if w.Type != "" {
+		field := fields[0]
+		if w.Type != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				w,
+				w.Type,
+				w,
+			)
+		}
+	}
+	return nil
+}
+
+type WaitTransitionOutputTimeout struct {
+	Integer int
+	String  string
+
+	typ string
+}
+
+func (w *WaitTransitionOutputTimeout) GetInteger() int {
+	if w == nil {
+		return 0
+	}
+	return w.Integer
+}
+
+func (w *WaitTransitionOutputTimeout) GetString() string {
+	if w == nil {
+		return ""
+	}
+	return w.String
+}
+
+func (w *WaitTransitionOutputTimeout) UnmarshalJSON(data []byte) error {
+	var valueInteger int
+	if err := json.Unmarshal(data, &valueInteger); err == nil {
+		w.typ = "Integer"
+		w.Integer = valueInteger
+		return nil
+	}
+	var valueString string
+	if err := json.Unmarshal(data, &valueString); err == nil {
+		w.typ = "String"
+		w.String = valueString
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, w)
+}
+
+func (w WaitTransitionOutputTimeout) MarshalJSON() ([]byte, error) {
+	if w.typ == "Integer" || w.Integer != 0 {
+		return json.Marshal(w.Integer)
+	}
+	if w.typ == "String" || w.String != "" {
+		return json.Marshal(w.String)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", w)
+}
+
+type WaitTransitionOutputTimeoutVisitor interface {
+	VisitInteger(int) error
+	VisitString(string) error
+}
+
+func (w *WaitTransitionOutputTimeout) Accept(visitor WaitTransitionOutputTimeoutVisitor) error {
+	if w.typ == "Integer" || w.Integer != 0 {
+		return visitor.VisitInteger(w.Integer)
+	}
+	if w.typ == "String" || w.String != "" {
+		return visitor.VisitString(w.String)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", w)
 }
 
 var (

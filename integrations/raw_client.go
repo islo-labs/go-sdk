@@ -132,7 +132,150 @@ func (r *RawClient) ConnectAtlassianForge(
 
 func (r *RawClient) ConfirmAtlassianForgePairCode(
 	ctx context.Context,
-	request *gosdk.JiraPairCodeRequest,
+	opts ...option.RequestOption,
+) (*core.Response[any], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		internal.ResolveEnvironmentBaseURL(
+			options.Environment,
+			"Control",
+		),
+		r.baseURL,
+		internal.ResolveEnvironmentBaseURL(
+			r.options.Environment,
+			"Control",
+		),
+		"https://api.islo.dev",
+	)
+	endpointURL := baseURL + "/integrations/atlassian/forge/pair-confirm"
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			ErrorDecoder:    internal.NewErrorDecoder(gosdk.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[any]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       nil,
+	}, nil
+}
+
+func (r *RawClient) PreviewAtlassianForgePairCode(
+	ctx context.Context,
+	opts ...option.RequestOption,
+) (*core.Response[any], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		internal.ResolveEnvironmentBaseURL(
+			options.Environment,
+			"Control",
+		),
+		r.baseURL,
+		internal.ResolveEnvironmentBaseURL(
+			r.options.Environment,
+			"Control",
+		),
+		"https://api.islo.dev",
+	)
+	endpointURL := baseURL + "/integrations/atlassian/forge/pair-preview"
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			ErrorDecoder:    internal.NewErrorDecoder(gosdk.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[any]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       nil,
+	}, nil
+}
+
+func (r *RawClient) GenerateAtlassianForgePairingCode(
+	ctx context.Context,
+	opts ...option.RequestOption,
+) (*core.Response[*gosdk.JiraGeneratedCodeResponse], error) {
+	options := core.NewRequestOptions(opts...)
+	baseURL := internal.ResolveBaseURL(
+		options.BaseURL,
+		internal.ResolveEnvironmentBaseURL(
+			options.Environment,
+			"Control",
+		),
+		r.baseURL,
+		internal.ResolveEnvironmentBaseURL(
+			r.options.Environment,
+			"Control",
+		),
+		"https://api.islo.dev",
+	)
+	endpointURL := baseURL + "/integrations/atlassian/forge/pairing-codes"
+	headers := internal.MergeHeaders(
+		r.options.ToHeader(),
+		options.ToHeader(),
+	)
+	var response *gosdk.JiraGeneratedCodeResponse
+	raw, err := r.caller.Call(
+		ctx,
+		&internal.CallParams{
+			URL:             endpointURL,
+			Method:          http.MethodPost,
+			Headers:         headers,
+			MaxAttempts:     options.MaxAttempts,
+			DisableRetries:  options.DisableRetries,
+			BodyProperties:  options.BodyProperties,
+			QueryParameters: options.QueryParameters,
+			Client:          options.HTTPClient,
+			Response:        &response,
+			ErrorDecoder:    internal.NewErrorDecoder(gosdk.ErrorCodes),
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &core.Response[*gosdk.JiraGeneratedCodeResponse]{
+		StatusCode: raw.StatusCode,
+		Header:     raw.Header,
+		Body:       response,
+	}, nil
+}
+
+func (r *RawClient) ConfirmAtlassianForgePendingPairing(
+	ctx context.Context,
+	request *gosdk.JiraPendingRequest,
 	opts ...option.RequestOption,
 ) (*core.Response[*gosdk.JiraSiteResponse], error) {
 	options := core.NewRequestOptions(opts...)
@@ -149,7 +292,7 @@ func (r *RawClient) ConfirmAtlassianForgePairCode(
 		),
 		"https://api.islo.dev",
 	)
-	endpointURL := baseURL + "/integrations/atlassian/forge/pair-confirm"
+	endpointURL := baseURL + "/integrations/atlassian/forge/pairings/confirm"
 	headers := internal.MergeHeaders(
 		r.options.ToHeader(),
 		options.ToHeader(),
@@ -181,11 +324,11 @@ func (r *RawClient) ConfirmAtlassianForgePairCode(
 	}, nil
 }
 
-func (r *RawClient) PreviewAtlassianForgePairCode(
+func (r *RawClient) PreviewAtlassianForgePendingPairing(
 	ctx context.Context,
-	request *gosdk.JiraPairCodeRequest,
+	request *gosdk.JiraPendingRequest,
 	opts ...option.RequestOption,
-) (*core.Response[*gosdk.JiraPairPreviewResponse], error) {
+) (*core.Response[*gosdk.JiraTenantPairPreviewResponse], error) {
 	options := core.NewRequestOptions(opts...)
 	baseURL := internal.ResolveBaseURL(
 		options.BaseURL,
@@ -200,12 +343,12 @@ func (r *RawClient) PreviewAtlassianForgePairCode(
 		),
 		"https://api.islo.dev",
 	)
-	endpointURL := baseURL + "/integrations/atlassian/forge/pair-preview"
+	endpointURL := baseURL + "/integrations/atlassian/forge/pairings/preview"
 	headers := internal.MergeHeaders(
 		r.options.ToHeader(),
 		options.ToHeader(),
 	)
-	var response *gosdk.JiraPairPreviewResponse
+	var response *gosdk.JiraTenantPairPreviewResponse
 	raw, err := r.caller.Call(
 		ctx,
 		&internal.CallParams{
@@ -225,7 +368,7 @@ func (r *RawClient) PreviewAtlassianForgePairCode(
 	if err != nil {
 		return nil, err
 	}
-	return &core.Response[*gosdk.JiraPairPreviewResponse]{
+	return &core.Response[*gosdk.JiraTenantPairPreviewResponse]{
 		StatusCode: raw.StatusCode,
 		Header:     raw.Header,
 		Body:       response,

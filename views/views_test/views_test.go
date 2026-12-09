@@ -286,6 +286,33 @@ func TestViewsViewContentWithWireMock(
 	VerifyRequestCount(t, "TestViewsViewContentWithWireMock", "GET", "/views/view/content", map[string]interface{}{"publication_id": "publication_id", "revision": "1"}, 1)
 }
 
+func TestViewsPinViewWithWireMock(
+	t *testing.T,
+) {
+	WireMockBaseURL := os.Getenv("WIREMOCK_URL")
+	if WireMockBaseURL == "" {
+		WireMockBaseURL = "http://localhost:8080"
+	}
+	client := client.NewClient(
+		option.WithBaseURL(WireMockBaseURL),
+		option.WithAPIKey("test-token"),
+	)
+	request := &gosdk.ViewPinUpdate{
+		View:   "view",
+		Pinned: true,
+	}
+	_, invocationErr := client.Views.PinView(
+		context.TODO(),
+		request,
+		option.WithHTTPHeader(
+			http.Header{"X-Test-Id": []string{"TestViewsPinViewWithWireMock"}},
+		),
+	)
+
+	require.NoError(t, invocationErr, "Client method call should succeed")
+	VerifyRequestCount(t, "TestViewsPinViewWithWireMock", "PATCH", "/views/view/pin", nil, 1)
+}
+
 func TestViewsPublishViewWithWireMock(
 	t *testing.T,
 ) {

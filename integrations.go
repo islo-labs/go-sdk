@@ -1982,6 +1982,108 @@ func (j *JiraForgeConnectResponse) String() string {
 	return fmt.Sprintf("%#v", j)
 }
 
+var (
+	jiraGeneratedCodeResponseFieldCode      = big.NewInt(1 << 0)
+	jiraGeneratedCodeResponseFieldExpiresIn = big.NewInt(1 << 1)
+)
+
+type JiraGeneratedCodeResponse struct {
+	Code      string `json:"code" url:"code"`
+	ExpiresIn int    `json:"expires_in" url:"expires_in"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (j *JiraGeneratedCodeResponse) GetCode() string {
+	if j == nil {
+		return ""
+	}
+	return j.Code
+}
+
+func (j *JiraGeneratedCodeResponse) GetExpiresIn() int {
+	if j == nil {
+		return 0
+	}
+	return j.ExpiresIn
+}
+
+func (j *JiraGeneratedCodeResponse) GetExtraProperties() map[string]interface{} {
+	if j == nil {
+		return nil
+	}
+	return j.extraProperties
+}
+
+func (j *JiraGeneratedCodeResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if j.explicitFields != nil {
+		next.Set(j.explicitFields)
+	}
+	next.Or(next, field)
+	j.explicitFields = next
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraGeneratedCodeResponse) SetCode(code string) {
+	j.Code = code
+	j.require(jiraGeneratedCodeResponseFieldCode)
+}
+
+// SetExpiresIn sets the ExpiresIn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraGeneratedCodeResponse) SetExpiresIn(expiresIn int) {
+	j.ExpiresIn = expiresIn
+	j.require(jiraGeneratedCodeResponseFieldExpiresIn)
+}
+
+func (j *JiraGeneratedCodeResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler JiraGeneratedCodeResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*j = JiraGeneratedCodeResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *j)
+	if err != nil {
+		return err
+	}
+	j.extraProperties = extraProperties
+	j.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (j *JiraGeneratedCodeResponse) MarshalJSON() ([]byte, error) {
+	type embed JiraGeneratedCodeResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*j),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, j.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (j *JiraGeneratedCodeResponse) String() string {
+	if j == nil {
+		return "<nil>"
+	}
+	if len(j.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(j.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(j); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", j)
+}
+
 // State of a paired site; an unpaired, disconnected or uninstalled site has no row.
 type JiraInstallationState string
 
@@ -2005,92 +2107,6 @@ func (j JiraInstallationState) Ptr() *JiraInstallationState {
 	return &j
 }
 
-var (
-	jiraPairCodeRequestFieldCode = big.NewInt(1 << 0)
-)
-
-type JiraPairCodeRequest struct {
-	Code string `json:"code" url:"code"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (j *JiraPairCodeRequest) GetCode() string {
-	if j == nil {
-		return ""
-	}
-	return j.Code
-}
-
-func (j *JiraPairCodeRequest) GetExtraProperties() map[string]interface{} {
-	if j == nil {
-		return nil
-	}
-	return j.extraProperties
-}
-
-func (j *JiraPairCodeRequest) require(field *big.Int) {
-	next := new(big.Int)
-	if j.explicitFields != nil {
-		next.Set(j.explicitFields)
-	}
-	next.Or(next, field)
-	j.explicitFields = next
-}
-
-// SetCode sets the Code field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (j *JiraPairCodeRequest) SetCode(code string) {
-	j.Code = code
-	j.require(jiraPairCodeRequestFieldCode)
-}
-
-func (j *JiraPairCodeRequest) UnmarshalJSON(data []byte) error {
-	type unmarshaler JiraPairCodeRequest
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*j = JiraPairCodeRequest(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *j)
-	if err != nil {
-		return err
-	}
-	j.extraProperties = extraProperties
-	j.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (j *JiraPairCodeRequest) MarshalJSON() ([]byte, error) {
-	type embed JiraPairCodeRequest
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*j),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, j.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (j *JiraPairCodeRequest) String() string {
-	if j == nil {
-		return "<nil>"
-	}
-	if len(j.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(j.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(j); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", j)
-}
-
 // A code that can be previewed is valid; any other code is the one invalid-or-expired error.
 type JiraPairCodeState string
 
@@ -2112,13 +2128,11 @@ func (j JiraPairCodeState) Ptr() *JiraPairCodeState {
 }
 
 var (
-	jiraPairPreviewResponseFieldHostname = big.NewInt(1 << 0)
-	jiraPairPreviewResponseFieldState    = big.NewInt(1 << 1)
+	jiraPendingRequestFieldPairingID = big.NewInt(1 << 0)
 )
 
-type JiraPairPreviewResponse struct {
-	Hostname string            `json:"hostname" url:"hostname"`
-	State    JiraPairCodeState `json:"state" url:"state"`
+type JiraPendingRequest struct {
+	PairingID string `json:"pairing_id" url:"pairing_id"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2127,28 +2141,21 @@ type JiraPairPreviewResponse struct {
 	rawJSON         json.RawMessage
 }
 
-func (j *JiraPairPreviewResponse) GetHostname() string {
+func (j *JiraPendingRequest) GetPairingID() string {
 	if j == nil {
 		return ""
 	}
-	return j.Hostname
+	return j.PairingID
 }
 
-func (j *JiraPairPreviewResponse) GetState() JiraPairCodeState {
-	if j == nil {
-		return ""
-	}
-	return j.State
-}
-
-func (j *JiraPairPreviewResponse) GetExtraProperties() map[string]interface{} {
+func (j *JiraPendingRequest) GetExtraProperties() map[string]interface{} {
 	if j == nil {
 		return nil
 	}
 	return j.extraProperties
 }
 
-func (j *JiraPairPreviewResponse) require(field *big.Int) {
+func (j *JiraPendingRequest) require(field *big.Int) {
 	next := new(big.Int)
 	if j.explicitFields != nil {
 		next.Set(j.explicitFields)
@@ -2157,27 +2164,20 @@ func (j *JiraPairPreviewResponse) require(field *big.Int) {
 	j.explicitFields = next
 }
 
-// SetHostname sets the Hostname field and marks it as non-optional;
+// SetPairingID sets the PairingID field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (j *JiraPairPreviewResponse) SetHostname(hostname string) {
-	j.Hostname = hostname
-	j.require(jiraPairPreviewResponseFieldHostname)
+func (j *JiraPendingRequest) SetPairingID(pairingID string) {
+	j.PairingID = pairingID
+	j.require(jiraPendingRequestFieldPairingID)
 }
 
-// SetState sets the State field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (j *JiraPairPreviewResponse) SetState(state JiraPairCodeState) {
-	j.State = state
-	j.require(jiraPairPreviewResponseFieldState)
-}
-
-func (j *JiraPairPreviewResponse) UnmarshalJSON(data []byte) error {
-	type unmarshaler JiraPairPreviewResponse
+func (j *JiraPendingRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler JiraPendingRequest
 	var value unmarshaler
 	if err := json.Unmarshal(data, &value); err != nil {
 		return err
 	}
-	*j = JiraPairPreviewResponse(value)
+	*j = JiraPendingRequest(value)
 	extraProperties, err := internal.ExtractExtraProperties(data, *j)
 	if err != nil {
 		return err
@@ -2187,8 +2187,8 @@ func (j *JiraPairPreviewResponse) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func (j *JiraPairPreviewResponse) MarshalJSON() ([]byte, error) {
-	type embed JiraPairPreviewResponse
+func (j *JiraPendingRequest) MarshalJSON() ([]byte, error) {
+	type embed JiraPendingRequest
 	var marshaler = struct {
 		embed
 	}{
@@ -2198,7 +2198,7 @@ func (j *JiraPairPreviewResponse) MarshalJSON() ([]byte, error) {
 	return json.Marshal(explicitMarshaler)
 }
 
-func (j *JiraPairPreviewResponse) String() string {
+func (j *JiraPendingRequest) String() string {
 	if j == nil {
 		return "<nil>"
 	}
@@ -2443,6 +2443,124 @@ func (j *JiraSiteResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (j *JiraSiteResponse) String() string {
+	if j == nil {
+		return "<nil>"
+	}
+	if len(j.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(j.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(j); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", j)
+}
+
+var (
+	jiraTenantPairPreviewResponseFieldHostname      = big.NewInt(1 << 0)
+	jiraTenantPairPreviewResponseFieldState         = big.NewInt(1 << 1)
+	jiraTenantPairPreviewResponseFieldWorkspaceName = big.NewInt(1 << 2)
+)
+
+type JiraTenantPairPreviewResponse struct {
+	Hostname      string            `json:"hostname" url:"hostname"`
+	State         JiraPairCodeState `json:"state" url:"state"`
+	WorkspaceName string            `json:"workspace_name" url:"workspace_name"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (j *JiraTenantPairPreviewResponse) GetHostname() string {
+	if j == nil {
+		return ""
+	}
+	return j.Hostname
+}
+
+func (j *JiraTenantPairPreviewResponse) GetState() JiraPairCodeState {
+	if j == nil {
+		return ""
+	}
+	return j.State
+}
+
+func (j *JiraTenantPairPreviewResponse) GetWorkspaceName() string {
+	if j == nil {
+		return ""
+	}
+	return j.WorkspaceName
+}
+
+func (j *JiraTenantPairPreviewResponse) GetExtraProperties() map[string]interface{} {
+	if j == nil {
+		return nil
+	}
+	return j.extraProperties
+}
+
+func (j *JiraTenantPairPreviewResponse) require(field *big.Int) {
+	next := new(big.Int)
+	if j.explicitFields != nil {
+		next.Set(j.explicitFields)
+	}
+	next.Or(next, field)
+	j.explicitFields = next
+}
+
+// SetHostname sets the Hostname field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraTenantPairPreviewResponse) SetHostname(hostname string) {
+	j.Hostname = hostname
+	j.require(jiraTenantPairPreviewResponseFieldHostname)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraTenantPairPreviewResponse) SetState(state JiraPairCodeState) {
+	j.State = state
+	j.require(jiraTenantPairPreviewResponseFieldState)
+}
+
+// SetWorkspaceName sets the WorkspaceName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JiraTenantPairPreviewResponse) SetWorkspaceName(workspaceName string) {
+	j.WorkspaceName = workspaceName
+	j.require(jiraTenantPairPreviewResponseFieldWorkspaceName)
+}
+
+func (j *JiraTenantPairPreviewResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler JiraTenantPairPreviewResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*j = JiraTenantPairPreviewResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *j)
+	if err != nil {
+		return err
+	}
+	j.extraProperties = extraProperties
+	j.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (j *JiraTenantPairPreviewResponse) MarshalJSON() ([]byte, error) {
+	type embed JiraTenantPairPreviewResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*j),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, j.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (j *JiraTenantPairPreviewResponse) String() string {
 	if j == nil {
 		return "<nil>"
 	}
