@@ -18249,3 +18249,194 @@ client.Webhooks.GetWebhookDelivery(
 </dl>
 </details>
 
+
+## EventTypes
+<details><summary><code>client.EventTypes.GetEventTypes() -> *gosdk.EventTypeCatalog</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Discover all registered v2 types, including unpublished previews.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &gosdk.GetEventTypesRequest{}
+client.EventTypes.GetEventTypes(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**factoryID:** `*string` — Factory UUID or key; includes its custom types.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.EventTypes.GetEventType(Type) -> *gosdk.EventTypeDetails</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &gosdk.GetEventTypeRequest{
+    Type: "type",
+}
+client.EventTypes.GetEventType(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**type_:** `string`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**factoryID:** `*string` — Factory UUID or key; includes its custom types.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.EventTypes.GetEventTypeSchema(Type, Version) -> map[string]any</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Resolve a type's dataschema. Custom schemas require their Factory scope.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```go
+request := &gosdk.GetEventTypeSchemaRequest{
+    Type: "type",
+    Version: "version",
+}
+client.EventTypes.GetEventTypeSchema(
+    context.TODO(),
+    request,
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**type_:** `string`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**version:** `string`
+
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**factoryID:** `*string` — Factory UUID or key; includes its custom types.
+
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+

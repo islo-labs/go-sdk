@@ -13,6 +13,7 @@ import (
 	core "github.com/islo-labs/go-sdk/core"
 	credits "github.com/islo-labs/go-sdk/credits"
 	environments "github.com/islo-labs/go-sdk/environments"
+	eventtypes "github.com/islo-labs/go-sdk/eventtypes"
 	factories "github.com/islo-labs/go-sdk/factories"
 	factory "github.com/islo-labs/go-sdk/factory"
 	gatewayprofiles "github.com/islo-labs/go-sdk/gatewayprofiles"
@@ -35,6 +36,7 @@ import (
 )
 
 type Client struct {
+	EventTypes          *eventtypes.Client
 	Byo                 *byo.Client
 	CloudRoles          *cloudroles.Client
 	ComputeEvents       *computeevents.Client
@@ -74,6 +76,7 @@ func NewClient(opts ...option.RequestOption) *Client {
 		options.APIVersion = "2026-09-15"
 	}
 	return &Client{
+		EventTypes:          eventtypes.NewClient(options),
 		Byo:                 byo.NewClient(options),
 		CloudRoles:          cloudroles.NewClient(options),
 		ComputeEvents:       computeevents.NewClient(options),
