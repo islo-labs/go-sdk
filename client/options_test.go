@@ -117,3 +117,55 @@ func TestNewIslo_ForwardsBearerFunctionWithoutKeyExchange(t *testing.T) {
 		})
 	}
 }
+
+func TestEventTypesTransport(t *testing.T) {
+	t.Setenv("ISLO_API_KEY", "")
+	const detail = `{"type":"ci.result","source":"https://app.islo.dev","subject_rule":"factories/example","dataschema":"https://api.islo.dev/event-types/ci.result/schemas/hash?factory_id=my-factory","schema_version":"hash","data_schema":{"type":"object","$defs":{"value":{"type":"string"}}},"artifact_types":[],"artifact_schemas":{},"example":null,"published":false}`
+	const schema = `{"type":"object","$defs":{"value":{"type":"string"}}}`
+	var paths []string
+	transport := offlineHTTPClient(func(req *http.Request) (*http.Response, error) {
+		paths = append(paths, req.URL.Path)
+		if req.URL.Host != "control.example.com" || req.Method != http.MethodGet {
+			t.Errorf("unexpected endpoint: %s %s", req.Method, req.URL)
+		}
+		if req.URL.Query().Get("factory_id") != "my-factory" {
+			t.Errorf("Factory scope missing: %s", req.URL)
+		}
+		if req.Header.Get("Authorization") != "Bearer offline-token" {
+			t.Errorf("authorization not forwarded")
+		}
+		body := detail
+		switch req.URL.Path {
+		case "/event-types":
+			body = `{"items":[` + detail + `]}`
+		case "/event-types/ci.result/schemas/hash":
+			body = schema
+		}
+		return offlineResponse(req, 200, body), nil
+	})
+	c := NewIslo(option.WithAPIKeyFunc(func() (string, error) { return "offline-token", nil }),
+		option.WithEnvironment(api.Environment{Control: "https://control.example.com", Compute: "https://compute.example.com"}),
+		option.WithHTTPClient(transport))
+	factory := "my-factory"
+	page, err := c.EventTypes.GetEventTypes(context.Background(), &api.GetEventTypesRequest{FactoryID: &factory})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Items) != 1 || page.Items[0].Published || page.Items[0].Type != "ci.result" {
+		t.Fatalf("unexpected catalog: %+v", page)
+	}
+	item, err := c.EventTypes.GetEventType(context.Background(), &api.GetEventTypeRequest{Type: "ci.result", FactoryID: &factory})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if item.DataSchema["$defs"] == nil || item.SchemaVersion != "hash" {
+		t.Fatalf("schema metadata lost: %+v", item)
+	}
+	dataSchema, err := c.EventTypes.GetEventTypeSchema(context.Background(), &api.GetEventTypeSchemaRequest{Type: "ci.result", Version: "hash", FactoryID: &factory})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dataSchema["$defs"] == nil || len(paths) != 3 || paths[2] != "/event-types/ci.result/schemas/hash" {
+		t.Fatalf("unexpected schema or paths: %+v %+v", dataSchema, paths)
+	}
+}
